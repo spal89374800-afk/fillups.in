@@ -64,8 +64,8 @@ const TOOLS: ToolDefinition[] = [
     group: 'photo',
     title: 'Image Resize',
     titleHi: 'इमेज रीसाइज़',
-    description: 'Exact width and height in pixels.',
-    descriptionHi: 'पिक्सेल में सटीक चौड़ाई और ऊंचाई।',
+    description: 'Exact px, cm, inch, mm, pt or pica + DPI.',
+    descriptionHi: 'px, cm, inch, mm, pt या pica में सटीक साइज़ + DPI।',
     icon: Scaling
   },
   {

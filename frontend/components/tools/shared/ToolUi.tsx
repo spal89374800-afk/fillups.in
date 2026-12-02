@@ -6,6 +6,9 @@ export const INPUT_CLASS =
 
 export const LABEL_CLASS = 'text-[11px] font-bold uppercase tracking-wide text-slate-400';
 
+export const INFO_NOTE_CLASS =
+  'flex items-start rounded-xl border border-sky-500/25 bg-sky-500/10 px-3 py-2 text-[11px] font-semibold leading-relaxed text-sky-200';
+
 export const PRIMARY_BUTTON =
   'inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-fuchsia-600 to-purple-600 px-4 py-2.5 text-xs font-black text-white shadow-lg shadow-fuchsia-950/30 transition hover:from-fuchsia-500 hover:to-purple-500 disabled:cursor-not-allowed disabled:opacity-50';
 

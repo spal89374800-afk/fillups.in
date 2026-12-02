@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Check,
   Download,
   FileArchive,
-  Image as ImageIcon,
   Loader2,
   Lock,
   RefreshCw,
@@ -22,21 +22,31 @@ import {
   downloadZip,
   formatBytes,
   loadImageFromBlob,
-  transformImage,
+  resizeImageWithTarget,
   validateImageFiles
 } from './shared/imageUtils';
-import type { FitMode, OutputFormat } from './shared/imageUtils';
+import type { FitMode, OutputFormat, PdfPageSize } from './shared/imageUtils';
 import type { ToolProps } from './shared/types';
 import {
   ErrorNote,
   Field,
+  INFO_NOTE_CLASS,
   INPUT_CLASS,
   PRIMARY_BUTTON,
+  ProgressBar,
   Panel,
   SECONDARY_BUTTON,
   SUCCESS_BUTTON,
   SuccessNote
 } from './shared/ToolUi';
+import {
+  PHOTO_PRESETS,
+  UNIT_LABELS,
+  UNIT_OPTIONS,
+  pixelsToUnit,
+  unitToPixels
+} from './shared/units';
+import type { Unit } from './shared/units';
 
 type QueueItem = {
   id: string;
@@ -53,17 +63,46 @@ type QueueItem = {
     height: number;
     size: number;
     format: OutputFormat;
+    targetMissed: boolean;
   };
 };
 
-const RESIZE_PRESETS = [
-  { label: 'Custom', width: '', height: '' },
-  { label: 'Govt Photo 200 × 230', width: '200', height: '230' },
-  { label: 'Signature 140 × 60', width: '140', height: '60' },
-  { label: 'Passport 413 × 531', width: '413', height: '531' },
-  { label: 'Square 600 × 600', width: '600', height: '600' },
-  { label: 'HD 1080 × 1080', width: '1080', height: '1080' }
+type TargetUnit = 'KB' | 'MB';
+
+const DPI_OPTIONS = [72, 96, 150, 200, 300, 600];
+const MAX_OUTPUT_PX = 12000;
+const FIT_MODES: FitMode[] = ['contain', 'cover', 'stretch'];
+const QUALITY_FORMATS: OutputFormat[] = ['jpeg', 'jpg', 'webp', 'pdf'];
+const PDF_PAGE_SIZES: Array<{ value: PdfPageSize; en: string; hi: string }> = [
+  { value: 'auto', en: 'Auto (image size at DPI)', hi: 'Auto (DPI के अनुसार इमेज साइज़)' },
+  { value: 'a4', en: 'A4', hi: 'A4' },
+  { value: 'letter', en: 'Letter', hi: 'Letter' }
 ];
+
+const FIT_NOTES: Record<FitMode, { en: string; hi: string }> = {
+  contain: {
+    en: 'Full image stays inside the box. Ratio is safe; empty space is padded.',
+    hi: 'पूरी इमेज बॉक्स के अंदर रहती है। अनुपात सुरक्षित, खाली जगह भरी जाती है।'
+  },
+  cover: {
+    en: 'The box is filled completely. Ratio is safe; extra edges are cropped.',
+    hi: 'बॉक्स पूरा भरता है। अनुपात सुरक्षित, बाहरी किनारे कट जाते हैं।'
+  },
+  stretch: {
+    en: 'Exact width × height. Ratio can break and the photo may look stretched.',
+    hi: 'सटीक चौड़ाई × ऊंचाई। अनुपात टूट सकता है, फोटो खिंची लग सकती है।'
+  }
+};
+
+const FORMAT_NOTES: Record<OutputFormat, { en: string; hi: string }> = {
+  jpeg: { en: 'JPG: lossy, small file. Empty area becomes white.', hi: 'JPG: लॉस्टी, छोटी फ़ाइल। खाली जगह सफ़ेद होगी।' },
+  jpg: { en: 'JPEG is the same encoder as JPG; only the file extension changes.', hi: 'JPEG और JPG एक ही एन्कोडर है; सिर्फ़ extension बदलता है।' },
+  png: { en: 'PNG: lossless. Transparency is preserved where supported.', hi: 'PNG: लॉसलेस। जहाँ संभव हो पारदर्शिता बनी रहती है।' },
+  webp: { en: 'WebP: modern format with good quality at small size.', hi: 'WebP: आधुनिक फॉर्मेट, छोटे साइज़ में अच्छी क्वालिटी।' },
+  gif: { en: 'GIF: single frame only. Animation is not preserved.', hi: 'GIF: सिर्फ़ एक फ्रेम। Animation सेव नहीं होता।' },
+  bmp: { en: 'BMP: lossless, but usually a much larger file.', hi: 'BMP: लॉसलेस, पर फ़ाइल अक्सर बड़ी होती है।' },
+  pdf: { en: 'PDF: single page. The photo becomes a page image, not selectable text.', hi: 'PDF: एक पेज। फोटो पेज की इमेज बनेगी, चयन योग्य टेक्स्ट नहीं।' }
+};
 
 function itemId() {
   return `resize-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -72,13 +111,21 @@ function itemId() {
 export default function ImageResizeTool({ language, onBack }: ToolProps) {
   const tr = (en: string, hi: string) => (language === 'HI' ? hi : en);
   const [items, setItems] = useState<QueueItem[]>([]);
+  const [presetId, setPresetId] = useState('custom');
+  const [unit, setUnit] = useState<Unit>('px');
   const [width, setWidth] = useState('600');
   const [height, setHeight] = useState('600');
+  const [dpi, setDpi] = useState(72);
   const [lockAspect, setLockAspect] = useState(false);
   const [fit, setFit] = useState<FitMode>('contain');
   const [format, setFormat] = useState<OutputFormat>('jpeg');
   const [quality, setQuality] = useState(0.9);
+  const [pdfPageSize, setPdfPageSize] = useState<PdfPageSize>('auto');
+  const [useTarget, setUseTarget] = useState(false);
+  const [targetSize, setTargetSize] = useState('');
+  const [targetUnit, setTargetUnit] = useState<TargetUnit>('KB');
   const [isProcessing, setIsProcessing] = useState(false);
+  const [processingIndex, setProcessingIndex] = useState(0);
   const [error, setError] = useState('');
   const urlsRef = useRef<Set<string>>(new Set());
   const sourceAspectRef = useRef(1);
@@ -102,20 +149,66 @@ export default function ImageResizeTool({ language, onBack }: ToolProps) {
     };
   }, []);
 
+  const preview = useMemo(() => {
+    const pixelWidth = unitToPixels(Number(width), unit, dpi);
+    const pixelHeight = unitToPixels(Number(height), unit, dpi);
+    if (pixelWidth < 1 || pixelHeight < 1) {
+      return tr('Enter a valid width and height.', 'सही चौड़ाई और ऊंचाई दर्ज करें।');
+    }
+    if (pixelWidth > MAX_OUTPUT_PX || pixelHeight > MAX_OUTPUT_PX) {
+      return tr('Maximum output is 12000 px per side.', 'अधिकतम आउटपुट हर तरफ़ 12000 px है।');
+    }
+    const physical = unit === 'px'
+      ? ''
+      : ` · ${pixelsToUnit(pixelWidth, unit, dpi)} × ${pixelsToUnit(pixelHeight, unit, dpi)} ${UNIT_LABELS[unit]} @ ${dpi} DPI`;
+    return `Output: ${pixelWidth} × ${pixelHeight} px${physical}`;
+  }, [width, height, unit, dpi, tr]);
+
+  const targetBytes = useMemo(() => {
+    if (!useTarget) return null;
+    const value = Number(targetSize);
+    if (!Number.isFinite(value) || value <= 0) return null;
+    return Math.round(value * (targetUnit === 'MB' ? 1024 * 1024 : 1024));
+  }, [useTarget, targetSize, targetUnit]);
+
   const onWidthChange = (value: string) => {
+    setPresetId('custom');
     setWidth(value);
     if (!lockAspect) return;
-    const next = Number(value);
-    if (!Number.isFinite(next) || next <= 0) return;
-    setHeight(String(clampInt(next / sourceAspectRef.current)));
+    const pixelWidth = unitToPixels(Number(value), unit, dpi);
+    if (pixelWidth < 1) return;
+    setHeight(String(pixelsToUnit(clampInt(pixelWidth / sourceAspectRef.current), unit, dpi)));
   };
 
   const onHeightChange = (value: string) => {
+    setPresetId('custom');
     setHeight(value);
     if (!lockAspect) return;
-    const next = Number(value);
-    if (!Number.isFinite(next) || next <= 0) return;
-    setWidth(String(clampInt(next * sourceAspectRef.current)));
+    const pixelHeight = unitToPixels(Number(value), unit, dpi);
+    if (pixelHeight < 1) return;
+    setWidth(String(pixelsToUnit(clampInt(pixelHeight * sourceAspectRef.current), unit, dpi)));
+  };
+
+  const onUnitChange = (nextUnit: Unit) => {
+    const pixelWidth = unitToPixels(Number(width), unit, dpi);
+    const pixelHeight = unitToPixels(Number(height), unit, dpi);
+    setUnit(nextUnit);
+    setPresetId('custom');
+    if (pixelWidth > 0 && pixelHeight > 0) {
+      setWidth(String(pixelsToUnit(pixelWidth, nextUnit, dpi)));
+      setHeight(String(pixelsToUnit(pixelHeight, nextUnit, dpi)));
+    }
+  };
+
+  const applyPreset = (nextId: string) => {
+    setPresetId(nextId);
+    if (nextId === 'custom') return;
+    const preset = PHOTO_PRESETS.find(entry => entry.id === nextId);
+    if (!preset) return;
+    setUnit(preset.unit);
+    setWidth(String(preset.width));
+    setHeight(String(preset.height));
+    setDpi(preset.dpi);
   };
 
   const addFiles = async (files: File[]) => {
@@ -170,30 +263,46 @@ export default function ImageResizeTool({ language, onBack }: ToolProps) {
     setItems([]);
     setError('');
     setIsProcessing(false);
+    setProcessingIndex(0);
   };
 
   const processAll = async () => {
     if (!items.length || isProcessing) return;
-    const targetWidth = clampInt(Number(width));
-    const targetHeight = clampInt(Number(height));
-    if (!Number.isFinite(Number(width)) || !Number.isFinite(Number(height)) || targetWidth < 1 || targetHeight < 1) {
-      setError(tr('Enter a valid width and height in pixels.', 'सही चौड़ाई और ऊंचाई पिक्सेल में दर्ज करें।'));
+    const rawWidth = unitToPixels(Number(width), unit, dpi);
+    const rawHeight = unitToPixels(Number(height), unit, dpi);
+    if (rawWidth < 1 || rawHeight < 1) {
+      setError(tr('Enter a valid width and height.', 'सही चौड़ाई और ऊंचाई दर्ज करें।'));
+      return;
+    }
+    if (rawWidth > MAX_OUTPUT_PX || rawHeight > MAX_OUTPUT_PX) {
+      setError(tr('Maximum output is 12000 px per side.', 'अधिकतम आउटपुट हर तरफ़ 12000 px है।'));
+      return;
+    }
+    const targetWidth = clampInt(rawWidth);
+    const targetHeight = clampInt(rawHeight);
+    if (useTarget && !targetBytes) {
+      setError(tr('Enter a valid KB or MB target.', 'सही KB या MB टारगेट दर्ज करें।'));
       return;
     }
     setIsProcessing(true);
     setError('');
-    for (const item of items) {
+    setProcessingIndex(0);
+    for (let index = 0; index < items.length; index += 1) {
+      const item = items[index];
+      setProcessingIndex(index + 1);
       setItems(previous => previous.map(entry => (
         entry.id === item.id ? { ...entry, status: 'processing', error: undefined } : entry
       )));
       try {
-        const result = await transformImage(item.file, {
+        const result = await resizeImageWithTarget(item.file, {
           width: targetWidth,
           height: targetHeight,
           fit,
-          background: format === 'jpeg' ? '#ffffff' : undefined,
           format,
-          quality
+          quality,
+          dpi,
+          pdfPageSize,
+          targetBytes
         });
         const resultUrl = makeUrl(result.blob);
         setItems(previous => previous.map(entry => {
@@ -208,7 +317,8 @@ export default function ImageResizeTool({ language, onBack }: ToolProps) {
               width: result.width,
               height: result.height,
               size: result.blob.size,
-              format: result.format
+              format: result.format,
+              targetMissed: result.targetMissed
             }
           };
         }));
@@ -224,6 +334,7 @@ export default function ImageResizeTool({ language, onBack }: ToolProps) {
         )));
       }
     }
+    setProcessingIndex(0);
     setIsProcessing(false);
   };
 
@@ -256,13 +367,15 @@ export default function ImageResizeTool({ language, onBack }: ToolProps) {
   };
 
   const doneCount = items.filter(item => item.status === 'done').length;
+  const missedCount = items.filter(item => item.result?.targetMissed).length;
+  const hasQuality = QUALITY_FORMATS.includes(format);
 
   return (
     <ToolShell
       title={tr('Image Resize', 'इमेज रीसाइज़')}
       subtitle={tr(
-        'Set exact width and height for one or many photos, then download.',
-        'एक या कई फोटो की सटीक चौड़ाई-ऊंचाई सेट करें और डाउनलोड करें।'
+        'Exact size in px, inch, cm, mm, pt or pica. Choose DPI, format and target KB/MB.',
+        'px, inch, cm, mm, pt या pica में सटीक साइज़। DPI, फॉर्मेट और KB/MB टारगेट चुनें।'
       )}
       icon={<Scaling className="h-5 w-5" />}
       language={language}
@@ -270,19 +383,25 @@ export default function ImageResizeTool({ language, onBack }: ToolProps) {
     >
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="space-y-3">
-          <FileDropZone
-            accept={IMAGE_ACCEPT}
-            multiple
-            onFiles={files => void addFiles(files)}
-            disabled={isProcessing || items.length >= MAX_IMAGE_FILES}
-            title={tr('Drop images here or click to choose', 'इमेज यहाँ ड्रॉप करें या क्लिक करके चुनें')}
-            hint={tr('JPG, PNG or WebP · up to 10 images', 'JPG, PNG या WebP · 10 इमेज तक')}
-          />
+          <Panel>
+            <p className="text-xs font-black text-white">{tr('1 · Add images', '1 · इमेज जोड़ें')}</p>
+            <FileDropZone
+              accept={IMAGE_ACCEPT}
+              multiple
+              onFiles={files => void addFiles(files)}
+              disabled={isProcessing || items.length >= MAX_IMAGE_FILES}
+              title={tr('Drop images here or click to choose', 'इमेज यहाँ ड्रॉप करें या क्लिक करके चुनें')}
+              hint={tr('JPG, PNG or WebP · up to 10 images · 25 MB each', 'JPG, PNG या WebP · 10 इमेज तक · हर एक 25 MB तक')}
+              icon={<Scaling className="h-5 w-5" />}
+            />
+          </Panel>
 
           {items.length > 0 && (
             <Panel>
               <div className="flex items-center justify-between gap-2">
-                <p className="text-xs font-black text-white">{items.length} {tr('image(s)', 'इमेज')}</p>
+                <p className="text-xs font-black text-white">
+                  2 · {items.length} {tr('image(s) selected', 'इमेज चुनी गई')}
+                </p>
                 <button type="button" onClick={reset} className={SECONDARY_BUTTON}>
                   <RefreshCw className="h-3.5 w-3.5" />
                   {tr('Clear', 'हटाएँ')}
@@ -291,7 +410,11 @@ export default function ImageResizeTool({ language, onBack }: ToolProps) {
               <div className="space-y-2">
                 {items.map(item => (
                   <div key={item.id} className="flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-950/70 p-2">
-                    <img src={item.result?.url || item.previewUrl} alt="" className="h-12 w-12 shrink-0 rounded-lg border border-slate-800 object-cover" />
+                    <img
+                      src={item.result?.url || item.previewUrl}
+                      alt=""
+                      className="h-12 w-12 shrink-0 rounded-lg border border-slate-800 object-cover"
+                    />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-[11px] font-bold text-white" title={item.file.name}>{item.file.name}</p>
                       <p className="text-[10px] text-slate-400">
@@ -299,6 +422,11 @@ export default function ImageResizeTool({ language, onBack }: ToolProps) {
                         {item.result && ` → ${item.result.width} × ${item.result.height} px · ${formatBytes(item.result.size)}`}
                       </p>
                       {item.error && <p className="mt-0.5 text-[10px] font-semibold text-rose-300">{item.error}</p>}
+                      {item.result?.targetMissed && (
+                        <p className="mt-0.5 text-[10px] font-semibold text-amber-300">
+                          {tr('Target not reached — honest final size shown.', 'टारगेट नहीं मिला — सच्चा अंतिम साइज़ दिखाया गया है।')}
+                        </p>
+                      )}
                     </div>
                     {item.status === 'processing' && <Loader2 className="h-4 w-4 shrink-0 animate-spin text-fuchsia-300" />}
                     {item.status === 'done' && (
@@ -329,42 +457,58 @@ export default function ImageResizeTool({ language, onBack }: ToolProps) {
 
         <div className="space-y-3">
           <Panel>
+            <p className="text-xs font-black text-white">{tr('3 · Size & units', '3 · साइज़ और यूनिट')}</p>
             <Field label={tr('Quick preset', 'क्विक प्रीसेट')}>
-              <select
-                className={INPUT_CLASS}
-                value={`${width}x${height}`}
-                onChange={event => {
-                  const [nextWidth, nextHeight] = event.target.value.split('x');
-                  setWidth(nextWidth);
-                  setHeight(nextHeight);
-                }}
-              >
-                {RESIZE_PRESETS.map(entry => (
-                  <option key={`${entry.width}x${entry.height}`} value={`${entry.width}x${entry.height}`}>
-                    {entry.label}
-                  </option>
+              <select value={presetId} onChange={event => applyPreset(event.target.value)} className={INPUT_CLASS}>
+                <option value="custom">{tr('Custom', 'कस्टम')}</option>
+                {PHOTO_PRESETS.map(preset => (
+                  <option key={preset.id} value={preset.id}>{preset.label}</option>
                 ))}
               </select>
             </Field>
 
             <div className="grid grid-cols-2 gap-3">
-              <Field label={tr('Width (px)', 'चौड़ाई (px)')}>
+              <Field label={tr('Unit', 'यूनिट')} hint={tr('pt = point, pc = pica', 'pt = point, pc = pica')}>
+                <select
+                  value={unit}
+                  onChange={event => onUnitChange(event.target.value as Unit)}
+                  className={INPUT_CLASS}
+                >
+                  {UNIT_OPTIONS.map(option => (
+                    <option key={option} value={option}>{UNIT_LABELS[option]}</option>
+                  ))}
+                </select>
+              </Field>
+              <Field label={tr('DPI', 'DPI')} hint={tr('Ignored for plain px', 'सादे px में असर नहीं')}>
+                <select
+                  value={dpi}
+                  onChange={event => {
+                    setDpi(Number(event.target.value));
+                    setPresetId('custom');
+                  }}
+                  className={INPUT_CLASS}
+                >
+                  {DPI_OPTIONS.map(option => <option key={option} value={option}>{option} DPI</option>)}
+                </select>
+              </Field>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <Field label={`${tr('Width', 'चौड़ाई')} (${UNIT_LABELS[unit]})`}>
                 <input
                   type="number"
-                  min={1}
-                  max={12000}
-                  inputMode="numeric"
+                  min={0.01}
+                  inputMode="decimal"
                   value={width}
                   onChange={event => onWidthChange(event.target.value)}
                   className={INPUT_CLASS}
                 />
               </Field>
-              <Field label={tr('Height (px)', 'ऊंचाई (px)')}>
+              <Field label={`${tr('Height', 'ऊंचाई')} (${UNIT_LABELS[unit]})`}>
                 <input
                   type="number"
-                  min={1}
-                  max={12000}
-                  inputMode="numeric"
+                  min={0.01}
+                  inputMode="decimal"
                   value={height}
                   onChange={event => onHeightChange(event.target.value)}
                   className={INPUT_CLASS}
@@ -385,43 +529,140 @@ export default function ImageResizeTool({ language, onBack }: ToolProps) {
               {tr('Keep first image ratio', 'पहली इमेज का अनुपात रखें')}
             </button>
 
-            <div className="grid grid-cols-2 gap-3">
-              <Field label={tr('Fit mode', 'फिट मोड')}>
-                <select value={fit} onChange={event => setFit(event.target.value as FitMode)} className={INPUT_CLASS}>
-                  <option value="contain">{tr('Fit inside (no crop)', 'फिट (क्रॉप नहीं)')}</option>
-                  <option value="cover">{tr('Fill & crop', 'भरें और क्रॉप करें')}</option>
-                  <option value="stretch">{tr('Stretch', 'स्ट्रेच')}</option>
-                </select>
-              </Field>
-              <Field label={tr('Format', 'फॉर्मेट')}>
+            <p className="rounded-xl border border-fuchsia-500/20 bg-fuchsia-500/10 px-3 py-2 font-mono text-[11px] font-bold text-fuchsia-200">
+              {preview}
+            </p>
+          </Panel>
+
+          <Panel>
+            <p className="text-xs font-black text-white">{tr('4 · Fit mode', '4 · फिट मोड')}</p>
+            <div className="grid grid-cols-3 gap-2">
+              {FIT_MODES.map(mode => {
+                const label = mode === 'contain'
+                  ? tr('Fit inside', 'अंदर फिट')
+                  : mode === 'cover'
+                    ? tr('Fill & crop', 'भरें + क्रॉप')
+                    : tr('Stretch', 'स्ट्रेच');
+                return (
+                  <button
+                    key={mode}
+                    type="button"
+                    onClick={() => setFit(mode)}
+                    className={`inline-flex items-center justify-center gap-1 rounded-xl border px-2 py-2 text-[11px] font-bold transition ${
+                      fit === mode
+                        ? 'border-fuchsia-400/50 bg-fuchsia-500/15 text-fuchsia-200'
+                        : 'border-slate-700 bg-slate-950 text-slate-300 hover:bg-slate-800'
+                    }`}
+                  >
+                    {fit === mode && <Check className="h-3.5 w-3.5" />}
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+            <p className={INFO_NOTE_CLASS}>{tr(FIT_NOTES[fit].en, FIT_NOTES[fit].hi)}</p>
+          </Panel>
+
+          <Panel>
+            <p className="text-xs font-black text-white">{tr('5 · Output settings', '5 · आउटपुट सेटिंग्स')}</p>
+            <Field label={tr('Format', 'फॉर्मेट')}>
+              <select
+                value={format}
+                onChange={event => setFormat(event.target.value as OutputFormat)}
+                className={INPUT_CLASS}
+              >
+                {(Object.keys(IMAGE_FORMAT_META) as OutputFormat[]).map(option => (
+                  <option key={option} value={option}>{IMAGE_FORMAT_META[option].label}</option>
+                ))}
+              </select>
+            </Field>
+
+            {hasQuality && (
+              <label className="block space-y-1.5">
+                <span className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wide text-slate-400">
+                  <span>{tr('Quality', 'क्वालिटी')}</span>
+                  <span className="font-mono text-fuchsia-300">{Math.round(quality * 100)}%</span>
+                </span>
+                <input
+                  type="range"
+                  min={0.1}
+                  max={1}
+                  step={0.02}
+                  value={quality}
+                  onChange={event => setQuality(Number(event.target.value))}
+                  className="w-full accent-fuchsia-500"
+                />
+              </label>
+            )}
+
+            {format === 'pdf' && (
+              <Field label={tr('PDF page size', 'PDF पेज साइज़')}>
                 <select
-                  value={format}
-                  onChange={event => setFormat(event.target.value as OutputFormat)}
+                  value={pdfPageSize}
+                  onChange={event => setPdfPageSize(event.target.value as PdfPageSize)}
                   className={INPUT_CLASS}
                 >
-                  <option value="jpeg">JPG</option>
-                  <option value="png">PNG</option>
-                  <option value="webp">WebP</option>
+                  {PDF_PAGE_SIZES.map(option => (
+                    <option key={option.value} value={option.value}>{tr(option.en, option.hi)}</option>
+                  ))}
                 </select>
               </Field>
-            </div>
+            )}
 
-            <label className="block space-y-1.5">
-              <span className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wide text-slate-400">
-                <span>{tr('Quality', 'क्वालिटी')}</span>
-                <span className="font-mono text-fuchsia-300">{Math.round(quality * 100)}%</span>
-              </span>
+            <p className={INFO_NOTE_CLASS}>{tr(FORMAT_NOTES[format].en, FORMAT_NOTES[format].hi)}</p>
+          </Panel>
+
+          <Panel>
+            <p className="text-xs font-black text-white">{tr('6 · Target & action', '6 · टारगेट और कार्रवाई')}</p>
+            <label className="flex items-center gap-2 text-[11px] font-bold text-slate-300">
               <input
-                type="range"
-                min={0.1}
-                max={1}
-                step={0.02}
-                value={quality}
-                disabled={format === 'png'}
-                onChange={event => setQuality(Number(event.target.value))}
-                className="w-full accent-fuchsia-500"
+                type="checkbox"
+                checked={useTarget}
+                onChange={event => setUseTarget(event.target.checked)}
+                className="h-4 w-4 accent-fuchsia-500"
               />
+              {tr('Set target output size', 'आउटपुट साइज़ तय करें')}
             </label>
+
+            {useTarget && (
+              <div className="grid grid-cols-2 gap-3">
+                <Field label={tr('Target size', 'टारगेट साइज़')}>
+                  <input
+                    type="number"
+                    min={1}
+                    inputMode="numeric"
+                    value={targetSize}
+                    onChange={event => setTargetSize(event.target.value)}
+                    placeholder="50"
+                    className={INPUT_CLASS}
+                  />
+                </Field>
+                <Field label={tr('Unit', 'यूनिट')}>
+                  <select
+                    value={targetUnit}
+                    onChange={event => setTargetUnit(event.target.value as TargetUnit)}
+                    className={INPUT_CLASS}
+                  >
+                    <option value="KB">KB</option>
+                    <option value="MB">MB</option>
+                  </select>
+                </Field>
+              </div>
+            )}
+
+            <p className="text-[10px] leading-relaxed text-slate-500">
+              {tr(
+                'Target offline: quality and pixels are reduced step by step. If unreachable, the real size is shown — never a fake number.',
+                'टारगेट ऑफ़लाइन: क्वालिटी और पिक्सेल चरण दर चरण घटते हैं। न मिले तो सच्चा साइज़ दिखेगा — नकली आंकड़ा नहीं।'
+              )}
+            </p>
+
+            {isProcessing && (
+              <ProgressBar
+                value={(processingIndex / Math.max(items.length, 1)) * 100}
+                label={tr(`Resizing ${processingIndex} of ${items.length}…`, `रीसाइज़ हो रहा है ${processingIndex} / ${items.length}…`)}
+              />
+            )}
 
             <button
               type="button"
@@ -432,21 +673,32 @@ export default function ImageResizeTool({ language, onBack }: ToolProps) {
               {isProcessing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Scaling className="h-4 w-4" />}
               {isProcessing ? tr('Resizing…', 'रीसाइज़ हो रहा है…') : tr('Resize images', 'इमेज रीसाइज़ करें')}
             </button>
+
+            {doneCount > 0 && (
+              <div className="space-y-3 rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-3">
+                <SuccessNote>
+                  {tr(
+                    `${doneCount} image(s) resized. Exact output size is shown in the list.`,
+                    `${doneCount} इमेज तैयार हैं। सच्चा आउटपुट साइज़ सूची में दिख रहा है।`
+                  )}
+                </SuccessNote>
+                {missedCount > 0 && (
+                  <p className="text-[10px] font-semibold text-amber-300">
+                    {tr(
+                      `${missedCount} image(s) could not reach the target — showing the best real size we could make.`,
+                      `${missedCount} इमेज टारगेट तक नहीं पहुँचीं — जो सबसे अच्छा सच्चा साइज़ बना, वही दिख रहा है।`
+                    )}
+                  </p>
+                )}
+                <button type="button" onClick={() => void downloadAll()} className={`${SUCCESS_BUTTON} w-full`}>
+                  {doneCount > 1 ? <FileArchive className="h-4 w-4" /> : <Download className="h-4 w-4" />}
+                  {doneCount > 1 ? tr('Download all (ZIP)', 'सभी डाउनलोड करें (ZIP)') : tr('Download image', 'इमेज डाउनलोड करें')}
+                </button>
+              </div>
+            )}
           </Panel>
 
           {error && <ErrorNote>{error}</ErrorNote>}
-
-          {doneCount > 0 && (
-            <div className="space-y-3 rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-3">
-              <SuccessNote>
-                {tr(`${doneCount} image(s) resized to exact dimensions.`, `${doneCount} इमेज सटीक साइज़ में तैयार हैं।`)}
-              </SuccessNote>
-              <button type="button" onClick={() => void downloadAll()} className={`${SUCCESS_BUTTON} w-full`}>
-                {doneCount > 1 ? <FileArchive className="h-4 w-4" /> : <Download className="h-4 w-4" />}
-                {doneCount > 1 ? tr('Download all (ZIP)', 'सभी डाउनलोड करें (ZIP)') : tr('Download image', 'इमेज डाउनलोड करें')}
-              </button>
-            </div>
-          )}
         </div>
       </div>
     </ToolShell>
