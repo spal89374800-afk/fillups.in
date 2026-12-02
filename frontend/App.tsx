@@ -13662,40 +13662,56 @@ export default function App() {
             
             {/* Workspace Header with Back, Minimize, Fullscreen & Call Buttons */}
             <div className={`overflow-hidden bg-slate-950 transition-all duration-200 md:max-h-none md:opacity-100 ${isWorkspaceHeaderHidden ? 'max-h-0 opacity-0' : 'max-h-52 opacity-100'}`}>
-            <div className="p-3.5 sm:p-4 bg-slate-950 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3 flex-shrink-0">
-              <div className="flex items-center gap-3">
+            <div className="p-3.5 sm:p-4 bg-slate-950 border-b border-slate-800 flex flex-col md:flex-row md:flex-wrap md:items-center md:justify-between gap-3 flex-shrink-0">
+              <div className="flex w-full items-center justify-between gap-3 md:w-auto md:justify-start">
+                <div className="flex min-w-0 items-center gap-3">
                 {/* ⬅️ Prominent Back Button */}
                 <button
                   onClick={() => {
                     setActiveWorkspaceOrder(null);
                     endVoiceCall(true);
                   }}
-                  className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-blue-300 hover:text-white border border-slate-700 text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm active:scale-95"
+                  className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-blue-300 hover:text-white border border-slate-700 text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm active:scale-95 shrink-0 whitespace-nowrap"
                   title="Back to Portal"
                 >
                   <ArrowLeft className="w-4 h-4 text-blue-400" />
                   <span>Back</span>
                 </button>
 
-                <div>
-                  <h3 className="text-sm sm:text-base font-bold text-white mt-0.5 truncate max-w-xs sm:max-w-md">
-                    {activeWorkspaceOrder.serviceName || activeWorkspaceOrder.formTitle}
-                  </h3>
-                  <p className="text-[11px] text-slate-400 truncate max-w-xs sm:max-w-md">
-                    Citizen: <b>{activeWorkspaceOrder.clientName}</b> • Operator: <b>{activeWorkspaceOrder.acceptedByVleName || activeWorkspaceOrder.acceptedByFillerName || 'Digital Center Operator'}</b>
-                    {activeWorkspaceOrder.applicantCategory && (
-                      <> • Category: <b className="text-amber-300">{categoryLabel(activeWorkspaceOrder.applicantCategory)}</b></>
-                    )}
-                  </p>
-                </div>
                 <span className={`hidden sm:inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold ${isRealtimeConnected ? 'bg-emerald-500/10 text-emerald-300' : hasRealtimeConnectedOnce ? 'bg-amber-500/10 text-amber-300' : 'bg-slate-500/10 text-slate-300'}`}>
                   <span className={`h-1.5 w-1.5 rounded-full ${isRealtimeConnected ? 'bg-emerald-400' : hasRealtimeConnectedOnce ? 'bg-amber-400' : 'bg-slate-400'}`} />
                   {isRealtimeConnected ? 'Live connection' : hasRealtimeConnectedOnce ? 'Reconnecting…' : 'Connecting…'}
                 </span>
+                </div>
+
+                {/* Mobile-only Close — Back ke saath hi pehli line me. */}
+                <button
+                  onClick={() => {
+                    setActiveWorkspaceOrder(null);
+                    endVoiceCall(true);
+                  }}
+                  className="md:hidden p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition-all border border-slate-700 active:scale-95 shrink-0"
+                  title="Close Workspace"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              {/* Row 2 (mobile): service title + citizen/operator. Desktop: inline after Back. */}
+              <div className="w-full min-w-0 md:w-auto md:flex-1">
+                <h3 className="text-sm sm:text-base font-bold text-white mt-0.5 truncate max-w-xs sm:max-w-md">
+                  {activeWorkspaceOrder.serviceName || activeWorkspaceOrder.formTitle}
+                </h3>
+                <p className="text-[11px] text-slate-400 truncate max-w-xs sm:max-w-md">
+                  Citizen: <b>{activeWorkspaceOrder.clientName}</b> • Operator: <b>{activeWorkspaceOrder.acceptedByVleName || activeWorkspaceOrder.acceptedByFillerName || 'Digital Center Operator'}</b>
+                  {activeWorkspaceOrder.applicantCategory && (
+                    <> • Category: <b className="text-amber-300">{categoryLabel(activeWorkspaceOrder.applicantCategory)}</b></>
+                  )}
+                </p>
               </div>
 
               {/* Action Buttons: Cancel, QR Pay, Call, Minimize, Fullscreen, Close */}
-              <div className="flex items-center gap-2">
+              <div className="flex w-full items-center gap-2 overflow-x-auto md:w-auto md:overflow-visible">
                 {/* QR Code Quick Modal Trigger */}
 
                 {/* 🚫 Cancel Order — Jan Seva Kendra + Form Expert dono ke liye. */}
@@ -13769,7 +13785,7 @@ export default function App() {
                     setActiveWorkspaceOrder(null);
                     endVoiceCall(true);
                   }}
-                  className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition-all border border-slate-700 active:scale-95"
+                  className="hidden md:inline-flex p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition-all border border-slate-700 active:scale-95"
                   title="Close Workspace"
                 >
                   <X className="w-5 h-5" />
