@@ -8210,7 +8210,7 @@ export default function App() {
               <div className="bg-[#030C09]/95 backdrop-blur-2xl rounded-b-[22px] p-7 sm:p-8 pt-5 flex flex-col justify-between flex-1 relative overflow-hidden border border-white/[0.08] border-t-0 shadow-[inset_0_-2px_4px_rgba(0,0,0,0.8)] space-y-6">
                 <div>
                   <h3 className="text-2xl sm:text-3xl font-black text-white tracking-tight group-hover:text-emerald-300 transition-colors">
-                    {t('Form Filler Expert', 'फॉर्म फिलर एक्सपर्ट (Exam Specialist)')}
+                    {t('Form Filler Expert / College Students', 'फॉर्म फिलर एक्सपर्ट / कॉलेज स्टूडेंट्स')}
                   </h3>
                   <p className="text-xs text-zinc-400 mt-1">
                     {t('Competitive exam & government job application bidding', 'प्रतियोगी परीक्षा एवं सरकारी भर्ती फॉर्म आवेदन')}

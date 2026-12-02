@@ -31,6 +31,7 @@ const hindiTranslations: Record<string, string> = {
   'Share Documents & PDFs via WhatsApp': 'WhatsApp से दस्तावेज़ और PDF साझा करें',
   'Login / Register as Jan Seva Operator': 'जन सेवा ऑपरेटर के रूप में लॉगिन / रजिस्टर करें',
   'Form Filler Expert': 'फॉर्म भरने के विशेषज्ञ',
+  'Form Filler Expert / College Students': 'फॉर्म फिलर एक्सपर्ट / कॉलेज स्टूडेंट्स',
   'Competitive exam & government job application bidding': 'प्रतियोगी परीक्षा और सरकारी नौकरी के आवेदनों के लिए बोली',
   'Custom Exam Form Bidding & Order Queue': 'कस्टम परीक्षा फॉर्म की बोलियाँ और अनुरोध सूची',
   'Live Direct Operator Call Panel with Citizen': 'नागरिक से ऑपरेटर की सीधी कॉल',
