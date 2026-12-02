@@ -38,6 +38,7 @@ const AboutUs = lazy(() => import('./components/legal/AboutUs'));
 const QRCodeSVG = lazy(() =>
   import('qrcode.react').then(module => ({ default: module.QRCodeSVG }))
 );
+const CompressResizeTool = lazy(() => import('./components/CompressResizeTool'));
 
 const isAdminConsoleAvailableLocally = () =>
   typeof window !== 'undefined' && ['localhost', '127.0.0.1', '::1'].includes(window.location.hostname);
@@ -794,17 +795,22 @@ export default function App() {
   const [showAllJanSeva, setShowAllJanSeva] = useState(false);
   const [clientOrderSuccessMsg, setClientOrderSuccessMsg] = useState('');
   const [clientPortalTab, setClientPortalTab] = useState<'home' | 'notifications' | 'services' | 'orders' | 'custom_form' | 'form_filling' | 'jan_seva_docs'>('home');
+  // Guests can browse the citizen home, live services and fill forms without
+  // logging in. Private actions (send, chat, call, pay, orders) still require
+  // the normal Citizen login + Terms acceptance.
+  const [guestCitizenMode, setGuestCitizenMode] = useState(false);
+  const [isCompressToolOpen, setIsCompressToolOpen] = useState(false);
   const clientPortalTopRef = useRef<HTMLElement | null>(null);
 
   // Each portal section is a dedicated page: whenever the citizen opens or
   // leaves a section, start from the top instead of leaving them mid-scroll.
   useEffect(() => {
-    if (step !== 'client_portal' || activeRole !== 'client') return;
+    if (step !== 'client_portal' || (activeRole !== 'client' && !guestCitizenMode)) return;
     const timer = setTimeout(() => {
       clientPortalTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 40);
     return () => clearTimeout(timer);
-  }, [clientPortalTab, step, activeRole]);
+  }, [clientPortalTab, step, activeRole, guestCitizenMode]);
   const [soundAlertEnabled] = useState(true);
   const [quickReplyText, setQuickReplyText] = useState<{ [orderId: string]: string }>({});
   const [orderStatusFilter, setOrderStatusFilter] = useState<OrderStatusFilterValue>('all');
@@ -1554,15 +1560,25 @@ export default function App() {
     try {
       sessionStorage.setItem('digiseva_pending_public_service', JSON.stringify(publicServiceIntent));
     } catch {}
-    if (readStoredSession()?.role === 'client') return;
-    setStep('client_login');
+    const session = readStoredSession();
+    if (session?.role === 'client') return;
+    if (session) {
+      setStep('client_login');
+    } else {
+      // Public SEO "Apply" should let a guest open the form and fill it. The
+      // actual send is still guarded by login + Terms acceptance.
+      setActiveRole('none');
+      setGuestCitizenMode(true);
+      setClientPortalTab('home');
+      setStep('client_portal');
+    }
     try { window.history.replaceState({}, '', '/'); } catch {}
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
     if (!pendingPublicService) return;
-    if (activeRole !== 'client') return;
+    if (activeRole !== 'client' && !guestCitizenMode) return;
     if (pendingPublicService.scope === 'online_form') {
       setClientPortalTab('form_filling');
       setExamFormTitle(pendingPublicService.name);
@@ -1581,7 +1597,7 @@ export default function App() {
         : document.getElementById('jan-seva-doc-form');
       target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 700);
-  }, [pendingPublicService, activeRole]);
+  }, [pendingPublicService, activeRole, guestCitizenMode]);
 
   // --- JAN SEVA KENDRA ORDERS ---
   const [vleExclusiveOrders, setVleExclusiveOrders] = useState<any[]>([]);
@@ -3191,6 +3207,7 @@ export default function App() {
           setIsClientLoggedIn(role === 'client');
           setIsVleLoggedIn(role === 'vle');
           setIsFormFillerLoggedIn(role === 'form_filler');
+          setGuestCitizenMode(false);
           setStep(role === 'client' ? 'client_portal' : role === 'vle' ? 'vle_home' : 'form_filler_app');
           if (!legalAccepted) {
             setPendingRole(role);
@@ -4374,6 +4391,7 @@ export default function App() {
     const session = readStoredSession();
     if (session) {
       setActiveRole(session.role);
+      setGuestCitizenMode(false);
       setPendingRole(null);
       setStep(
         session.role === 'client'
@@ -4384,13 +4402,37 @@ export default function App() {
       );
       return;
     }
+    if (requestedRole === 'client') {
+      // Citizen home is public to browse. Login is asked only when the guest
+      // tries to send, chat, call, pay or open private order sections.
+      setActiveRole('none');
+      setGuestCitizenMode(true);
+      setClientPortalTab('home');
+      setStep('client_portal');
+      return;
+    }
     setStep(
-      requestedRole === 'client'
-        ? 'client_login'
-        : requestedRole === 'vle'
-          ? 'vle_login'
-          : 'form_filler_login'
+      requestedRole === 'vle'
+        ? 'vle_login'
+        : 'form_filler_login'
     );
+  };
+
+  // Send a guest to the normal Citizen login + Terms flow. Form fields and
+  // locally selected files stay in React state, so nothing is lost and no
+  // server upload happens before login.
+  const requestCitizenLogin = (message?: string) => {
+    const session = readStoredSession();
+    if (session?.role === 'client') {
+      setActiveRole('client');
+      setGuestCitizenMode(false);
+      setStep('client_portal');
+      return;
+    }
+    setClientAuthError(message || '');
+    setClientOtpSent(false);
+    setClientMobileOtpCode('');
+    setStep('client_login');
   };
 
   // Agar kisi bhi wajah se login screen khul jaye lekin saved session maujood
@@ -4465,6 +4507,7 @@ export default function App() {
     setIsVleLoggedIn(false);
     setIsFormFillerLoggedIn(false);
     setActiveRole('none');
+    setGuestCitizenMode(false);
     endVoiceCall(true);
     setStep('landing');
     if (logoutError) {
@@ -5701,10 +5744,9 @@ export default function App() {
       setClientOrderSuccessMsg('⚠️ Please enter/select the form name.');
       return;
     }
-    const session = readStoredSession();
-    if (session?.role !== 'client') {
-      setClientOrderSuccessMsg('⚠️ Please log in as a Citizen (Gmail OTP) to send this request.');
-      setStep('client_login');
+    if (readStoredSession()?.role !== 'client') {
+      setClientOrderSuccessMsg('⚠️ Please log in as a Citizen (Gmail OTP) to send this request. Your filled details are safe.');
+      requestCitizenLogin('Login required to send this form request. Your filled details are saved.');
       return;
     }
 
@@ -5781,6 +5823,11 @@ export default function App() {
     if (isSubmittingJanSevaDoc) return;
     if (!selectedJanSevaDoc.trim()) {
       setClientOrderSuccessMsg('⚠️ Please select or type the government document name first.');
+      return;
+    }
+    if (readStoredSession()?.role !== 'client') {
+      setClientOrderSuccessMsg('⚠️ Please log in as a Citizen to send this application. Your filled details are safe.');
+      requestCitizenLogin('Login required to send this document request. Your filled details are saved.');
       return;
     }
     const referenceValue = String(janSevaDocAadhaar || '').trim();
@@ -5868,6 +5915,11 @@ export default function App() {
   // Dispatch direct order to specific operator (Rajesh / Anil) and instantly open communication panel
   const handleDirectApply = async (targetVle: any, serviceOverride?: any) => {
     if (directApplyVleId) return;
+    if (readStoredSession()?.role !== 'client') {
+      setClientOrderSuccessMsg('⚠️ Please log in as a Citizen to send this request.');
+      requestCitizenLogin('Login required to send a service request to the operator.');
+      return;
+    }
     const targetService = serviceOverride?.docName || searchQuery.trim() || 'Domicile / PAN Card Document';
     const applicantName = (clientName || '').trim();
     const applicantPhone = (clientPhone || '').replace(/\D/g, '').slice(-10);
@@ -5924,6 +5976,11 @@ export default function App() {
 
   // Citizen taps "Apply with <operator>" on a Jan Seva service card.
   const handleCatalogServiceApply = async (item: any) => {
+    if (readStoredSession()?.role !== 'client') {
+      setClientOrderSuccessMsg('⚠️ Please log in as a Citizen to send this request.');
+      requestCitizenLogin('Login required to send this service request.');
+      return;
+    }
     try {
       const res = await fetchWithRetry('/api/vle/orders', {
         method: 'POST',
@@ -6253,6 +6310,7 @@ export default function App() {
     setClientAccountId(String(savedUser.id || ''));
     setIsClientLoggedIn(true);
     setActiveRole('client');
+    setGuestCitizenMode(false);
     setPendingRole('client');
     setLegalAccepted(false);
     try { localStorage.removeItem(LEGAL_ACCEPTED_KEY); } catch {}
@@ -7246,6 +7304,53 @@ export default function App() {
 
           </div>
 
+          {/* COMPACT IMAGE TOOL CARD (lazy-loaded on click, no login, no upload) */}
+          <div className="mx-auto w-full max-w-4xl text-left">
+            <button
+              type="button"
+              onClick={() => setIsCompressToolOpen(value => !value)}
+              aria-expanded={isCompressToolOpen}
+              className="group relative w-full overflow-hidden rounded-2xl border border-fuchsia-400/30 bg-gradient-to-r from-fuchsia-500/10 via-purple-500/5 to-slate-900/80 p-[1.5px] shadow-[0_14px_34px_-18px_rgba(217,70,239,0.55)] transition-all hover:-translate-y-0.5 hover:border-fuchsia-300/60"
+            >
+              <span className="flex w-full flex-col items-start gap-3 rounded-2xl bg-[#0A0D16]/95 p-4 sm:flex-row sm:items-center sm:p-5">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-fuchsia-400/30 bg-fuchsia-500/15 text-fuchsia-300">
+                  <ImageIcon className="h-5 w-5" />
+                </span>
+                <span className="min-w-0 flex-1 text-left">
+                  <span className="flex flex-wrap items-center gap-2">
+                    <span className="text-sm font-black text-white sm:text-base">
+                      {t('Compress & Resize Image', 'इमेज कंप्रेस और रीसाइज़ करें')}
+                    </span>
+                    <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-emerald-300">
+                      {t('Free · No login', 'मुफ़्त · बिना लॉगिन')}
+                    </span>
+                    <span className="rounded-full border border-cyan-500/30 bg-cyan-500/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-cyan-300">
+                      {t('No upload', 'कोई अपलोड नहीं')}
+                    </span>
+                  </span>
+                  <span className="mt-1 block text-[11px] leading-relaxed text-slate-400">
+                    {t(
+                      'Reduce image size or set exact width and height in your browser. Download instantly.',
+                      'ब्राउज़र में ही इमेज साइज़ कम करें या सटीक चौड़ाई-ऊंचाई सेट करें और तुरंत डाउनलोड करें।'
+                    )}
+                  </span>
+                </span>
+                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-fuchsia-400/30 bg-fuchsia-500/10 px-3 py-2 text-[11px] font-black text-fuchsia-200 transition group-hover:bg-fuchsia-500/20">
+                  <span>{isCompressToolOpen ? t('Close tool', 'टूल बंद करें') : t('Open tool', 'टूल खोलें')}</span>
+                  <ChevronUp className={`h-3.5 w-3.5 transition-transform ${isCompressToolOpen ? '' : 'rotate-180'}`} />
+                </span>
+              </span>
+            </button>
+
+            {isCompressToolOpen && (
+              <div className="mt-3">
+                <Suspense fallback={<LazyFeatureFallback />}>
+                  <CompressResizeTool language={lang} onClose={() => setIsCompressToolOpen(false)} />
+                </Suspense>
+              </div>
+            )}
+          </div>
+
           {/* ========================================================================= */}
           {/* 3 LARGE ULTRA-PREMIUM PORTAL ACCESS CARDS (CUTTING-EDGE UI/UX)            */}
           {/* ========================================================================= */}
@@ -7618,9 +7723,12 @@ export default function App() {
                     onClick={() => openPortalOrLogin('client')}
                     className="w-full py-4 rounded-2xl bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 hover:from-cyan-400 hover:via-blue-500 hover:to-indigo-500 text-white font-black text-sm shadow-xl shadow-cyan-500/25 flex items-center justify-center gap-2.5 transition-all duration-300 active:scale-[0.98] group/btn cursor-pointer"
                   >
-                    <span>{t('Login / Register as Citizen & Client', 'नागरिक एवं क्लाइंट के रूप में लॉगिन / रजिस्टर करें')}</span>
+                    <span>{t('Open Citizen Dashboard', 'नागरिक डैशबोर्ड खोलें')}</span>
                     <ArrowRight className="w-4 h-4 text-white group-hover/btn:translate-x-1 transition-transform" />
                   </button>
+                  <p className="mt-2 text-center text-[10px] font-semibold text-slate-400">
+                    {t('Browse as guest · Login only to send, chat or pay', 'गेस्ट के रूप में देखें · भेजने, चैट या भुगतान के लिए लॉगिन')}
+                  </p>
                   <PortalVideoLink href={PORTAL_VIDEOS.citizen} label="Citizen Registration Video (Hindi)" accent="cyan" />
                 </div>
               </div>
@@ -8325,13 +8433,13 @@ export default function App() {
                     setClientAuthError('');
                     clientAutoSubmittedCodeRef.current = '';
                   } else {
-                    setStep('landing');
+                    setStep(guestCitizenMode ? 'client_portal' : 'landing');
                   }
                 }}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-cyan-300 hover:text-white border border-white/[0.1] text-xs font-bold transition-all shadow-sm active:scale-95 mb-2"
               >
                 <ArrowLeft className="w-4 h-4 text-cyan-400" />
-                <span>{clientOtpSent ? 'Back' : 'Back to Home'}</span>
+                <span>{clientOtpSent ? 'Back' : guestCitizenMode ? 'Back to Dashboard' : 'Back to Home'}</span>
               </button>
 
               {/* 3D Emblem & Header with Consistent Brand Identity */}
@@ -8806,7 +8914,7 @@ export default function App() {
       {/* ========================================================================= */}
       {/* 3. CITIZEN PORTAL (With Live Orders, Direct Apply with Rajesh, Chat & Call) */}
       {/* ========================================================================= */}
-      {step === 'client_portal' && activeRole === 'client' && (
+      {step === 'client_portal' && (activeRole === 'client' || (guestCitizenMode && activeRole === 'none')) && (
         <main
           ref={clientPortalTopRef}
           id="client-portal-top"
@@ -8820,6 +8928,7 @@ export default function App() {
                 if (clientPortalTab === 'home') {
                   setStep('landing');
                   setActiveRole('none');
+                  setGuestCitizenMode(false);
                 } else {
                   setClientPortalTab('home');
                 }
@@ -8840,6 +8949,72 @@ export default function App() {
               </span>
             )}
           </div>
+
+          {guestCitizenMode && activeRole === 'none' && (
+            <div className="flex flex-col gap-3 rounded-2xl border border-cyan-400/30 bg-cyan-500/10 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-start gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-cyan-400/30 bg-cyan-500/15 text-cyan-300">
+                  <ShieldCheck className="h-5 w-5" />
+                </div>
+                <div>
+                  <p className="text-sm font-black text-white">
+                    {t('Guest preview — browse freely', 'गेस्ट प्रीव्यू — बिना लॉगिन देखें')}
+                  </p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-cyan-100/80">
+                    {t(
+                      'You can browse live services and fill forms. Login is required only to send a request, chat, call, pay or open your orders.',
+                      'आप लाइव सेवाएँ देख सकते हैं और फॉर्म भर सकते हैं। केवल रिक्वेस्ट भेजने, चैट, कॉल, भुगतान या ऑर्डर खोलने के लिए लॉगिन ज़रूरी है।'
+                    )}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => requestCitizenLogin()}
+                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 px-4 py-2.5 text-xs font-black text-white shadow-lg shadow-cyan-950/30 transition hover:from-cyan-400 hover:to-blue-500"
+              >
+                <Lock className="h-3.5 w-3.5" />
+                <span>{t('Login / Register', 'लॉगिन / रजिस्टर')}</span>
+              </button>
+            </div>
+          )}
+
+          {guestCitizenMode && activeRole === 'none' && ((clientPortalTab as string) === 'notifications' || (clientPortalTab as string) === 'orders') && (
+            <div className="rounded-3xl border border-cyan-400/25 bg-slate-900/95 p-6 text-center shadow-2xl sm:p-10">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-cyan-400/30 bg-cyan-500/15 text-cyan-300">
+                <Lock className="h-6 w-6" />
+              </div>
+              <h3 className="mt-4 text-xl font-black text-white">
+                {(clientPortalTab as string) === 'orders'
+                  ? t('Login to view your orders', 'अपने ऑर्डर देखने के लिए लॉगिन करें')
+                  : t('Login to open chats & notifications', 'चैट और नोटिफिकेशन खोलने के लिए लॉगिन करें')}
+              </h3>
+              <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-slate-400">
+                {t(
+                  'Order history, operator chat, calls, payments and receipts are private. Login with your Citizen account to continue.',
+                  'ऑर्डर हिस्ट्री, ऑपरेटर चैट, कॉल, भुगतान और रसीदें निजी हैं। जारी रखने के लिए अपने Citizen account से लॉगिन करें।'
+                )}
+              </p>
+              <div className="mt-5 flex flex-col justify-center gap-2 sm:flex-row">
+                <button
+                  type="button"
+                  onClick={() => requestCitizenLogin()}
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 px-5 py-2.5 text-xs font-black text-white shadow-lg shadow-cyan-950/30 transition hover:from-cyan-400 hover:to-blue-500"
+                >
+                  <Lock className="h-4 w-4" />
+                  <span>{t('Login / Register', 'लॉगिन / रजिस्टर')}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setClientPortalTab('services')}
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-950 px-5 py-2.5 text-xs font-bold text-slate-300 transition hover:bg-slate-800"
+                >
+                  <Building2 className="h-4 w-4" />
+                  <span>{t('Browse Services', 'सेवाएँ देखें')}</span>
+                </button>
+              </div>
+            </div>
+          )}
           
           {clientPortalTab === 'home' && (
             <>
@@ -9481,7 +9656,7 @@ export default function App() {
           {/* ========================================================================= */}
           {/* TAB 1: 🔔 LIVE CHATS & OPERATOR NOTIFICATIONS CENTER                     */}
           {/* ========================================================================= */}
-          {(clientPortalTab as string) === 'notifications' && (
+          {(clientPortalTab as string) === 'notifications' && !guestCitizenMode && (
             <div id="notifications-section" className="bg-gradient-to-br from-emerald-500/10 via-slate-900 to-slate-950 rounded-3xl border border-blue-500/30 p-4 sm:p-6 md:p-8 shadow-2xl space-y-6 max-w-full overflow-hidden box-border">
               {/* Header Bar */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-800">
@@ -9886,7 +10061,7 @@ export default function App() {
           {/* ========================================================================= */}
           {/* TAB 3: ⚡ ACTIVE ONGOING ORDERS                                           */}
           {/* ========================================================================= */}
-          {(clientPortalTab as string) === 'orders' && (
+          {(clientPortalTab as string) === 'orders' && !guestCitizenMode && (
             <div id="orders-section" className="bg-gradient-to-r from-emerald-500/10 via-slate-900 to-slate-900 rounded-3xl border border-blue-500/30 p-6 sm:p-8 shadow-xl space-y-4">
               <div className="flex items-center justify-between pb-3 border-b border-slate-800">
                 <h3 className="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
