@@ -13779,15 +13779,29 @@ export default function App() {
             </div>
 
             {isWorkspaceHeaderHidden && (
-              <button
-                type="button"
-                onClick={() => setIsWorkspaceHeaderHidden(false)}
-                className="md:hidden flex w-full items-center justify-center gap-1 border-b border-slate-800 bg-slate-900 py-1 text-[10px] font-bold text-slate-400 active:bg-slate-800"
-                title="Show top bar"
-              >
-                <ChevronUp className="w-3.5 h-3.5" />
-                <span>{t('Show controls', 'कंट्रोल दिखाएं')}</span>
-              </button>
+              <div className="md:hidden flex w-full items-center justify-between gap-1 border-b border-slate-800 bg-slate-900 px-2 py-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveWorkspaceOrder(null);
+                    endVoiceCall(true);
+                  }}
+                  className="flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold text-blue-300 active:bg-slate-800"
+                  title="Back to Portal"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5 text-blue-400" />
+                  <span>Back</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsWorkspaceHeaderHidden(false)}
+                  className="flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-bold text-slate-400 active:bg-slate-800"
+                  title="Show top bar"
+                >
+                  <ChevronUp className="w-3.5 h-3.5" />
+                  <span>{t('Show controls', 'कंट्रोल दिखाएं')}</span>
+                </button>
+              </div>
             )}
 
             {/* Active Voice Call Screen Notification Bar */}
