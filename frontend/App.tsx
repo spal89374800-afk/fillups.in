@@ -6650,33 +6650,8 @@ export default function App() {
     }
   };
 
-  // Live platform stats: show the real number only once loaded.
-  // Optional threshold = honest floor label: "25+" when real count is >= 25,
-  // otherwise the real number (never a fake minimum).
-  const statValue = (value: number, threshold?: number) => {
-    if (platformStatsState === 'ready') {
-      return threshold !== undefined && value >= threshold ? `${threshold}+` : value;
-    }
-    if (platformStatsState === 'unavailable') {
-      return (
-        <span
-          className="text-slate-400"
-          title="Live stats could not be loaded right now. They refresh automatically."
-        >
-          —
-        </span>
-      );
-    }
-    return (
-      <span
-        className="inline-block h-7 w-12 rounded-lg bg-white/10 animate-pulse align-middle"
-        aria-label="Loading live stats"
-      />
-    );
-  };
-
-  // Mission-style stat: real count / honest target + level badge + progress bar.
-  // The "+" is only shown once the real count reaches the target — never a fake floor.
+  // Clean community level: only a level word + thin progress line.
+  // No numbers, no counters, no live activity — just a calm visual signal.
   const missionProgress = (
     value: number,
     target: number,
@@ -6686,8 +6661,7 @@ export default function App() {
   ) => {
     const ready = platformStatsState === 'ready';
     const numeric = ready && Number.isFinite(value) ? Math.max(0, Math.floor(value)) : 0;
-    const shownValue = ready ? (numeric >= target ? `${target}+` : String(numeric)) : statValue(value);
-    const pct = ready ? Math.min(100, Math.round((numeric / target) * 100)) : 0;
+    const pct = ready ? Math.min(100, (numeric / target) * 100) : 0;
     const levelIndex = !ready
       ? 0
       : numeric >= target ? 3 : numeric >= target / 2 ? 2 : numeric >= target / 5 ? 1 : 0;
@@ -6706,41 +6680,25 @@ export default function App() {
     }[accent];
 
     return (
-      <div className="space-y-2">
-        <div className="flex items-end justify-between gap-2">
-          <div className={`text-2xl font-black text-transparent bg-clip-text bg-gradient-to-b from-white via-slate-100 to-slate-400 tracking-tight font-['Poppins'] drop-shadow-[0_2px_6px_rgba(0,0,0,0.8)] ${accent === 'cyan' ? 'group-hover:to-cyan-200' : accent === 'emerald' ? 'group-hover:to-emerald-200' : accent === 'amber' ? 'group-hover:to-amber-200' : 'group-hover:to-purple-200'} transition-colors`}>
-            {shownValue}
-            <span className="ml-1 text-sm font-bold text-zinc-400">/ {target}+</span>
-          </div>
-          <div className={`shrink-0 rounded-full border px-2 py-0.5 text-[9px] font-bold ${chipClass}`}>
-            🏅 {names[levelIndex]}
+      <div className="space-y-2.5">
+        <div className="flex items-center justify-end">
+          <div className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[10px] font-bold ${chipClass}`}>
+            {names[levelIndex]}
           </div>
         </div>
-        <p className="text-[11px] font-bold text-slate-200 drop-shadow-sm">
-          {target} {t('Mission', 'मिशन')} • {pct}% {t('complete', 'पूर्ण')}
-        </p>
-        <div className="h-2 w-full overflow-hidden rounded-full border border-white/10 bg-white/10">
+        <div
+          className={`h-1.5 w-full overflow-hidden rounded-full bg-white/10 ${ready ? '' : 'animate-pulse'}`}
+          role="progressbar"
+          aria-valuenow={Math.round(pct)}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label={t('Community level', 'समुदाय लेवल')}
+        >
           <div
-            className={`h-full rounded-full bg-gradient-to-r ${barGradient} shadow-[0_0_10px_rgba(255,255,255,0.25)] transition-[width] duration-700`}
+            className={`h-full rounded-full bg-gradient-to-r ${barGradient} transition-[width] duration-700`}
             style={{ width: `${pct}%` }}
-            role="progressbar"
-            aria-valuenow={pct}
-            aria-valuemin={0}
-            aria-valuemax={100}
           />
         </div>
-        <div className="flex justify-between text-[8px] font-semibold text-zinc-500">
-          <span>0</span>
-          <span>{Math.round(target / 2)}</span>
-          <span>{target}+</span>
-        </div>
-        <p className="text-[10px] leading-relaxed text-zinc-400">
-          {!ready
-            ? t('Live mission progress…', 'लाइव मिशन प्रोग्रेस…')
-            : numeric >= target
-              ? t('🎉 Mission complete — thank you!', '🎉 मिशन पूरा — धन्यवाद!')
-              : `${t('Next', 'अगला')}: ${names[Math.min(levelIndex + 1, 3)]} • ${target - numeric} ${t('more to go', 'और चाहिए')}`}
-        </p>
       </div>
     );
   };
@@ -7114,22 +7072,15 @@ export default function App() {
 
                 <div className="relative z-10">
                   <p className="text-xs font-bold text-slate-200 drop-shadow-sm">
-                    {t('50 Citizens Mission', '50 नागरिक मिशन')}
+                    {t('Citizens Community', 'नागरिक समुदाय')}
                   </p>
                   {missionProgress(
                     platformStats.activeUsers,
                     50,
                     'cyan',
-                    ['Starter', 'Growing', 'Trusted', '50+ Club'],
-                    ['शुरुआत', 'बढ़ता', 'विश्वसनीय', '50+ क्लब']
+                    ['Starter', 'Growing', 'Trusted', 'Elite'],
+                    ['शुरुआत', 'बढ़ता', 'विश्वसनीय', 'विशिष्ट']
                   )}
-                  <div className="mt-2 flex items-center gap-1.5 text-[9px] font-semibold text-cyan-300/90">
-                    <span className="relative flex h-1.5 w-1.5">
-                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-cyan-400 opacity-70" />
-                      <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-cyan-400" />
-                    </span>
-                    <span>{t('LIVE • auto-updates every 15 sec', 'LIVE • हर 15 सेकंड में अपडेट')}</span>
-                  </div>
                 </div>
 
 
@@ -7182,14 +7133,14 @@ export default function App() {
 
                 <div className="relative z-10">
                   <p className="text-xs font-bold text-slate-200 drop-shadow-sm">
-                    {t('25 Forms Submitted Goal', '25 फॉर्म लक्ष्य')}
+                    {t('Forms Submitted', 'फॉर्म सेवाएं')}
                   </p>
                   {missionProgress(
                     platformStats.totalTrustedFormsFilled,
                     25,
                     'emerald',
-                    ['First', 'Regular', 'Trusted', '25+ Milestone'],
-                    ['पहला', 'नियमित', 'विश्वसनीय', '25+ उपलब्धि']
+                    ['First', 'Regular', 'Trusted', 'Milestone'],
+                    ['पहला', 'नियमित', 'विश्वसनीय', 'उपलब्धि']
                   )}
                 </div>
 
@@ -7244,14 +7195,14 @@ export default function App() {
 
                 <div className="relative z-10">
                   <p className="text-xs font-bold text-slate-200 drop-shadow-sm">
-                    {t('45 Jan Seva Kendras Goal', '45 जन सेवा केंद्र लक्ष्य')}
+                    {t('Jan Seva Network', 'जन सेवा नेटवर्क')}
                   </p>
                   {missionProgress(
                     platformStats.activeVles,
                     45,
                     'amber',
-                    ['New', 'Active', 'Verified', '45+ Network'],
-                    ['नया', 'सक्रिय', 'सत्यापित', '45+ नेटवर्क']
+                    ['New', 'Active', 'Verified', 'Network'],
+                    ['नया', 'सक्रिय', 'सत्यापित', 'नेटवर्क']
                   )}
                 </div>
 
@@ -7304,14 +7255,14 @@ export default function App() {
 
                 <div className="relative z-10">
                   <p className="text-xs font-bold text-slate-200 drop-shadow-sm">
-                    {t('100 Connected Members Mission', '100 सदस्य मिशन')}
+                    {t('Connected Members', 'जुड़े सदस्य')}
                   </p>
                   {missionProgress(
                     platformStats.activeOperators,
                     100,
                     'purple',
-                    ['Starter', 'Building', 'Strong', '100+ Network'],
-                    ['शुरुआत', 'निर्माण', 'मजबूत', '100+ नेटवर्क']
+                    ['Starter', 'Building', 'Strong', 'Network'],
+                    ['शुरुआत', 'निर्माण', 'मजबूत', 'नेटवर्क']
                   )}
                 </div>
 
