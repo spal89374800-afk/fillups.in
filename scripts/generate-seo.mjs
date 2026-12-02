@@ -7,6 +7,9 @@
  *
  * If the catalog API is unreachable, existing generated files are left alone so
  * the site never loses its robots.txt / sitemap / service pages.
+ *
+ * The generated pages are fully self-contained (inline CSS, real operators,
+ * working apply links) so they look complete even when served by a static host.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -53,9 +56,246 @@ async function loadServices() {
   }
 }
 
-function page({ lang, title, description, canonical, enUrl, hiUrl, body, jsonLd }) {
+function money(value) {
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed) || parsed <= 0) return '';
+  return `₹${Math.round(parsed).toLocaleString('en-IN')}`;
+}
+
+function feeRange(min, max) {
+  const low = money(min);
+  const high = money(max);
+  if (!low && !high) return '';
+  if (!high || min === max) return low || high;
+  return `${low} – ${high}`;
+}
+
+function feeText(service) {
+  const fees = service.fees || {};
+  const parts = [];
+  const govt = feeRange(fees.govtFeeMin, fees.govtFeeMax);
+  const serviceFee = feeRange(fees.serviceFeeMin, fees.serviceFeeMax);
+  if (govt) parts.push(`Govt fee ${govt}`);
+  if (serviceFee) parts.push(`Service fee ${serviceFee}`);
+  return parts.join(' · ') || '—';
+}
+
+function totalFee(service) {
+  const fees = service.fees || {};
+  return feeRange(fees.totalMin, fees.totalMax) || '';
+}
+
+function scopeLabel(scope, hi) {
+  if (scope === 'online_form') return hi ? 'ऑनलाइन फॉर्म' : 'Online form';
+  if (scope === 'district') return hi ? 'शहर / जिला स्तर' : 'City / district level';
+  return hi ? 'पूरे भारत में उपलब्ध' : 'Available across India';
+}
+
+function applyUrl(service) {
+  return `${SITE}/?service=${encodeURIComponent(service.slug)}&apply=1&name=${encodeURIComponent(service.name)}&scope=${encodeURIComponent(service.scope || 'district')}`;
+}
+
+const THEME_CSS = `
+    :root{color-scheme:dark}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:#07090e;color:#e5e7eb;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+    a{color:inherit;text-decoration:none}
+    img{max-width:100%}
+    .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+    .site-header{position:sticky;top:0;z-index:40;border-bottom:1px solid rgba(148,163,184,.14);background:rgba(7,9,14,.86);backdrop-filter:blur(14px)}
+    .site-header .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-top:12px;padding-bottom:12px}
+    .brand{display:inline-flex;align-items:center;gap:10px;font-weight:900;font-size:18px;letter-spacing:-.02em;color:#fff}
+    .brand-mark{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(135deg,#22d3ee,#6366f1);color:#04121a;font-weight:900;font-size:16px}
+    .brand small{color:#64748b;font-weight:800}
+    .nav-links{display:flex;align-items:center;gap:18px;font-size:13px;font-weight:700;color:#94a3b8}
+    .nav-links a:hover{color:#fff}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:12px;border:1px solid rgba(148,163,184,.22);background:#0d1524;color:#e5e7eb;font:inherit;font-size:13px;font-weight:800;cursor:pointer;transition:transform .15s ease,border-color .15s ease,background .15s ease}
+    .btn:hover{border-color:rgba(34,211,238,.55);background:#111c2e}
+    .btn:active{transform:scale(.98)}
+    .btn-primary{background:linear-gradient(135deg,#22d3ee,#3b82f6);border-color:transparent;color:#04121a;box-shadow:0 14px 30px -12px rgba(34,211,238,.65)}
+    .btn-primary:hover{background:linear-gradient(135deg,#67e8f9,#60a5fa);color:#04121a}
+    .btn-sm{padding:8px 12px;font-size:11px;border-radius:10px}
+    .breadcrumb{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:22px 0 0;font-size:12px;color:#64748b}
+    .breadcrumb a:hover{color:#22d3ee}
+    .hero{display:grid;grid-template-columns:1.35fr .65fr;gap:28px;align-items:start;padding:22px 0 34px}
+    .eyebrow{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;border:1px solid rgba(34,211,238,.32);background:rgba(34,211,238,.08);color:#67e8f9;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+    h1{margin:16px 0 12px;font-size:clamp(30px,4vw,48px);line-height:1.06;letter-spacing:-.03em;color:#fff}
+    h1 .accent{background:linear-gradient(135deg,#67e8f9,#818cf8);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .lead{max-width:640px;margin:0;color:#94a3b8;font-size:15px;line-height:1.7}
+    .chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+    .chip{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;border:1px solid rgba(148,163,184,.2);background:#0d1524;color:#cbd5e1;font-size:11px;font-weight:700}
+    .chip-good{border-color:rgba(52,211,153,.36);background:rgba(52,211,153,.09);color:#6ee7b7}
+    .actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:20px}
+    .card{border:1px solid rgba(148,163,184,.16);border-radius:20px;background:#0d1524;padding:20px}
+    .fee-card{position:sticky;top:84px;background:linear-gradient(180deg,#101b2c,#0b1220);border-color:rgba(34,211,238,.2);box-shadow:0 30px 60px -32px rgba(0,0,0,.9)}
+    .fee-kicker{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#64748b;margin:0 0 6px}
+    .fee-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dashed rgba(148,163,184,.16);font-size:13px;color:#94a3b8}
+    .fee-row:last-of-type{border-bottom:0}
+    .fee-row b{color:#e5e7eb;font-weight:800}
+    .fee-total{padding-top:12px;margin-top:4px;border-top:1px solid rgba(148,163,184,.16);display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+    .fee-total span{font-size:12px;color:#94a3b8;font-weight:700}
+    .fee-total strong{font-size:24px;color:#67e8f9;letter-spacing:-.02em}
+    .fee-note{margin:10px 0 0;font-size:11px;color:#64748b;text-align:center}
+    .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 34px}
+    .fact{padding:14px 16px;border:1px solid rgba(148,163,184,.14);border-radius:16px;background:rgba(13,21,36,.72)}
+    .fact strong{display:block;font-size:18px;color:#fff;letter-spacing:-.01em}
+    .fact span{display:block;margin-top:2px;font-size:11px;font-weight:700;color:#64748b}
+    .section{padding:34px 0;border-top:1px solid rgba(148,163,184,.12)}
+    .section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px}
+    h2{margin:0 0 6px;font-size:clamp(20px,2.4vw,28px);letter-spacing:-.02em;color:#fff}
+    .muted{margin:0;color:#94a3b8;font-size:13px;line-height:1.7}
+    .section-link{font-size:12px;font-weight:800;color:#67e8f9}
+    .section-link:hover{color:#a5f3fc}
+    .op-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .op-card{display:flex;align-items:flex-start;gap:12px;padding:15px;border:1px solid rgba(148,163,184,.16);border-radius:16px;background:#0d1524;transition:border-color .15s ease,transform .15s ease,background .15s ease}
+    .op-card:hover{border-color:rgba(34,211,238,.5);background:#111c2e;transform:translateY(-2px)}
+    .avatar{width:44px;height:44px;flex-shrink:0;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#22d3ee,#6366f1);color:#04121a;font-weight:900;font-size:16px}
+    .op-main{min-width:0;flex:1}
+    .op-name{margin:0;font-size:14px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .op-meta{margin:3px 0 0;font-size:11px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .op-badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+    .badge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;font-size:9px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+    .badge-vle{border:1px solid rgba(52,211,153,.36);background:rgba(52,211,153,.1);color:#6ee7b7}
+    .badge-filler{border:1px solid rgba(168,85,247,.36);background:rgba(168,85,247,.1);color:#d8b4fe}
+    .badge-score{border:1px solid rgba(148,163,184,.2);background:rgba(148,163,184,.08);color:#cbd5e1}
+    .op-go{flex-shrink:0;align-self:center;font-size:11px;font-weight:800;color:#67e8f9;white-space:nowrap}
+    .empty{padding:20px;border:1px dashed rgba(148,163,184,.25);border-radius:16px;color:#94a3b8;font-size:13px;text-align:center}
+    .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .doc-list{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+    .doc-list li{display:flex;gap:9px;font-size:13px;color:#cbd5e1}
+    .doc-list li:before{content:'✓';color:#34d399;font-weight:900}
+    .steps{display:grid;gap:10px;margin:0;padding:0;list-style:none;counter-reset:step}
+    .steps li{counter-increment:step;position:relative;padding:12px 14px 12px 46px;border:1px solid rgba(148,163,184,.14);border-radius:14px;background:rgba(2,6,23,.42);font-size:13px;color:#cbd5e1}
+    .steps li:before{content:counter(step);position:absolute;left:12px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:8px;display:grid;place-items:center;background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.3);color:#67e8f9;font-size:11px;font-weight:900}
+    .faq{display:grid;gap:8px}
+    .faq details{border:1px solid rgba(148,163,184,.14);border-radius:14px;background:#0d1524;padding:0 16px}
+    .faq summary{cursor:pointer;list-style:none;padding:14px 0;font-size:13px;font-weight:800;color:#e5e7eb;display:flex;justify-content:space-between;gap:12px}
+    .faq summary::-webkit-details-marker{display:none}
+    .faq summary:after{content:'+';color:#67e8f9;font-size:18px;line-height:1}
+    .faq details[open] summary:after{content:'−'}
+    .faq p{margin:0;padding:0 0 14px;font-size:13px;color:#94a3b8;line-height:1.7}
+    .cta{margin-top:8px;padding:28px;border:1px solid rgba(34,211,238,.28);border-radius:22px;background:radial-gradient(600px 220px at 0% 0%,rgba(34,211,238,.14),transparent 60%),linear-gradient(135deg,#0f1a2c,#0a1020)}
+    .cta h2{margin-bottom:8px}
+    .cta p{max-width:640px;margin:0 0 16px}
+    .related{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+    .related a{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid rgba(148,163,184,.14);border-radius:14px;background:rgba(13,21,36,.7);font-size:12px;font-weight:700;color:#cbd5e1;transition:border-color .15s ease}
+    .related a:hover{border-color:rgba(34,211,238,.5);color:#fff}
+    .related .ico{font-size:18px}
+    .site-footer{margin-top:34px;border-top:1px solid rgba(148,163,184,.14)}
+    .site-footer .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-top:22px;padding-bottom:28px;font-size:11px;color:#64748b}
+    .site-footer a:hover{color:#22d3ee}
+    .search{position:relative;margin:0 0 20px}
+    .search input{width:100%;padding:14px 16px;border-radius:14px;border:1px solid rgba(148,163,184,.18);background:#0d1524;color:#fff;font:inherit;font-size:14px;outline:none}
+    .search input:focus{border-color:rgba(34,211,238,.6);box-shadow:0 0 0 3px rgba(34,211,238,.14)}
+    .svc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .svc-card{display:flex;align-items:flex-start;gap:12px;padding:16px;border:1px solid rgba(148,163,184,.16);border-radius:16px;background:#0d1524;transition:border-color .15s ease,transform .15s ease,background .15s ease}
+    .svc-card:hover{border-color:rgba(34,211,238,.5);background:#111c2e;transform:translateY(-2px)}
+    .svc-icon{width:46px;height:46px;flex-shrink:0;border-radius:13px;display:grid;place-items:center;background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.24);font-size:21px}
+    .svc-main{min-width:0}
+    .svc-name{display:block;font-size:14px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .svc-meta{display:block;margin-top:3px;font-size:11px;color:#94a3b8}
+    .svc-go{display:inline-flex;align-items:center;gap:5px;margin-top:8px;font-size:10px;font-weight:800;color:#67e8f9}
+    .hero-center{text-align:center;padding:40px 0 26px}
+    .hero-center .lead{margin:0 auto}
+    .hero-center .chips,.hero-center .actions{justify-content:center}
+    .hero-center h1{margin-left:auto;margin-right:auto;max-width:820px}
+    .strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:760px;margin:22px auto 0}
+    .strip div{padding:14px;border:1px solid rgba(148,163,184,.14);border-radius:14px;background:rgba(13,21,36,.72);text-align:center}
+    .strip strong{display:block;color:#67e8f9;font-size:16px}
+    .strip span{display:block;margin-top:2px;font-size:11px;color:#64748b;font-weight:700}
+    .hidden{display:none !important}
+    @media(max-width:900px){
+      .hero{grid-template-columns:1fr}
+      .fee-card{position:static}
+      .op-grid,.svc-grid{grid-template-columns:1fr 1fr}
+      .cols{grid-template-columns:1fr}
+      .related{grid-template-columns:1fr 1fr}
+      .nav-links a:not(.btn){display:none}
+    }
+    @media(max-width:600px){
+      .wrap{padding:0 16px}
+      .op-grid,.svc-grid,.facts,.strip{grid-template-columns:1fr}
+      .hero{padding-top:14px}
+      .actions .btn{width:100%}
+      .section-head{flex-direction:column;align-items:flex-start}
+    }
+    @media(prefers-reduced-motion:reduce){*{transition:none !important;scroll-behavior:auto !important}}
+`;
+
+function header(lang, applyHref) {
+  const hi = lang === 'hi';
+  const servicesHref = hi ? '/hi/services' : '/services';
+  return `<header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="/"><span class="brand-mark">F</span><span>fillupo<small>.in</small></span></a>
+        <nav class="nav-links" aria-label="Main">
+          <a href="${servicesHref}">${hi ? 'सभी सेवाएँ' : 'All services'}</a>
+          <a href="${hi ? '/services' : '/hi/services'}">${hi ? 'English' : 'हिंदी'}</a>
+          <a class="btn btn-primary btn-sm" href="${applyHref}">${hi ? 'अभी आवेदन करें' : 'Apply now'} →</a>
+        </nav>
+      </div>
+    </header>`;
+}
+
+function footer(lang) {
+  const hi = lang === 'hi';
+  return `<footer class="site-footer">
+      <div class="wrap">
+        <span>© ${new Date().getFullYear()} fillupo.in — ${hi ? 'ऑनलाइन जन सेवा एवं साइबर कैफ़े पोर्टल' : 'Online Jan Seva & Cyber Cafe Portal'}</span>
+        <span><a href="/">${hi ? 'होम' : 'Home'}</a> · <a href="${hi ? '/hi/services' : '/services'}">${hi ? 'सभी सेवाएँ' : 'All services'}</a></span>
+      </div>
+    </footer>`;
+}
+
+function trustChips(service, lang) {
+  const hi = lang === 'hi';
+  const scope = service.scope === 'district'
+    ? (hi ? 'आपके जिले के जन सेवा केंद्र' : 'Jan Seva Kendra in your district')
+    : (hi ? 'पूरे भारत में ऑपरेटर' : 'Operators across India');
+  return `<div class="chips">
+        <span class="chip chip-good">✓ ${hi ? 'सत्यापित ऑपरेटर' : 'Verified operators'}</span>
+        <span class="chip">✓ ${hi ? 'प्रूफ़ के बाद भुगतान' : 'Pay after proof'}</span>
+        <span class="chip">✓ ${esc(scope)}</span>
+        <span class="chip">✓ ${hi ? 'सुरक्षित UPI' : 'Secure UPI'}</span>
+      </div>`;
+}
+
+function operatorCard(operator, service, lang) {
+  const hi = lang === 'hi';
+  const initial = String(operator.name || '?').trim().charAt(0).toUpperCase() || '?';
+  const place = [operator.city, operator.district, operator.state].filter(Boolean).join(', ')
+    || (hi ? 'भारत' : 'India');
+  const roleBadge = operator.role === 'filler'
+    ? `<span class="badge badge-filler">${hi ? 'फॉर्म विशेषज्ञ' : 'Form expert'}</span>`
+    : `<span class="badge badge-vle">${hi ? 'जन सेवा केंद्र' : 'Jan Seva Kendra'}</span>`;
+  const score = Number(operator.complianceScore);
+  const scoreBadge = score > 0
+    ? `<span class="badge badge-score">${hi ? 'स्कोर' : 'Score'} ${Math.round(score)}%</span>`
+    : '';
+  return `<a class="op-card" href="${applyUrl(service)}">
+          <span class="avatar" aria-hidden="true">${esc(initial)}</span>
+          <span class="op-main">
+            <span class="op-name">${esc(operator.name)}</span>
+            <span class="op-meta">📍 ${esc(place)}</span>
+            <span class="op-badges">${roleBadge}${scoreBadge}</span>
+          </span>
+          <span class="op-go">${hi ? 'आवेदन' : 'Apply'} →</span>
+        </a>`;
+}
+
+function sortedOperators(service) {
+  const operators = Array.isArray(service.operators) ? service.operators.slice() : [];
+  return operators.sort((a, b) => {
+    if (a.role !== b.role) return a.role === 'vle' ? -1 : 1;
+    return (Number(b.complianceScore) || 0) - (Number(a.complianceScore) || 0);
+  });
+}
+
+function pageShell({ lang, title, description, canonical, enUrl, hiUrl, jsonLd, body }) {
   const ogImage = `${SITE}/og-image.png`;
-  return `${MARKER}\n<!doctype html>
+  return `${MARKER}
+<!doctype html>
 <html lang="${lang}">
 <head>
 <meta charset="utf-8" />
@@ -86,45 +326,143 @@ function page({ lang, title, description, canonical, enUrl, hiUrl, body, jsonLd 
 <meta name="twitter:description" content="${esc(description)}" />
 <meta name="twitter:image" content="${ogImage}" />
 <script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>
-<style>body{font-family:system-ui,sans-serif;max-width:860px;margin:40px auto;padding:0 20px;color:#0f172a;line-height:1.6}a{color:#0d9488}</style>
+<style>${THEME_CSS}</style>
 </head>
 <body>
 ${body}
-<p><a href="${SITE}/">→ Jan Seva services on fillupo.in</a></p>
 </body>
 </html>
 `;
 }
 
-function feeText(service) {
-  const fees = service.fees || {};
-  const total = fees.totalMin ?? fees.total ?? fees.totalMax;
-  const govt = fees.govtFeeMin ?? fees.govtFee;
-  const serviceFee = fees.serviceFeeMin ?? fees.serviceFee;
-  const parts = [];
-  if (govt != null) parts.push(`Govt fee ₹${govt}`);
-  if (serviceFee != null) parts.push(`Service fee ₹${serviceFee}`);
-  if (total != null) parts.push(`Total ₹${total}`);
-  return parts.join(' · ') || '—';
-}
-
-function servicePage(service, lang) {
+function servicePage(service, lang, allServices = []) {
   const hi = lang === 'hi';
   const name = titleCase(service.name || service.slug);
   const canonical = hi ? `${SITE}/hi/services/${service.slug}` : `${SITE}/services/${service.slug}`;
   const enUrl = `${SITE}/services/${service.slug}`;
   const hiUrl = `${SITE}/hi/services/${service.slug}`;
   const description = String(service.description || `${name} online application on fillupo.in.`).slice(0, 155);
-  const requirements = Array.isArray(service.requirements) ? service.requirements : [];
-  const total = service.fees?.totalMin ?? service.fees?.total ?? '0';
-  const body = `<h1>${esc(service.icon || '📝')} ${esc(name)}</h1>
-<p>${esc(service.description || '')}</p>
-<h2>${hi ? 'ज़रूरी दस्तावेज़' : 'Required documents'}</h2>
-<ul>${requirements.map(r => `<li>${esc(r)}</li>`).join('') || '<li>—</li>'}</ul>
-<p><strong>${hi ? 'शुल्क' : 'Fees'}:</strong> ${esc(feeText(service))}</p>
-<p><strong>${hi ? 'क्षेत्र' : 'Scope'}:</strong> ${esc(service.scope || 'online_form')}</p>
-<p><a href="${SITE}/${hi ? 'hi/' : ''}services">← ${hi ? 'सभी सेवाएँ' : 'All services'}</a></p>`;
-  return page({
+  const requirements = Array.isArray(service.requirements) ? service.requirements.filter(Boolean) : [];
+  const total = totalFee(service);
+  const govt = feeRange(service.fees?.govtFeeMin, service.fees?.govtFeeMax);
+  const serviceFee = feeRange(service.fees?.serviceFeeMin, service.fees?.serviceFeeMax);
+  const operators = sortedOperators(service);
+  const shownOperators = operators.slice(0, 12);
+  const vleCount = operators.filter(o => o.role === 'vle').length;
+  const fillerCount = operators.filter(o => o.role === 'filler').length;
+  const docs = requirements.length
+    ? requirements
+    : (hi
+      ? ['आधार कार्ड', 'पासपोर्ट साइज़ फोटो', 'मोबाइल नंबर', 'संबंधित दस्तावेज़']
+      : ['Aadhaar Card', 'Passport size photo', 'Mobile number', 'Supporting documents']);
+  const faqs = Array.isArray(service.faqs) ? service.faqs : [];
+  const steps = hi
+    ? ['लॉगिन करें और अपना शहर / जिला चुनें', 'दस्तावेज़ अपलोड करें और विवरण भरें', 'सत्यापित ऑपरेटर आवेदन स्वीकार करता है', 'डैशबोर्ड से स्थिति ट्रैक करें']
+    : ['Login and confirm your city / district', 'Upload documents and fill the details', 'A verified operator accepts your request', 'Track the status from your dashboard'];
+  const related = allServices
+    .filter(item => item.slug !== service.slug)
+    .slice(0, 4);
+  const scope = scopeLabel(service.scope, hi);
+  const heading = hi
+    ? `${esc(name)} <span class="accent">ऑनलाइन आवेदन</span>`
+    : `${esc(name)} <span class="accent">online apply</span>`;
+  const lead = hi
+    ? `${esc(name)} के लिए सत्यापित जन सेवा केंद्र के माध्यम से आवेदन करें। सरकारी शुल्क, ज़रूरी दस्तावेज़ और पूरी प्रक्रिया एक ही जगह देखें।`
+    : `Apply for ${esc(name)} through a verified Jan Seva Kendra. Check the government fee, required documents and the complete process in one place.`;
+
+  const facts = [
+    { value: String(operators.length), label: hi ? 'सत्यापित ऑपरेटर' : 'Verified operators' },
+    { value: String(Array.isArray(service.cities) ? service.cities.length : 0), label: hi ? 'शहर कवर' : 'Cities covered' },
+    { value: String(docs.length), label: hi ? 'ज़रूरी दस्तावेज़' : 'Documents needed' }
+  ];
+
+  const body = `<div class="wrap">
+    ${header(lang, applyUrl(service))}
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/">${hi ? 'होम' : 'Home'}</a><span>›</span>
+      <a href="${hi ? '/hi/services' : '/services'}">${hi ? 'सेवाएँ' : 'Services'}</a><span>›</span>
+      <span>${esc(name)}</span>
+    </nav>
+
+    <section class="hero">
+      <div>
+        <span class="eyebrow">${esc(service.icon || '📄')} ${hi ? 'सेवा पेज' : 'Service page'} · ${esc(scope)}</span>
+        <h1>${heading}</h1>
+        <p class="lead">${lead}</p>
+        ${trustChips(service, lang)}
+        <div class="actions">
+          <a class="btn btn-primary" href="${applyUrl(service)}">${hi ? 'ऑनलाइन आवेदन करें' : 'Apply Online'} →</a>
+          <a class="btn" href="#operators">${hi ? 'ऑपरेटर देखें' : 'See operators'}</a>
+        </div>
+        <p class="muted" style="margin-top:12px;font-size:11px">${hi ? 'अनुरोध भेजने के लिए लॉगिन आवश्यक है। लॉगिन के बाद सेवा पहले से चुनी हुई मिलेगी।' : 'Login is required to send the request. The service stays pre-selected after login.'}</p>
+      </div>
+      <aside class="card fee-card" aria-label="${hi ? 'शुल्क सारांश' : 'Fee summary'}">
+        <p class="fee-kicker">${hi ? 'शुल्क सारांश' : 'Fee summary'}</p>
+        <div class="fee-row"><span>${hi ? 'सरकारी शुल्क' : 'Govt fee'}</span><b>${esc(govt || '—')}</b></div>
+        <div class="fee-row"><span>${hi ? 'ऑपरेटर शुल्क' : 'Operator fee'}</span><b>${esc(serviceFee || '—')}</b></div>
+        <div class="fee-total"><span>${hi ? 'कुल शुल्क' : 'Total fee'}</span><strong>${esc(total || (hi ? 'ऑन रिक्वेस्ट' : 'On request'))}</strong></div>
+        <a class="btn btn-primary" style="width:100%;margin-top:14px" href="${applyUrl(service)}">${hi ? 'आवेदन करें' : 'Apply'} →</a>
+        <p class="fee-note">${hi ? 'प्रूफ़ के बाद भुगतान · कोई छिपा शुल्क नहीं' : 'Pay after proof · No hidden charges'}</p>
+      </aside>
+    </section>
+
+    <div class="facts">
+      ${facts.map(fact => `<div class="fact"><strong>${esc(fact.value)}</strong><span>${esc(fact.label)}</span></div>`).join('')}
+    </div>
+
+    <section class="section" id="operators">
+      <div class="section-head">
+        <div>
+          <h2>${hi ? 'उपलब्ध जन सेवा ऑपरेटर' : 'Available Jan Seva operators'}</h2>
+          <p class="muted">${operators.length
+            ? `${operators.length} ${hi ? 'सत्यापित ऑपरेटर इस सेवा के लिए उपलब्ध हैं' : 'verified operators offer this service'} · ${vleCount} ${hi ? 'जन सेवा' : 'Jan Seva'}${fillerCount ? ` · ${fillerCount} ${hi ? 'फॉर्म विशेषज्ञ' : 'Form expert'}` : ''}. ${hi ? 'डिफ़ॉल्ट रूप से जन सेवा केंद्र पहले दिखते हैं।' : 'Jan Seva Kendra operators are shown first.'}`
+            : (hi ? 'इस सेवा के लिए ऑपरेटर की उपलब्धता लॉगिन के बाद पुष्टि की जाती है।' : 'Operator availability for this service is confirmed after login.')}</p>
+        </div>
+      </div>
+      ${shownOperators.length
+        ? `<div class="op-grid">${shownOperators.map(operator => operatorCard(operator, service, lang)).join('')}</div>
+           ${operators.length > shownOperators.length ? `<p class="muted" style="margin-top:12px">${hi ? `और ${operators.length - shownOperators.length} ऑपरेटर लॉगिन के बाद दिखेंगे।` : `${operators.length - shownOperators.length} more operators appear after login.`}</p>` : ''}
+           <p class="muted" style="margin-top:12px;font-size:11px">${hi ? 'कार्ड पर क्लिक करने से यही सेवा पहले से चुनी हुई मिलती है। अनुरोध आपके जिले के उपलब्ध ऑपरेटरों को जाता है।' : 'Clicking a card opens the same service with it pre-selected. Requests go to available operators in your district.'}</p>`
+        : `<div class="empty">${hi ? 'ऑपरेटर सूची अभी खाली है — लॉगिन के बाद उपलब्धता दिखेगी।' : 'No operator is listed yet — availability appears after login.'}</div>`}
+    </section>
+
+    <section class="section">
+      <div class="cols">
+        <div class="card">
+          <h2 style="font-size:20px">${hi ? 'ज़रूरी दस्तावेज़' : 'Required documents'}</h2>
+          <ul class="doc-list">${docs.map(item => `<li>${esc(item)}</li>`).join('')}</ul>
+        </div>
+        <div class="card">
+          <h2 style="font-size:20px">${hi ? 'आवेदन प्रक्रिया' : 'How it works'}</h2>
+          <ol class="steps">${steps.map(step => `<li>${esc(step)}</li>`).join('')}</ol>
+        </div>
+      </div>
+    </section>
+
+    ${faqs.length ? `<section class="section">
+      <div class="section-head"><div><h2>${hi ? 'अक्सर पूछे जाने वाले प्रश्न' : 'Frequently asked questions'}</h2><p class="muted">${hi ? 'भुगतान, सुरक्षा और समय से जुड़े सामान्य सवाल।' : 'Common questions about payment, safety and timing.'}</p></div></div>
+      <div class="faq">
+        ${faqs.map((faq, index) => `<details${index === 0 ? ' open' : ''}><summary>${esc(hi ? faq.qHi : faq.q)}</summary><p>${esc(hi ? faq.aHi : faq.a)}</p></details>`).join('')}
+      </div>
+    </section>` : ''}
+
+    ${related.length ? `<section class="section">
+      <div class="section-head"><div><h2>${hi ? 'अन्य सेवाएँ' : 'Other services'}</h2></div><a class="section-link" href="${hi ? '/hi/services' : '/services'}">${hi ? 'सभी सेवाएँ' : 'All services'} →</a></div>
+      <div class="related">
+        ${related.map(item => `<a href="${hi ? `/hi/services/${item.slug}` : `/services/${item.slug}`}"><span class="ico">${esc(item.icon || '📄')}</span><span>${esc(titleCase(item.name || item.slug))}</span></a>`).join('')}
+      </div>
+    </section>` : ''}
+
+    <section class="cta">
+      <h2>${hi ? 'अभी आवेदन शुरू करें' : 'Start your application'}</h2>
+      <p class="muted">${hi ? 'लॉगिन करें, अपना शहर चुनें और सत्यापित ऑपरेटर को अनुरोध भेजें। भुगतान प्रूफ़ देखने के बाद ही करें।' : 'Login, confirm your city and send the request to a verified operator. Pay only after you see the proof.'}</p>
+      <a class="btn btn-primary" href="${applyUrl(service)}">${hi ? 'ऑनलाइन आवेदन करें' : 'Apply Online'} →</a>
+    </section>
+
+    ${footer(lang)}
+  </div>`;
+
+  return pageShell({
     lang,
     title: `${name} — ${hi ? 'शुल्क और ऑनलाइन आवेदन' : 'Fees & Online Application'} | fillupo.in`,
     description,
@@ -139,7 +477,9 @@ function servicePage(service, lang) {
       description: service.description || name,
       url: enUrl,
       provider: { '@type': 'Organization', name: 'fillupo.in', url: SITE },
-      offers: { '@type': 'Offer', price: String(total), priceCurrency: 'INR' }
+      ...(Number(service.fees?.totalMin) > 0 ? {
+        offers: { '@type': 'Offer', price: String(service.fees.totalMin), priceCurrency: 'INR' }
+      } : {})
     }
   });
 }
@@ -149,17 +489,73 @@ function indexPage(services, lang) {
   const canonical = hi ? `${SITE}/hi/services` : `${SITE}/services`;
   const enUrl = `${SITE}/services`;
   const hiUrl = `${SITE}/hi/services`;
-  const heading = hi ? 'सभी सरकारी सेवाएँ और फ़ॉर्म' : 'All government services & online forms';
+  const heading = hi ? 'सभी सरकारी सेवाएँ और ऑनलाइन फ़ॉर्म' : 'All government services & online forms';
   const description = hi
     ? 'fillupo.in पर विश्वसनीय जन सेवा ऑपरेटरों के साथ ऑनलाइन फ़ॉर्म और सरकारी सेवाएँ।'
     : 'Find government services, online forms, required documents and verified Jan Seva operators on fillupo.in.';
-  const links = services.map(s => {
-    const label = titleCase(s.name || s.slug);
-    const href = `${SITE}/${hi ? 'hi/' : ''}services/${s.slug}`;
-    return `<li><a href="${href}">${esc(s.icon || '📝')} ${esc(label)}</a></li>`;
-  }).join('\n');
-  const body = `<h1>${esc(heading)}</h1>\n<p>${esc(description)}</p>\n<ul>\n${links}\n</ul>`;
-  return page({
+  const cards = services.map(service => {
+    const href = `${SITE}/${hi ? 'hi/' : ''}services/${service.slug}`;
+    const total = totalFee(service);
+    const meta = `${scopeLabel(service.scope, hi)}${total ? ` · ${total}` : ''}`;
+    return `<a class="svc-card" href="${href}" data-name="${esc(`${service.name} ${service.slug} ${(service.requirements || []).join(' ')}`.toLowerCase())}">
+        <span class="svc-icon" aria-hidden="true">${esc(service.icon || '📄')}</span>
+        <span class="svc-main">
+          <span class="svc-name">${esc(titleCase(service.name || service.slug))}</span>
+          <span class="svc-meta">${esc(meta)}</span>
+          <span class="svc-go">${hi ? 'विवरण देखें' : 'View details'} →</span>
+        </span>
+      </a>`;
+  }).join('');
+
+  const body = `<div class="wrap">
+    ${header(lang, '/')}
+    <section class="hero-center">
+      <span class="eyebrow">✓ ${hi ? 'सत्यापित जन सेवा केंद्र नेटवर्क' : 'Verified Jan Seva Kendra network'}</span>
+      <h1>${esc(heading)}</h1>
+      <p class="lead">${esc(description)}</p>
+      <div class="chips">
+        <span class="chip chip-good">✓ ${hi ? 'सत्यापित ऑपरेटर' : 'Verified operators'}</span>
+        <span class="chip">✓ ${hi ? 'प्रूफ़ के बाद भुगतान' : 'Pay after proof'}</span>
+        <span class="chip">✓ ${hi ? 'सुरक्षित UPI' : 'Secure UPI'}</span>
+      </div>
+      <div class="actions"><a class="btn btn-primary" href="/">${hi ? 'होम पर जाएं' : 'Go to home'} →</a></div>
+      <div class="strip">
+        <div><strong>${services.length}</strong><span>${hi ? 'सेवाएँ' : 'Services'}</span></div>
+        <div><strong>${hi ? 'प्रूफ़ के बाद' : 'After proof'}</strong><span>${hi ? 'भुगतान' : 'Payment'}</span></div>
+        <div><strong>✓ ${hi ? 'सत्यापित' : 'Verified'}</strong><span>${hi ? 'ऑपरेटर' : 'Operators'}</span></div>
+      </div>
+    </section>
+
+    <section class="section" style="border-top:0;padding-top:0">
+      <div class="search">
+        <input id="svc-search" type="search" placeholder="${hi ? 'पैन कार्ड, निवास, राशन कार्ड खोजें…' : 'Search PAN card, domicile, ration card…'}" aria-label="${hi ? 'सेवा खोजें' : 'Search services'}" />
+      </div>
+      <div class="svc-grid" id="svc-grid">${cards || `<div class="empty">${hi ? 'अभी कोई सेवा उपलब्ध नहीं है।' : 'No service is available right now.'}</div>`}</div>
+      <p class="muted hidden" id="svc-empty" style="margin-top:14px;text-align:center">${hi ? 'इस खोज के लिए कोई सेवा नहीं मिली।' : 'No service found for this search.'}</p>
+    </section>
+
+    ${footer(lang)}
+  </div>
+  <script>
+    (function () {
+      var input = document.getElementById('svc-search');
+      var grid = document.getElementById('svc-grid');
+      var empty = document.getElementById('svc-empty');
+      if (!input || !grid) return;
+      input.addEventListener('input', function () {
+        var q = input.value.trim().toLowerCase();
+        var visible = 0;
+        Array.prototype.forEach.call(grid.querySelectorAll('.svc-card'), function (card) {
+          var match = !q || (card.getAttribute('data-name') || '').indexOf(q) !== -1;
+          card.classList.toggle('hidden', !match);
+          if (match) visible += 1;
+        });
+        if (empty) empty.classList.toggle('hidden', visible !== 0);
+      });
+    })();
+  </script>`;
+
+  return pageShell({
     lang,
     title: `${heading} | fillupo.in`,
     description,
@@ -232,8 +628,8 @@ write(path.join(PUBLIC_DIR, 'sitemap.xml'), sitemap(services));
 write(path.join(PUBLIC_DIR, 'services', 'index.html'), indexPage(services, 'en'));
 write(path.join(PUBLIC_DIR, 'hi', 'services', 'index.html'), indexPage(services, 'hi'));
 for (const service of services) {
-  write(path.join(PUBLIC_DIR, 'services', service.slug, 'index.html'), servicePage(service, 'en'));
-  write(path.join(PUBLIC_DIR, 'hi', 'services', service.slug, 'index.html'), servicePage(service, 'hi'));
+  write(path.join(PUBLIC_DIR, 'services', service.slug, 'index.html'), servicePage(service, 'en', services));
+  write(path.join(PUBLIC_DIR, 'hi', 'services', service.slug, 'index.html'), servicePage(service, 'hi', services));
 }
 removeStale(services);
 console.log('[seo] generated robots.txt, sitemap.xml and service pages');

@@ -71,18 +71,23 @@ export function PublicServicesIndexPage({ lang, initialServices }: PublicService
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
-      <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-xl">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
-          <a href="/" className="text-lg sm:text-xl font-black tracking-tight">
-            fillupo<span className="text-amber-400">.in</span>
+    <div className="min-h-screen bg-[#07090e] text-slate-100">
+      <header className="sticky top-0 z-40 border-b border-slate-800/70 bg-[#07090e]/85 backdrop-blur-xl">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+          <a href="/" className="inline-flex items-center gap-2.5 text-lg sm:text-xl font-black tracking-tight">
+            <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-indigo-500 text-slate-950 flex items-center justify-center font-black">
+              F
+            </span>
+            <span>fillupo<span className="text-slate-500">.in</span></span>
           </a>
           <nav className="flex items-center gap-2 text-sm font-bold">
-            <a href="/" className="text-slate-300 hover:text-white px-2 py-1.5">{t('Home', 'होम')}</a>
+            <a href="/" className="hidden sm:inline text-slate-300 hover:text-white px-2 py-1.5">
+              {t('Home', 'होम')}
+            </a>
             <button
               type="button"
               onClick={switchLanguage}
-              className="px-3 py-1.5 rounded-xl border border-slate-700 bg-slate-900 hover:border-amber-500/60 text-slate-200"
+              className="px-3 py-1.5 rounded-xl border border-slate-700 bg-slate-900 hover:border-cyan-500/60 text-slate-200"
             >
               {lang === 'hi' ? 'English' : 'हिंदी'}
             </button>
@@ -90,58 +95,78 @@ export function PublicServicesIndexPage({ lang, initialServices }: PublicService
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-6">
-        <section className="rounded-3xl border border-slate-800 bg-gradient-to-br from-amber-500/10 via-slate-900 to-slate-950 p-6 sm:p-8 space-y-3">
-          <p className="text-[11px] font-black uppercase tracking-widest text-amber-400">
-            {t('Verified Jan Seva Kendra network', 'सत्यापित जन सेवा केंद्र नेटवर्क')}
-          </p>
-          <h1 className="text-2xl sm:text-4xl font-black tracking-tight">
-            {t('All Online Government Services & Documents', 'सभी ऑनलाइन सरकारी सेवाएं और दस्तावेज़')}
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 pb-16">
+        <section className="text-center pt-10 sm:pt-14 pb-6">
+          <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-cyan-400/30 bg-cyan-400/10 text-cyan-300 text-[10px] sm:text-[11px] font-black uppercase tracking-[0.08em]">
+            ✓ {t('Verified Jan Seva Kendra network', 'सत्यापित जन सेवा केंद्र नेटवर्क')}
+          </span>
+          <h1 className="mt-4 mx-auto max-w-3xl text-3xl sm:text-5xl font-black tracking-tight leading-[1.06]">
+            {t('All government services & online forms', 'सभी सरकारी सेवाएँ और ऑनलाइन फ़ॉर्म')}
           </h1>
-          <p className="text-sm sm:text-base text-slate-300 max-w-3xl leading-relaxed">
+          <p className="mt-3 mx-auto max-w-2xl text-sm sm:text-base text-slate-400 leading-relaxed">
             {t(
               'Apply online for PAN card, domicile, income, caste, ration card, Ayushman, driving licence and other government documents through verified operators.',
               'पैन कार्ड, निवास प्रमाण, आय प्रमाण, जाति प्रमाण, राशन कार्ड, आयुष्मान, ड्राइविंग लाइसेंस और अन्य सरकारी दस्तावेज़ों के लिए सत्यापित ऑपरेटर के माध्यम से ऑनलाइन आवेदन करें।'
             )}
           </p>
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-emerald-400/30 bg-emerald-400/10 text-emerald-300 text-[11px] font-bold">
+              ✓ {t('Verified operators', 'सत्यापित ऑपरेटर')}
+            </span>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-slate-700 bg-slate-900 text-slate-300 text-[11px] font-bold">
+              ✓ {t('Pay after proof', 'प्रूफ़ के बाद भुगतान')}
+            </span>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-slate-700 bg-slate-900 text-slate-300 text-[11px] font-bold">
+              🔒 {t('Secure UPI', 'सुरक्षित UPI')}
+            </span>
+          </div>
+          <div className="mt-6 flex justify-center">
+            <a
+              href="/"
+              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-300 hover:to-blue-400 text-slate-950 font-black text-sm shadow-lg shadow-cyan-950/40 transition-all active:scale-95"
+            >
+              {t('Go to home', 'होम पर जाएं')}
+              <ArrowRight className="w-4 h-4" />
+            </a>
+          </div>
         </section>
 
-        <section className="space-y-4">
+        <section className="pt-4">
           <div className="relative">
-            <Search className="w-4 h-4 text-amber-400 absolute left-4 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-cyan-300 absolute left-4 top-1/2 -translate-y-1/2" />
             <input
               type="search"
               value={query}
               onChange={event => setQuery(event.target.value)}
               placeholder={t('Search PAN card, domicile, ration card…', 'पैन कार्ड, निवास, राशन कार्ड खोजें…')}
-              className="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-slate-900 border border-slate-800 focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/20 text-sm text-white placeholder:text-slate-500 outline-none"
+              className="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-slate-900 border border-slate-800 focus:border-cyan-500/60 focus:ring-2 focus:ring-cyan-500/20 text-sm text-white placeholder:text-slate-500 outline-none"
             />
           </div>
 
           {loading ? (
-            <div className="flex items-center justify-center gap-3 py-16 text-amber-400 font-bold text-sm">
+            <div className="flex items-center justify-center gap-3 py-16 text-cyan-300 font-bold text-sm">
               <Loader2 className="w-5 h-5 animate-spin" />
               {t('Loading services…', 'सेवाएं लोड हो रही हैं…')}
             </div>
           ) : error ? (
-            <div className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-5 text-sm text-rose-200">{error}</div>
+            <div className="mt-4 rounded-2xl border border-rose-500/30 bg-rose-500/10 p-5 text-sm text-rose-200">{error}</div>
           ) : filtered.length === 0 ? (
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-8 text-center text-sm text-slate-400">
+            <div className="mt-4 rounded-2xl border border-slate-800 bg-slate-900/60 p-8 text-center text-sm text-slate-400">
               {t('No service found for this search.', 'इस खोज के लिए कोई सेवा नहीं मिली।')}
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {filtered.map(service => (
                 <a
                   key={service.slug}
                   href={lang === 'hi' ? `/hi/services/${service.slug}` : `/services/${service.slug}`}
-                  className="group rounded-2xl border border-slate-800 bg-slate-900/70 hover:border-amber-500/50 hover:bg-slate-900 p-4 flex items-start gap-3 transition-all"
+                  className="group rounded-2xl border border-slate-800 bg-slate-900/60 hover:border-cyan-500/50 hover:bg-slate-900 p-4 flex items-start gap-3 transition-all active:scale-[0.99]"
                 >
-                  <span className="w-11 h-11 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-center text-xl shrink-0">
+                  <span className="w-11 h-11 rounded-xl bg-cyan-400/10 border border-cyan-400/25 flex items-center justify-center text-xl shrink-0">
                     {service.icon || '📄'}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <strong className="block text-sm font-black text-white group-hover:text-amber-300 transition-colors">
+                    <strong className="block text-sm font-black text-white group-hover:text-cyan-200 transition-colors truncate">
                       {service.name}
                     </strong>
                     <span className="block text-[11px] text-slate-400 mt-1">
@@ -152,9 +177,9 @@ export function PublicServicesIndexPage({ lang, initialServices }: PublicService
                           : t('All India', 'पूरे भारत')}
                       {feeText(service) ? ` · ${feeText(service)}` : ''}
                     </span>
-                    <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-400 mt-2">
+                    <span className="inline-flex items-center gap-1 text-[10px] font-bold text-cyan-300 mt-2">
                       {t('View details', 'विवरण देखें')}
-                      <ArrowRight className="w-3 h-3" />
+                      <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
                     </span>
                   </span>
                 </a>
@@ -164,10 +189,13 @@ export function PublicServicesIndexPage({ lang, initialServices }: PublicService
         </section>
       </main>
 
-      <footer className="border-t border-slate-800 mt-8">
+      <footer className="border-t border-slate-800">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
           <span>© {new Date().getFullYear()} fillupo.in</span>
-          <span>{t('Online Jan Seva & Cyber Cafe Portal', 'ऑनलाइन जन सेवा एवं साइबर कैफ़े पोर्टल')}</span>
+          <span className="flex items-center gap-3">
+            <a href="/" className="hover:text-cyan-300">{t('Home', 'होम')}</a>
+            <span>{t('Online Jan Seva & Cyber Cafe Portal', 'ऑनलाइन जन सेवा एवं साइबर कैफ़े पोर्टल')}</span>
+          </span>
         </div>
       </footer>
     </div>

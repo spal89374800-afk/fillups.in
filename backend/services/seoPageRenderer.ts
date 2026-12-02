@@ -199,7 +199,7 @@ function renderServiceBody(service: PublicService, lang: Lang): string {
 function baseStyles(): string {
   return `
   <style>
-    .seo-page{--ink:#e2e8f0;--muted:#94a3b8;--line:rgba(148,163,184,.18);--amber:#f59e0b;--bg:#020617;background:radial-gradient(900px 420px at 15% -5%,rgba(245,158,11,.16),transparent 60%),radial-gradient(700px 360px at 90% 0%,rgba(56,189,248,.12),transparent 55%),var(--bg);color:var(--ink);font-family:Poppins,Outfit,system-ui,-apple-system,sans-serif;min-height:100vh}
+    .seo-page{--ink:#e2e8f0;--muted:#94a3b8;--line:rgba(148,163,184,.18);--amber:#22d3ee;--bg:#020617;background:radial-gradient(900px 420px at 15% -5%,rgba(34,211,238,.16),transparent 60%),radial-gradient(700px 360px at 90% 0%,rgba(56,189,248,.12),transparent 55%),var(--bg);color:var(--ink);font-family:Poppins,Outfit,system-ui,-apple-system,sans-serif;min-height:100vh}
     .seo-page *{box-sizing:border-box}
     .seo-page a{color:inherit;text-decoration:none}
     .seo-header{max-width:1080px;margin:0 auto;padding:22px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line)}
@@ -208,13 +208,13 @@ function baseStyles(): string {
     .seo-header nav{display:flex;gap:18px;font-size:13px;color:var(--muted);font-weight:600}
     .seo-main{max-width:1080px;margin:0 auto;padding:28px 20px 56px;display:grid;gap:22px}
     .seo-breadcrumb{display:flex;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
-    .seo-hero{padding:34px 28px;border:1px solid var(--line);border-radius:26px;background:linear-gradient(135deg,rgba(245,158,11,.12),rgba(15,23,42,.86) 45%,rgba(2,6,23,.95));box-shadow:0 30px 60px -30px rgba(0,0,0,.9)}
+    .seo-hero{padding:34px 28px;border:1px solid var(--line);border-radius:26px;background:linear-gradient(135deg,rgba(34,211,238,.12),rgba(15,23,42,.86) 45%,rgba(2,6,23,.95));box-shadow:0 30px 60px -30px rgba(0,0,0,.9)}
     .seo-hero-icon{font-size:38px;line-height:1;margin-bottom:12px}
     .seo-kicker{margin:0 0 8px;color:var(--amber);font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.12em}
     .seo-hero h1{margin:0 0 12px;font-size:clamp(28px,4.4vw,48px);line-height:1.08;letter-spacing:-.03em}
     .seo-lead{margin:0 0 22px;color:#cbd5e1;font-size:16px;line-height:1.7;max-width:760px}
     .seo-actions{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
-    .seo-button{display:inline-flex;align-items:center;justify-content:center;padding:14px 26px;border-radius:14px;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#0b1120!important;font-weight:900;font-size:15px;box-shadow:0 16px 34px -12px rgba(245,158,11,.6)}
+    .seo-button{display:inline-flex;align-items:center;justify-content:center;padding:14px 26px;border-radius:14px;background:linear-gradient(135deg,#22d3ee,#3b82f6);color:#04121a!important;font-weight:900;font-size:15px;box-shadow:0 16px 34px -12px rgba(34,211,238,.6)}
     .seo-fee{font-size:14px;color:#cbd5e1}
     .seo-fee b{color:#fff;font-size:20px}
     .seo-note{margin:16px 0 0;color:var(--muted);font-size:12px}
@@ -227,7 +227,7 @@ function baseStyles(): string {
     .seo-list,.seo-steps{margin:0;padding-left:20px;color:#cbd5e1;line-height:1.9;font-size:14px}
     .seo-steps{counter-reset:seo-step;padding-left:0;list-style:none}
     .seo-steps li{counter-increment:seo-step;position:relative;padding-left:38px;margin-bottom:12px}
-    .seo-steps li:before{content:counter(seo-step);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:9px;background:rgba(245,158,11,.16);border:1px solid rgba(245,158,11,.35);color:var(--amber);font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center}
+    .seo-steps li:before{content:counter(seo-step);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:9px;background:rgba(34,211,238,.16);border:1px solid rgba(34,211,238,.35);color:var(--amber);font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center}
     .seo-operators{display:grid;gap:10px;margin-bottom:14px}
     .seo-operator{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:rgba(2,6,23,.5)}
     .seo-operator strong{display:block;font-size:14px}
@@ -238,13 +238,13 @@ function baseStyles(): string {
     .seo-faq:last-child{border-bottom:0}
     .seo-faq summary{cursor:pointer;font-weight:700;font-size:14px;color:#e2e8f0}
     .seo-faq p{margin:10px 0 0;color:#cbd5e1;font-size:13px;line-height:1.8}
-    .seo-final{padding:26px;border:1px solid rgba(245,158,11,.3);border-radius:22px;background:linear-gradient(135deg,rgba(245,158,11,.14),rgba(15,23,42,.9));display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+    .seo-final{padding:26px;border:1px solid rgba(34,211,238,.3);border-radius:22px;background:linear-gradient(135deg,rgba(34,211,238,.14),rgba(15,23,42,.9));display:flex;flex-direction:column;align-items:flex-start;gap:12px}
     .seo-final h2{margin:0;font-size:22px}
     .seo-final p{margin:0;color:#cbd5e1;font-size:14px}
     .seo-footer{max-width:1080px;margin:0 auto;padding:22px 20px 40px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
     .seo-service-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
     .seo-service-link{display:flex;gap:12px;align-items:center;padding:16px;border:1px solid var(--line);border-radius:16px;background:rgba(15,23,42,.66);transition:border-color .2s}
-    .seo-service-link:hover{border-color:rgba(245,158,11,.5)}
+    .seo-service-link:hover{border-color:rgba(34,211,238,.5)}
     .seo-service-link .icon{font-size:24px}
     .seo-service-link strong{display:block;font-size:14px}
     .seo-service-link span{display:block;color:var(--muted);font-size:11px;margin-top:3px}
