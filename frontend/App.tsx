@@ -7023,39 +7023,227 @@ export default function App() {
             </div>
           </div>
 
-          {/* ========================================================================= */}
-          {/* WHY JOIN — compact benefit strip (English only)                           */}
-          {/* ========================================================================= */}
-          <div className="relative z-10 w-full text-left my-8">
-            <div className="flex justify-center sm:justify-start">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-cyan-400/30 bg-cyan-400/[0.07] text-cyan-300 text-[10px] font-black uppercase tracking-[0.18em]">
-                <Sparkles className="w-3 h-3" />
-                Why Join
-              </span>
-            </div>
-            <div className="mt-2.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-              {[
-                { icon: ShieldCheck, title: 'Secure Platform', desc: 'OTP login, verified profiles and pay-after-proof. No hidden charges.' },
-                { icon: TrendingUp, title: 'Career Growth', desc: 'Build your compliance score, earn badges and get priority in the order network.' },
-                { icon: Wallet, title: 'Earning Opportunity', desc: 'Earn a service fee on every completed order with a transparent wallet and payouts.' },
-                { icon: MonitorUp, title: 'Screen Sharing Form Filling', desc: 'Guide citizens live with secure screen sharing while filling forms.' }
-              ].map(({ icon: Icon, title, desc }) => (
-                <div
-                  key={title}
-                  className="group relative rounded-xl border border-slate-800 bg-gradient-to-b from-[#0f1826]/90 to-[#080d15]/90 p-3 transition-all duration-300 hover:-translate-y-0.5 hover:border-cyan-400/40"
-                >
-                  <div className="flex items-start gap-2.5">
-                    <span className="w-8 h-8 shrink-0 rounded-lg border border-cyan-400/25 bg-cyan-400/10 text-cyan-300 flex items-center justify-center">
-                      <Icon className="w-4 h-4" />
-                    </span>
-                    <div className="min-w-0">
-                      <p className="text-[13px] font-black text-white leading-snug">{title}</p>
-                      <p className="mt-1 text-[11px] leading-relaxed text-slate-400">{desc}</p>
-                    </div>
+          <div className="relative z-10 w-full flex justify-center sm:justify-start text-left">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-cyan-400/30 bg-cyan-400/[0.07] text-cyan-300 text-[10px] font-black uppercase tracking-[0.18em]">
+              <Sparkles className="w-3 h-3" />
+              Why Join
+            </span>
+          </div>
+          {/* 4 Cards Grid - Hyper-realistic 3D Isometric / Tactile Cards (Header removed as requested) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 relative z-10 text-left mt-3 mb-8">
+            
+            {/* Card 1: Active Users */}
+            <div className="relative p-[1.5px] rounded-2xl bg-gradient-to-b from-cyan-300/50 via-cyan-500/20 to-black/80 shadow-[0_16px_32px_-8px_rgba(0,0,0,0.9),0_4px_12px_rgba(6,182,212,0.2)] hover:shadow-[0_22px_40px_-6px_rgba(6,182,212,0.35),0_8px_16px_rgba(0,0,0,0.8)] transition-all duration-300 group hover:-translate-y-1.5 border-b-[3px] border-b-cyan-950/80">
+              <div className="bg-gradient-to-b from-[#111927] to-[#080d14] rounded-2xl p-5 space-y-3 relative overflow-hidden h-full flex flex-col justify-between border-t border-t-white/20">
+                {/* Top Ambient Sheen */}
+                <div className="absolute top-0 inset-x-0 h-16 bg-gradient-to-b from-cyan-400/10 via-transparent to-transparent pointer-events-none" />
+
+                <div className="flex items-center justify-between relative z-10">
+                  <div className="w-14 h-14 sm:w-16 sm:h-16 relative shrink-0 group-hover:scale-110 transition-transform duration-300">
+                    <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow-[0_0_16px_rgba(6,182,212,0.65)]">
+                      <defs>
+                        <radialGradient id="stat3dUserGrad" cx="35%" cy="30%" r="70%">
+                          <stop offset="0%" stopColor="#a5f3fc" />
+                          <stop offset="35%" stopColor="#06b6d4" />
+                          <stop offset="75%" stopColor="#1d4ed8" />
+                          <stop offset="100%" stopColor="#020617" />
+                        </radialGradient>
+                        <linearGradient id="stat3dUserRings" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stopColor="#38bdf8" />
+                          <stop offset="50%" stopColor="#6366f1" />
+                          <stop offset="100%" stopColor="#06b6d4" />
+                        </linearGradient>
+                        <linearGradient id="stat3dPlane1" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stopColor="#22d3ee" stopOpacity="0.8" />
+                          <stop offset="100%" stopColor="#1e40af" stopOpacity="0.2" />
+                        </linearGradient>
+                      </defs>
+                      <polygon points="50,78 86,64 50,52 14,64" fill="url(#stat3dPlane1)" stroke="#38bdf8" strokeWidth="1" opacity="0.6" />
+                      <polygon points="50,84 86,70 86,64 50,78 14,64 14,70" fill="#0c4a6e" opacity="0.8" />
+                      <ellipse cx="50" cy="46" rx="44" ry="18" fill="none" stroke="url(#stat3dUserRings)" strokeWidth="1.6" strokeDasharray="3 2" transform="rotate(-20 50 46)" />
+                      <ellipse cx="50" cy="46" rx="42" ry="16" fill="none" stroke="url(#stat3dUserRings)" strokeWidth="1.4" transform="rotate(35 50 46)" />
+                      <polygon points="50,16 78,28 78,56 50,70 22,56 22,28" fill="url(#stat3dUserGrad)" filter="drop-shadow(0 0 10px rgba(6,182,212,0.7))" />
+                      <polygon points="50,20 72,30 72,52 50,64 28,52 28,30" fill="#082f49" opacity="0.6" />
+                      <path d="M50 22 L70 31 L50 44 L30 31 Z" fill="#ffffff" opacity="0.35" />
+                      <circle cx="50" cy="38" r="6.5" fill="#ffffff" filter="drop-shadow(0 0 6px #38bdf8)" />
+                      <path d="M40 54 C40 47, 60 47, 60 54 Z" fill="#ffffff" opacity="0.95" />
+                      <circle cx="70" cy="30" r="3" fill="#67e8f9" filter="drop-shadow(0 0 4px #22d3ee)" />
+                      <circle cx="30" cy="62" r="2.5" fill="#38bdf8" />
+                      <circle cx="68" cy="58" r="2" fill="#818cf8" />
+                    </svg>
                   </div>
+
+
                 </div>
-              ))}
+
+                <div className="relative z-10">
+                  <p className="text-sm font-black text-white leading-snug">Career Growth</p>
+                  <p className="mt-1 text-[11px] leading-relaxed text-slate-400">Build your compliance score, earn badges and get priority in the order network.</p>
+                </div>
+
+
+              </div>
             </div>
+
+            {/* Card 2: Successfully Submitted Forms */}
+            <div className="relative p-[1.5px] rounded-2xl bg-gradient-to-b from-emerald-300/50 via-emerald-500/20 to-black/80 shadow-[0_16px_32px_-8px_rgba(0,0,0,0.9),0_4px_12px_rgba(16,185,129,0.2)] hover:shadow-[0_22px_40px_-6px_rgba(16,185,129,0.35),0_8px_16px_rgba(0,0,0,0.8)] transition-all duration-300 group hover:-translate-y-1.5 border-b-[3px] border-b-emerald-950/80">
+              <div className="bg-gradient-to-b from-[#111927] to-[#080d14] rounded-2xl p-5 space-y-3 relative overflow-hidden h-full flex flex-col justify-between border-t border-t-white/20">
+                <div className="absolute top-0 inset-x-0 h-16 bg-gradient-to-b from-emerald-400/10 via-transparent to-transparent pointer-events-none" />
+
+                <div className="flex items-center justify-between relative z-10">
+                  <div className="w-14 h-14 sm:w-16 sm:h-16 relative shrink-0 group-hover:scale-110 transition-transform duration-300">
+                    <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow-[0_0_16px_rgba(16,185,129,0.65)]">
+                      <defs>
+                        <radialGradient id="stat3dDocGrad" cx="35%" cy="30%" r="70%">
+                          <stop offset="0%" stopColor="#a7f3d0" />
+                          <stop offset="35%" stopColor="#10b981" />
+                          <stop offset="75%" stopColor="#047857" />
+                          <stop offset="100%" stopColor="#022c22" />
+                        </radialGradient>
+                        <linearGradient id="stat3dDocRings" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stopColor="#34d399" />
+                          <stop offset="50%" stopColor="#06b6d4" />
+                          <stop offset="100%" stopColor="#10b981" />
+                        </linearGradient>
+                        <linearGradient id="stat3dPlane2" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stopColor="#34d399" stopOpacity="0.8" />
+                          <stop offset="100%" stopColor="#064e3b" stopOpacity="0.2" />
+                        </linearGradient>
+                      </defs>
+                      <polygon points="50,78 86,64 50,52 14,64" fill="url(#stat3dPlane2)" stroke="#34d399" strokeWidth="1" opacity="0.6" />
+                      <polygon points="50,84 86,70 86,64 50,78 14,64 14,70" fill="#064e3b" opacity="0.8" />
+                      <ellipse cx="50" cy="46" rx="44" ry="18" fill="none" stroke="url(#stat3dDocRings)" strokeWidth="1.6" strokeDasharray="3 2" transform="rotate(-20 50 46)" />
+                      <ellipse cx="50" cy="46" rx="42" ry="16" fill="none" stroke="url(#stat3dDocRings)" strokeWidth="1.4" transform="rotate(35 50 46)" />
+                      <polygon points="50,14 78,28 50,44 22,28" fill="url(#stat3dDocGrad)" filter="drop-shadow(0 0 10px rgba(16,185,129,0.7))" />
+                      <polygon points="22,28 50,44 50,68 22,52" fill="#065f46" />
+                      <polygon points="78,28 50,44 50,68 78,52" fill="#044e39" />
+                      <polygon points="50,18 72,29 50,40 28,29" fill="#ffffff" opacity="0.35" />
+                      <circle cx="50" cy="44" r="9" fill="#ecfdf5" filter="drop-shadow(0 0 8px rgba(52,211,153,0.9))" />
+                      <path d="M46 44 L49 47 L55 41" fill="none" stroke="#047857" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                      <circle cx="72" cy="32" r="3" fill="#6ee7b7" filter="drop-shadow(0 0 4px #10b981)" />
+                      <circle cx="28" cy="62" r="2.5" fill="#34d399" />
+                      <circle cx="70" cy="58" r="2" fill="#a7f3d0" />
+                    </svg>
+                  </div>
+
+
+                </div>
+
+                <div className="relative z-10">
+                  <p className="text-sm font-black text-white leading-snug">Screen Sharing Form Filling</p>
+                  <p className="mt-1 text-[11px] leading-relaxed text-slate-400">Guide citizens live with secure screen sharing while filling forms.</p>
+                </div>
+
+
+              </div>
+            </div>
+
+            {/* Card 3: Active Jan Seva Kendras */}
+            <div className="relative p-[1.5px] rounded-2xl bg-gradient-to-b from-amber-300/50 via-amber-500/20 to-black/80 shadow-[0_16px_32px_-8px_rgba(0,0,0,0.9),0_4px_12px_rgba(245,158,11,0.2)] hover:shadow-[0_22px_40px_-6px_rgba(245,158,11,0.35),0_8px_16px_rgba(0,0,0,0.8)] transition-all duration-300 group hover:-translate-y-1.5 border-b-[3px] border-b-amber-950/80">
+              <div className="bg-gradient-to-b from-[#111927] to-[#080d14] rounded-2xl p-5 space-y-3 relative overflow-hidden h-full flex flex-col justify-between border-t border-t-white/20">
+                <div className="absolute top-0 inset-x-0 h-16 bg-gradient-to-b from-amber-400/10 via-transparent to-transparent pointer-events-none" />
+
+                <div className="flex items-center justify-between relative z-10">
+                  <div className="w-14 h-14 sm:w-16 sm:h-16 relative shrink-0 group-hover:scale-110 transition-transform duration-300">
+                    <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow-[0_0_16px_rgba(245,158,11,0.65)]">
+                      <defs>
+                        <radialGradient id="stat3dKioskGrad" cx="35%" cy="30%" r="70%">
+                          <stop offset="0%" stopColor="#fef3c7" />
+                          <stop offset="35%" stopColor="#fbbf24" />
+                          <stop offset="75%" stopColor="#d97706" />
+                          <stop offset="100%" stopColor="#451a03" />
+                        </radialGradient>
+                        <linearGradient id="stat3dKioskRings" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stopColor="#fde68a" />
+                          <stop offset="50%" stopColor="#f59e0b" />
+                          <stop offset="100%" stopColor="#ea580c" />
+                        </linearGradient>
+                        <linearGradient id="stat3dPlane3" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stopColor="#fbbf24" stopOpacity="0.8" />
+                          <stop offset="100%" stopColor="#78350f" stopOpacity="0.2" />
+                        </linearGradient>
+                      </defs>
+                      <polygon points="50,80 86,65 50,53 14,65" fill="url(#stat3dPlane3)" stroke="#fbbf24" strokeWidth="1" opacity="0.6" />
+                      <polygon points="50,86 86,71 86,65 50,80 14,65 14,71" fill="#78350f" opacity="0.8" />
+                      <ellipse cx="50" cy="46" rx="44" ry="18" fill="none" stroke="url(#stat3dKioskRings)" strokeWidth="1.6" strokeDasharray="3 2" transform="rotate(-22 50 46)" />
+                      <ellipse cx="50" cy="46" rx="42" ry="16" fill="none" stroke="url(#stat3dKioskRings)" strokeWidth="1.4" transform="rotate(35 50 46)" />
+                      <polygon points="50,14 80,30 50,48 20,30" fill="url(#stat3dKioskGrad)" filter="drop-shadow(0 0 10px rgba(245,158,11,0.7))" />
+                      <polygon points="20,30 50,48 50,68 20,50" fill="#92400e" />
+                      <polygon points="80,30 50,48 50,68 80,50" fill="#78350f" />
+                      <polygon points="50,18 72,30 50,42 28,30" fill="#ffffff" opacity="0.35" />
+                      <circle cx="50" cy="34" r="7" fill="#fef3c7" filter="drop-shadow(0 0 8px rgba(254,243,199,0.9))" />
+                      <rect x="47" y="31" width="6" height="6" rx="1.5" fill="#b45309" />
+                      <circle cx="50" cy="8" r="4.5" fill="#fde68a" filter="drop-shadow(0 0 6px #f59e0b)" />
+                      <line x1="50" y1="8" x2="50" y2="14" stroke="#fcd34d" strokeWidth="2" />
+                      <circle cx="76" cy="60" r="2.5" fill="#fde68a" />
+                      <circle cx="24" cy="60" r="2.5" fill="#f59e0b" />
+                    </svg>
+                  </div>
+
+
+                </div>
+
+                <div className="relative z-10">
+                  <p className="text-sm font-black text-white leading-snug">Earning Opportunity</p>
+                  <p className="mt-1 text-[11px] leading-relaxed text-slate-400">Earn a service fee on every completed order with a transparent wallet and payouts.</p>
+                </div>
+
+
+              </div>
+            </div>
+
+            {/* Card 4: Connected Members */}
+            <div className="relative p-[1.5px] rounded-2xl bg-gradient-to-b from-purple-300/50 via-purple-500/20 to-black/80 shadow-[0_16px_32px_-8px_rgba(0,0,0,0.9),0_4px_12px_rgba(168,85,247,0.2)] hover:shadow-[0_22px_40px_-6px_rgba(168,85,247,0.35),0_8px_16px_rgba(0,0,0,0.8)] transition-all duration-300 group hover:-translate-y-1.5 border-b-[3px] border-b-purple-950/80">
+              <div className="bg-gradient-to-b from-[#111927] to-[#080d14] rounded-2xl p-5 space-y-3 relative overflow-hidden h-full flex flex-col justify-between border-t border-t-white/20">
+                <div className="absolute top-0 inset-x-0 h-16 bg-gradient-to-b from-purple-400/10 via-transparent to-transparent pointer-events-none" />
+
+                <div className="flex items-center justify-between relative z-10">
+                  <div className="w-14 h-14 sm:w-16 sm:h-16 relative shrink-0 group-hover:scale-110 transition-transform duration-300">
+                    <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow-[0_0_16px_rgba(168,85,247,0.65)]">
+                      <defs>
+                        <radialGradient id="stat3dMemberGrad" cx="35%" cy="30%" r="70%">
+                          <stop offset="0%" stopColor="#f3e8ff" />
+                          <stop offset="35%" stopColor="#c084fc" />
+                          <stop offset="70%" stopColor="#7e22ce" />
+                          <stop offset="100%" stopColor="#2e1065" />
+                        </radialGradient>
+                        <linearGradient id="stat3dMemberRings" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stopColor="#d8b4fe" />
+                          <stop offset="50%" stopColor="#a855f7" />
+                          <stop offset="100%" stopColor="#6366f1" />
+                        </linearGradient>
+                        <linearGradient id="stat3dPlane4" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stopColor="#c084fc" stopOpacity="0.8" />
+                          <stop offset="100%" stopColor="#3b0764" stopOpacity="0.2" />
+                        </linearGradient>
+                      </defs>
+                      <polygon points="50,82 86,66 50,54 14,66" fill="url(#stat3dPlane4)" stroke="#a855f7" strokeWidth="1" opacity="0.6" />
+                      <polygon points="50,88 86,72 86,66 50,82 14,66 14,72" fill="#3b0764" opacity="0.8" />
+                      <ellipse cx="50" cy="46" rx="44" ry="18" fill="none" stroke="url(#stat3dMemberRings)" strokeWidth="1.6" strokeDasharray="3 2" transform="rotate(-25 50 46)" />
+                      <ellipse cx="50" cy="46" rx="42" ry="16" fill="none" stroke="url(#stat3dMemberRings)" strokeWidth="1.4" transform="rotate(35 50 46)" />
+                      <polygon points="50,14 80,36 50,56 20,36" fill="url(#stat3dMemberGrad)" filter="drop-shadow(0 0 10px rgba(168,85,247,0.7))" />
+                      <polygon points="20,36 50,56 50,72 20,52" fill="#581c87" />
+                      <polygon points="80,36 50,56 50,72 80,52" fill="#3b0764" />
+                      <polygon points="50,18 72,36 50,48 28,36" fill="#ffffff" opacity="0.35" />
+                      <circle cx="50" cy="36" r="7.5" fill="#f3e8ff" filter="drop-shadow(0 0 8px rgba(233,213,255,0.9))" />
+                      <path d="M50 31 L51.5 34.5 L55 35 L52.5 37.5 L53 41 L50 39 L47 41 L47.5 37.5 L45 35 L48.5 34.5 Z" fill="#7e22ce" />
+                      <circle cx="78" cy="62" r="2.5" fill="#e9d5ff" />
+                      <circle cx="22" cy="62" r="2.5" fill="#c084fc" />
+                    </svg>
+                  </div>
+
+
+                </div>
+
+                <div className="relative z-10">
+                  <p className="text-sm font-black text-white leading-snug">Secure Platform</p>
+                  <p className="mt-1 text-[11px] leading-relaxed text-slate-400">OTP login, verified profiles and pay-after-proof. No hidden charges.</p>
+                </div>
+
+
+              </div>
+            </div>
+
           </div>
 
           {/* ========================================================================= */}
