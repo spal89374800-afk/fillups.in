@@ -7023,7 +7023,7 @@ export default function App() {
             </div>
           </div>
 
-          <div className="relative z-10 w-full flex justify-center sm:justify-start text-left">
+          <div className="relative z-10 w-full flex justify-center text-center">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-cyan-400/30 bg-cyan-400/[0.07] text-cyan-300 text-[10px] font-black uppercase tracking-[0.18em]">
               <Sparkles className="w-3 h-3" />
               Why Join
