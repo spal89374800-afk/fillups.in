@@ -1,12 +1,9 @@
-import { lazy, Suspense, useState } from 'react';
-import type { ComponentType, LazyExoticComponent } from 'react';
 import {
   Crop,
   FileDown,
   FileImage,
   ImageDown,
   Images,
-  Loader2,
   Merge,
   Scaling,
   Scissors,
@@ -15,29 +12,7 @@ import {
   X
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import type { Language, ToolId, ToolProps } from './shared/types';
-
-const ImageCompressTool = lazy(() => import('./ImageCompressTool'));
-const ImageResizeTool = lazy(() => import('./ImageResizeTool'));
-const CropTool = lazy(() => import('./CropTool'));
-const BackgroundRemoverTool = lazy(() => import('./BackgroundRemoverTool'));
-const PdfCompressTool = lazy(() => import('./PdfCompressTool'));
-const PdfToImageTool = lazy(() => import('./PdfToImageTool'));
-const JpgToPdfTool = lazy(() => import('./JpgToPdfTool'));
-const MergePdfTool = lazy(() => import('./MergePdfTool'));
-const SplitPdfTool = lazy(() => import('./SplitPdfTool'));
-
-const TOOL_COMPONENTS: Record<ToolId, LazyExoticComponent<ComponentType<ToolProps>>> = {
-  'image-compress': ImageCompressTool,
-  'image-resize': ImageResizeTool,
-  'image-crop': CropTool,
-  'background-remover': BackgroundRemoverTool,
-  'pdf-compress': PdfCompressTool,
-  'pdf-to-image': PdfToImageTool,
-  'jpg-to-pdf': JpgToPdfTool,
-  'merge-pdf': MergePdfTool,
-  'split-pdf': SplitPdfTool
-};
+import type { Language, ToolId } from './shared/types';
 
 type ToolDefinition = {
   id: ToolId;
@@ -136,13 +111,11 @@ const TOOLS: ToolDefinition[] = [
 function ToolGroup({
   label,
   tools,
-  language,
-  onSelect
+  language
 }: {
   label: string;
   tools: ToolDefinition[];
   language: Language;
-  onSelect: (id: ToolId) => void;
 }) {
   return (
     <div className="space-y-2">
@@ -151,10 +124,9 @@ function ToolGroup({
         {tools.map(tool => {
           const Icon = tool.icon;
           return (
-            <button
+            <a
               key={tool.id}
-              type="button"
-              onClick={() => onSelect(tool.id)}
+              href={`/tools/${tool.id}`}
               className="group flex items-center gap-3 rounded-2xl border border-slate-800 bg-slate-900/60 p-3 text-left transition hover:-translate-y-0.5 hover:border-fuchsia-400/50 hover:bg-slate-900"
             >
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-fuchsia-500/25 bg-fuchsia-500/10 text-fuchsia-300 transition group-hover:bg-fuchsia-500/20">
@@ -168,7 +140,7 @@ function ToolGroup({
                   {language === 'HI' ? tool.descriptionHi : tool.description}
                 </span>
               </span>
-            </button>
+            </a>
           );
         })}
       </div>
@@ -184,25 +156,6 @@ export default function FileToolsHub({
   onClose: () => void;
 }) {
   const tr = (en: string, hi: string) => (language === 'HI' ? hi : en);
-  // The hub keeps one tool mounted at a time. Each tool is a separate lazy chunk.
-  const [activeTool, setActiveTool] = useState<ToolId | null>(null);
-  const ActiveTool = activeTool ? TOOL_COMPONENTS[activeTool] : null;
-
-  if (ActiveTool) {
-    return (
-      <Suspense
-        fallback={
-          <div className="flex min-h-32 items-center justify-center gap-2 rounded-3xl border border-fuchsia-500/25 bg-slate-950/95 text-sm text-slate-400">
-            <Loader2 className="h-4 w-4 animate-spin" />
-            <span>{tr('Loading tool…', 'टूल लोड हो रहा है…')}</span>
-          </div>
-        }
-      >
-        <ActiveTool language={language} onBack={() => setActiveTool(null)} />
-      </Suspense>
-    );
-  }
-
   const photoTools = TOOLS.filter(tool => tool.group === 'photo');
   const pdfTools = TOOLS.filter(tool => tool.group === 'pdf');
 
@@ -241,8 +194,8 @@ export default function FileToolsHub({
       </div>
 
       <div className="mt-4 space-y-4">
-        <ToolGroup label={tr('Photo tools · 4', 'फोटो टूल्स · 4')} tools={photoTools} language={language} onSelect={setActiveTool} />
-        <ToolGroup label={tr('PDF tools · 5', 'PDF टूल्स · 5')} tools={pdfTools} language={language} onSelect={setActiveTool} />
+        <ToolGroup label={tr('Photo tools · 4', 'फोटो टूल्स · 4')} tools={photoTools} language={language} />
+        <ToolGroup label={tr('PDF tools · 5', 'PDF टूल्स · 5')} tools={pdfTools} language={language} />
       </div>
 
       <div className="mt-4 rounded-2xl border border-slate-800 bg-slate-900/50 px-3 py-2.5 text-[10px] leading-relaxed text-slate-400">

@@ -7305,7 +7305,7 @@ export default function App() {
           </div>
 
           {/* PHOTO & PDF TOOLS CARD (9 tools, lazy-loaded on click, no login, no upload) */}
-          <div className="mx-auto w-full max-w-4xl text-left">
+          <div id="photo-pdf-tools" className="mx-auto w-full max-w-4xl scroll-mt-24 text-left">
             <button
               type="button"
               onClick={() => setIsToolsHubOpen(value => !value)}

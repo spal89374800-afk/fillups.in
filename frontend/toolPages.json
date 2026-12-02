@@ -1,0 +1,227 @@
+[
+  {
+    "slug": "image-compress",
+    "name": "Image Compress",
+    "nameHi": "इमेज कंप्रेस",
+    "h1": "Image Compress Online Free",
+    "h1Hi": "इमेज कंप्रेस ऑनलाइन फ्री",
+    "intro": "Reduce JPG, PNG or WebP photo size in your browser. Set a KB target, keep the best possible quality and download the compressed image instantly — no login and no server upload.",
+    "introHi": "JPG, PNG या WebP फोटो का साइज़ सीधे ब्राउज़र में कम करें। KB टारगेट सेट करें, सबसे अच्छी क्वालिटी रखें और इमेज तुरंत डाउनलोड करें — बिना लॉगिन, बिना सर्वर अपलोड।",
+    "metaTitle": "Image Compress Online Free — Reduce JPG, PNG, WebP Size | fillupo.in",
+    "metaDescription": "Compress JPG, PNG and WebP images online free. Set a KB target, keep good quality and download instantly. Files stay in your browser — no upload, no login.",
+    "keywords": ["image compress online", "photo compressor", "compress jpg", "reduce image size", "compress png", "image size reducer"],
+    "steps": [
+      { "en": "Drop one or more JPG, PNG or WebP photos into the upload box.", "hi": "एक या ज़्यादा JPG, PNG या WebP फोटो अपलोड बॉक्स में डालें।" },
+      { "en": "Choose a preset, output format and quality — or set an exact KB target.", "hi": "प्रीसेट, फॉर्मेट और क्वालिटी चुनें — या सटीक KB टारगेट सेट करें।" },
+      { "en": "Press Compress images and wait for the real output size to appear.", "hi": "Compress images दबाएँ और सच्चा आउटपुट साइज़ दिखने तक रुकें।" },
+      { "en": "Download one image or all images together as a ZIP.", "hi": "एक इमेज डाउनलोड करें या सभी को ZIP में डाउनलोड करें।" }
+    ],
+    "faqs": [
+      { "q": "Is this image compressor free?", "qHi": "क्या यह इमेज कंप्रेसर फ्री है?", "a": "Yes. Image Compress is free and does not require an account.", "aHi": "हाँ। इमेज कंप्रेस फ्री है और इसके लिए अकाउंट की ज़रूरत नहीं है।" },
+      { "q": "Are my photos uploaded to a server?", "qHi": "क्या मेरी फोटो सर्वर पर अपलोड होती है?", "a": "No. Compression happens inside your browser. Your files are not sent to our server.", "aHi": "नहीं। कंप्रेस ब्राउज़र में ही होता है। आपकी फाइलें हमारे सर्वर पर नहीं जातीं।" },
+      { "q": "What if the KB target is not reached?", "qHi": "अगर KB टारगेट पूरा न हो तो?", "a": "The tool shows the actual best size it could produce. It never shows a fake size.", "aHi": "टूल सच में बना सबसे अच्छा साइज़ दिखाता है। नकली आंकड़ा नहीं दिखाता।" },
+      { "q": "Which formats can I compress?", "qHi": "किन फॉर्मेट को कंप्रेस कर सकते हैं?", "a": "JPG, JPEG, PNG and WebP images are supported.", "aHi": "JPG, JPEG, PNG और WebP इमेज सपोर्टेड हैं।" }
+    ],
+    "related": ["image-resize", "image-crop", "pdf-compress"]
+  },
+  {
+    "slug": "image-resize",
+    "name": "Image Resize",
+    "nameHi": "इमेज रीसाइज़",
+    "h1": "Image Resize Online Free",
+    "h1Hi": "इमेज रीसाइज़ ऑनलाइन फ्री",
+    "intro": "Resize a photo to an exact size in pixels, inches, cm, mm, points or picas. Choose DPI, fit mode, output format and an optional KB/MB target — all inside your browser.",
+    "introHi": "फोटो को px, inch, cm, mm, point या pica में सटीक साइज़ दें। DPI, फिट मोड, फॉर्मेट और KB/MB टारगेट चुनें — सब कुछ आपके ब्राउज़र में।",
+    "metaTitle": "Image Resize Online Free — Change Photo Size in px, cm, inch, mm | fillupo.in",
+    "metaDescription": "Resize photos online free in pixels, inches, cm, mm, points or picas. Choose DPI, fit mode, JPG/PNG/WebP/GIF/BMP/PDF and a KB or MB target. No upload, no login.",
+    "keywords": ["image resize online", "photo resizer", "resize image in cm", "resize image in inches", "image resize with dpi", "passport photo size"],
+    "steps": [
+      { "en": "Add JPG, PNG or WebP images to the upload area.", "hi": "JPG, PNG या WebP इमेज अपलोड एरिया में जोड़ें।" },
+      { "en": "Pick a unit, DPI, width and height — or choose a ready photo preset.", "hi": "यूनिट, DPI, चौड़ाई और ऊंचाई चुनें — या तैयार फोटो प्रीसेट चुनें।" },
+      { "en": "Select fit mode, output format and optional target size in KB or MB.", "hi": "फिट मोड, आउटपुट फॉर्मेट और ज़रूरत हो तो KB या MB टारगेट चुनें।" },
+      { "en": "Resize and download the exact output shown on screen.", "hi": "रीसाइज़ करें और स्क्रीन पर दिख रहा सटीक आउटपुट डाउनलोड करें।" }
+    ],
+    "faqs": [
+      { "q": "Can I resize a photo in cm or inches?", "qHi": "क्या फोटो को cm या inch में रीसाइज़ कर सकते हैं?", "a": "Yes. Choose cm, inch, mm, point or pica and set DPI. The tool shows the exact pixel size before you resize.", "aHi": "हाँ। cm, inch, mm, point या pica चुनें और DPI सेट करें। रीसाइज़ से पहले सटीक पिक्सल साइज़ दिख जाएगा।" },
+      { "q": "Which DPI should I choose?", "qHi": "कौन सा DPI चुनना चाहिए?", "a": "Use 300 DPI for printing and passport photos. Use 72 or 96 DPI for screen use. DPI only changes physical-unit sizes.", "aHi": "प्रिंट और पासपोर्ट फोटो के लिए 300 DPI चुनें। स्क्रीन के लिए 72 या 96 DPI ठीक है। DPI सिर्फ physical unit साइज़ बदलता है।" },
+      { "q": "Can I set a KB or MB target?", "qHi": "क्या KB या MB टारगेट सेट कर सकते हैं?", "a": "Yes. If the target cannot be reached, the tool shows the actual best size instead of a fake number.", "aHi": "हाँ। अगर टारगेट नहीं मिलता, तो टूल नकली आंकड़े की जगह सच में बना सबसे अच्छा साइज़ दिखाता है।" },
+      { "q": "Which output formats are available?", "qHi": "कौन से आउटपुट फॉर्मेट हैं?", "a": "JPG, JPEG, PNG, WebP, GIF, BMP and PDF. GIF is single-frame and PDF is single-page.", "aHi": "JPG, JPEG, PNG, WebP, GIF, BMP और PDF। GIF सिर्फ एक फ्रेम और PDF सिर्फ एक पेज का होता है।" }
+    ],
+    "related": ["image-compress", "image-crop", "background-remover"]
+  },
+  {
+    "slug": "image-crop",
+    "name": "Image Crop",
+    "nameHi": "इमेज क्रॉप",
+    "h1": "Image Crop Online Free",
+    "h1Hi": "इमेज क्रॉप ऑनलाइन फ्री",
+    "intro": "Crop a photo to the exact area you need. Use free crop or fixed ratios, set output size in px, cm, inch or mm, choose DPI and download a clean result.",
+    "introHi": "फोटो को ठीक उसी हिस्से तक क्रॉप करें जो चाहिए। फ्री क्रॉप या फिक्स रेशियो चुनें, px, cm, inch या mm में साइज़ दें, DPI चुनें और साफ रिज़ल्ट डाउनलोड करें।",
+    "metaTitle": "Image Crop Online Free — Crop Photo to Any Size | fillupo.in",
+    "metaDescription": "Crop JPG, PNG and WebP images online free. Use free crop or fixed ratios, set px, cm, inch or mm size with DPI and download instantly. No upload or login.",
+    "keywords": ["image crop online", "photo cropper", "crop jpg", "crop png", "passport photo crop", "image crop with dpi"],
+    "steps": [
+      { "en": "Upload a JPG, PNG or WebP image.", "hi": "JPG, PNG या WebP इमेज अपलोड करें।" },
+      { "en": "Drag the crop box or choose a fixed aspect ratio.", "hi": "क्रॉप बॉक्स खींचें या फिक्स अनुपात चुनें।" },
+      { "en": "Set the output size and DPI if you need a print-ready photo.", "hi": "प्रिंट के लिए ज़रूरत हो तो आउटपुट साइज़ और DPI सेट करें।" },
+      { "en": "Crop and download the final image.", "hi": "क्रॉप करें और फाइनल इमेज डाउनलोड करें।" }
+    ],
+    "faqs": [
+      { "q": "Can I crop to a passport photo size?", "qHi": "क्या पासपोर्ट फोटो साइज़ में क्रॉप कर सकते हैं?", "a": "Yes. Use a photo preset such as 3.5 × 4.5 cm at 300 DPI, or enter your own size.", "aHi": "हाँ। 300 DPI पर 3.5 × 4.5 cm जैसा प्रीसेट चुनें, या अपना साइज़ डालें।" },
+      { "q": "Is the original image changed?", "qHi": "क्या ओरिजिनल इमेज बदल जाती है?", "a": "No. The tool creates a new cropped file. Your original file stays as it is.", "aHi": "नहीं। टूल नई क्रॉप की हुई फाइल बनाता है। आपकी ओरिजिनल फाइल वैसी ही रहती है।" },
+      { "q": "Which formats can I upload?", "qHi": "कौन से फॉर्मेट अपलोड कर सकते हैं?", "a": "JPG, JPEG, PNG and WebP are supported.", "aHi": "JPG, JPEG, PNG और WebP सपोर्टेड हैं।" },
+      { "q": "Does cropping upload my photo?", "qHi": "क्या क्रॉप करने से फोटो अपलोड होती है?", "a": "No. Cropping happens locally in your browser.", "aHi": "नहीं। क्रॉप आपके ब्राउज़र में ही होता है।" }
+    ],
+    "related": ["image-resize", "image-compress", "background-remover"]
+  },
+  {
+    "slug": "background-remover",
+    "name": "Background Remover",
+    "nameHi": "बैकग्राउंड रिमूवर",
+    "h1": "Background Remover Online Free",
+    "h1Hi": "बैकग्राउंड रिमूवर ऑनलाइन फ्री",
+    "intro": "Remove the background from a portrait photo with an AI model that runs in your browser. Download a transparent PNG or place the cut-out on a solid background.",
+    "introHi": "AI मॉडल से पोर्ट्रेट फोटो का बैकग्राउंड हटाएँ। मॉडल आपके ब्राउज़र में चलता है। ट्रांसपेरेंट PNG डाउनलोड करें या कटआउट को किसी रंग के बैकग्राउंड पर रखें।",
+    "metaTitle": "Background Remover Online Free — Remove Photo Background | fillupo.in",
+    "metaDescription": "Remove photo background online free with an in-browser AI model. Get a transparent PNG or add a solid background. Portrait photos work best. No upload, no login.",
+    "keywords": ["background remover online", "remove background from photo", "transparent png maker", "photo background remover", "ai background remover"],
+    "steps": [
+      { "en": "Upload a clear portrait or product photo.", "hi": "साफ पोर्ट्रेट या प्रोडक्ट फोटो अपलोड करें।" },
+      { "en": "Wait while the AI model removes the background in your browser.", "hi": "AI मॉडल के ब्राउज़र में बैकग्राउंड हटाने तक रुकें।" },
+      { "en": "Choose a transparent or solid background.", "hi": "ट्रांसपेरेंट या सॉलिड बैकग्राउंड चुनें।" },
+      { "en": "Download the finished cut-out image.", "hi": "तैयार कटआउट इमेज डाउनलोड करें।" }
+    ],
+    "faqs": [
+      { "q": "Is background removal free?", "qHi": "क्या बैकग्राउंड रिमूवल फ्री है?", "a": "Yes. The tool is free and runs in your browser.", "aHi": "हाँ। टूल फ्री है और आपके ब्राउज़र में चलता है।" },
+      { "q": "Does it upload my photo?", "qHi": "क्या मेरी फोटो अपलोड होती है?", "a": "No. The AI model downloads once, then your photo is processed locally.", "aHi": "नहीं। AI मॉडल एक बार डाउनलोड होता है, फिर फोटो लोकल प्रोसेस होती है।" },
+      { "q": "Which photos work best?", "qHi": "कौन सी फोटो में सबसे अच्छा काम करता है?", "a": "Clear portrait photos with one person and a simple background work best. This is portrait matting, not a full object cut-out tool.", "aHi": "एक व्यक्ति और सादे बैकग्राउंड वाली साफ पोर्ट्रेट फोटो सबसे अच्छी रहती है। यह पोर्ट्रेट मैटिंग है, हर ऑब्जेक्ट का कटआउट नहीं।" },
+      { "q": "Why does the first run take longer?", "qHi": "पहली बार ज़्यादा समय क्यों लगता है?", "a": "The browser downloads the AI model on first use. Later runs are faster.", "aHi": "पहली बार ब्राउज़र AI मॉडल डाउनलोड करता है। बाद में यह तेज़ हो जाता है।" }
+    ],
+    "related": ["image-resize", "image-crop", "image-compress"]
+  },
+  {
+    "slug": "pdf-compress",
+    "name": "PDF Compress",
+    "nameHi": "PDF कंप्रेस",
+    "h1": "PDF Compress Online Free",
+    "h1Hi": "PDF कंप्रेस ऑनलाइन फ्री",
+    "intro": "Reduce the size of scanned or image-based PDF files in your browser. Choose the quality level and download a smaller PDF without sending the file to a server.",
+    "introHi": "स्कैन या इमेज वाली PDF का साइज़ ब्राउज़र में कम करें। क्वालिटी चुनें और छोटी PDF डाउनलोड करें — फाइल सर्वर पर नहीं जाती।",
+    "metaTitle": "PDF Compress Online Free — Reduce PDF File Size | fillupo.in",
+    "metaDescription": "Compress scanned or image PDFs online free. Choose quality, reduce file size and download instantly in your browser. No upload, no login, no watermark.",
+    "keywords": ["pdf compress online", "reduce pdf size", "pdf compressor", "compress pdf file", "small pdf"],
+    "steps": [
+      { "en": "Upload a scanned or image-based PDF.", "hi": "स्कैन या इमेज वाली PDF अपलोड करें।" },
+      { "en": "Choose the output quality and options.", "hi": "आउटपुट क्वालिटी और विकल्प चुनें।" },
+      { "en": "Compress the PDF in your browser.", "hi": "PDF को ब्राउज़र में कंप्रेस करें।" },
+      { "en": "Download the smaller PDF file.", "hi": "छोटी PDF फाइल डाउनलोड करें।" }
+    ],
+    "faqs": [
+      { "q": "Will PDF compression keep text searchable?", "qHi": "क्या PDF कंप्रेस के बाद टेक्स्ट सर्च होगा?", "a": "This tool turns pages into images to reduce size, so text may no longer be searchable.", "aHi": "यह टूल साइज़ कम करने के लिए पेजों को इमेज बनाता है, इसलिए टेक्स्ट सर्च नहीं हो सकता।" },
+      { "q": "Can I compress a password-protected PDF?", "qHi": "क्या पासवर्ड वाली PDF कंप्रेस हो सकती है?", "a": "No. Password-protected PDFs are rejected; the tool does not crack passwords.", "aHi": "नहीं। पासवर्ड वाली PDF अस्वीकार होती है; टूल पासवर्ड नहीं तोड़ता।" },
+      { "q": "Is there a file size limit?", "qHi": "फाइल साइज़ की सीमा क्या है?", "a": "Up to 100 MB per PDF is supported.", "aHi": "हर PDF के लिए 100 MB तक सपोर्ट है।" },
+      { "q": "Does it upload my PDF?", "qHi": "क्या मेरी PDF अपलोड होती है?", "a": "No. Compression runs inside your browser.", "aHi": "नहीं। कंप्रेस आपके ब्राउज़र में होता है।" }
+    ],
+    "related": ["pdf-to-image", "merge-pdf", "split-pdf"]
+  },
+  {
+    "slug": "pdf-to-image",
+    "name": "PDF to Image",
+    "nameHi": "PDF से इमेज",
+    "h1": "PDF to Image Converter Online Free",
+    "h1Hi": "PDF से इमेज कन्वर्टर ऑनलाइन फ्री",
+    "intro": "Convert PDF pages into JPG, PNG or WebP images. Choose the pages, rendering DPI and exact width, then download each image or a ZIP.",
+    "introHi": "PDF पेजों को JPG, PNG या WebP इमेज में बदलें। पेज, DPI और सटीक चौड़ाई चुनें, फिर हर इमेज या ZIP डाउनलोड करें।",
+    "metaTitle": "PDF to Image Converter Online Free — JPG, PNG, WebP | fillupo.in",
+    "metaDescription": "Convert PDF pages to JPG, PNG or WebP images online free. Choose pages, DPI and width, then download images or a ZIP. Browser-only, no upload, no login.",
+    "keywords": ["pdf to image", "pdf to jpg", "pdf to png", "pdf page to image", "convert pdf to photo"],
+    "steps": [
+      { "en": "Upload a PDF file.", "hi": "PDF फाइल अपलोड करें।" },
+      { "en": "Select all pages, a range, or specific pages.", "hi": "सभी पेज, रेंज या चुने पेज चुनें।" },
+      { "en": "Choose JPG, PNG or WebP, DPI and width.", "hi": "JPG, PNG या WebP, DPI और चौड़ाई चुनें।" },
+      { "en": "Convert and download images or a ZIP.", "hi": "कन्वर्ट करें और इमेज या ZIP डाउनलोड करें।" }
+    ],
+    "faqs": [
+      { "q": "Can I convert only some PDF pages?", "qHi": "क्या सिर्फ कुछ PDF पेज कन्वर्ट कर सकते हैं?", "a": "Yes. Enter a range such as 1-3 or choose individual pages.", "aHi": "हाँ। 1-3 जैसी रेंज डालें या अलग-अलग पेज चुनें।" },
+      { "q": "Which image formats are available?", "qHi": "कौन से इमेज फॉर्मेट मिलते हैं?", "a": "JPG, PNG and WebP are available.", "aHi": "JPG, PNG और WebP उपलब्ध हैं।" },
+      { "q": "Can I choose the output resolution?", "qHi": "क्या आउटपुट रेज़ोल्यूशन चुन सकते हैं?", "a": "Yes. Choose DPI and the output width.", "aHi": "हाँ। DPI और आउटपुट चौड़ाई चुनें।" },
+      { "q": "Are password-protected PDFs supported?", "qHi": "पासवर्ड वाली PDF सपोर्टेड हैं?", "a": "No. Remove the password first, then upload the PDF.", "aHi": "नहीं। पहले पासवर्ड हटाएँ, फिर PDF अपलोड करें।" }
+    ],
+    "related": ["pdf-compress", "jpg-to-pdf", "split-pdf"]
+  },
+  {
+    "slug": "jpg-to-pdf",
+    "name": "JPG to PDF",
+    "nameHi": "JPG से PDF",
+    "h1": "JPG to PDF Converter Online Free",
+    "h1Hi": "JPG से PDF कन्वर्टर ऑनलाइन फ्री",
+    "intro": "Combine JPG, PNG or WebP photos into one PDF. Set the page size, orientation and margins, reorder images and download the finished PDF.",
+    "introHi": "JPG, PNG या WebP फोटो को एक PDF में जोड़ें। पेज साइज़, ओरिएंटेशन और मार्जिन सेट करें, इमेज का क्रम बदलें और तैयार PDF डाउनलोड करें।",
+    "metaTitle": "JPG to PDF Converter Online Free — Combine Photos | fillupo.in",
+    "metaDescription": "Convert JPG, PNG and WebP photos to PDF online free. Set page size, orientation and margins, reorder images and download. No upload, no login, no watermark.",
+    "keywords": ["jpg to pdf", "image to pdf", "photo to pdf", "png to pdf", "combine images into pdf"],
+    "steps": [
+      { "en": "Add one or more JPG, PNG or WebP photos.", "hi": "एक या ज़्यादा JPG, PNG या WebP फोटो जोड़ें।" },
+      { "en": "Reorder images if needed.", "hi": "ज़रूरत हो तो इमेज का क्रम बदलें।" },
+      { "en": "Choose page size, orientation, margins and fit.", "hi": "पेज साइज़, ओरिएंटेशन, मार्जिन और फिट चुनें।" },
+      { "en": "Create and download the PDF.", "hi": "PDF बनाएँ और डाउनलोड करें।" }
+    ],
+    "faqs": [
+      { "q": "Can I combine multiple photos into one PDF?", "qHi": "क्या कई फोटो को एक PDF में जोड़ सकते हैं?", "a": "Yes. Add up to the supported limit, reorder them and create one PDF.", "aHi": "हाँ। सीमा तक फोटो जोड़ें, क्रम बदलें और एक PDF बनाएँ।" },
+      { "q": "Which page sizes are supported?", "qHi": "कौन से पेज साइज़ सपोर्टेड हैं?", "a": "A4, Letter and auto image-size pages are available.", "aHi": "A4, Letter और इमेज साइज़ वाले ऑटो पेज उपलब्ध हैं।" },
+      { "q": "Is the PDF watermarked?", "qHi": "PDF पर वॉटरमार्क आता है?", "a": "No. The downloaded PDF has no watermark.", "aHi": "नहीं। डाउनलोड हुई PDF पर कोई वॉटरमार्क नहीं होता।" },
+      { "q": "Are my photos uploaded?", "qHi": "क्या मेरी फोटो अपलोड होती हैं?", "a": "No. The PDF is created inside your browser.", "aHi": "नहीं। PDF आपके ब्राउज़र में बनती है।" }
+    ],
+    "related": ["pdf-to-image", "merge-pdf", "pdf-compress"]
+  },
+  {
+    "slug": "merge-pdf",
+    "name": "Merge PDF",
+    "nameHi": "PDF मर्ज",
+    "h1": "Merge PDF Online Free",
+    "h1Hi": "PDF मर्ज ऑनलाइन फ्री",
+    "intro": "Join multiple PDF files into one document. Arrange the order, merge the files and download the combined PDF without losing page quality.",
+    "introHi": "कई PDF फाइलों को एक डॉक्यूमेंट में जोड़ें। क्रम तय करें, मर्ज करें और पेज क्वालिटी बनाए रखते हुए एक PDF डाउनलोड करें।",
+    "metaTitle": "Merge PDF Online Free — Combine PDF Files | fillupo.in",
+    "metaDescription": "Merge multiple PDF files online free. Arrange the order, combine pages and download one PDF without quality loss. Browser-only, no upload, no login.",
+    "keywords": ["merge pdf", "combine pdf", "join pdf files", "pdf merger", "merge pdf online free"],
+    "steps": [
+      { "en": "Add two or more PDF files.", "hi": "दो या ज़्यादा PDF फाइलें जोड़ें।" },
+      { "en": "Arrange the PDFs in the order you want.", "hi": "PDF को अपने मनचाहे क्रम में रखें।" },
+      { "en": "Press Merge PDF.", "hi": "Merge PDF दबाएँ।" },
+      { "en": "Download the combined PDF.", "hi": "जुड़ी हुई PDF डाउनलोड करें।" }
+    ],
+    "faqs": [
+      { "q": "Does merging reduce PDF quality?", "qHi": "क्या मर्ज करने से PDF क्वालिटी कम होती है?", "a": "No. Pages are copied into the new PDF without re-compressing them.", "aHi": "नहीं। पेज नई PDF में बिना दोबारा कंप्रेस हुए जुड़ते हैं।" },
+      { "q": "How many PDFs can I merge?", "qHi": "कितनी PDF मर्ज कर सकते हैं?", "a": "Up to 20 PDFs are supported, with a 100 MB limit per file.", "aHi": "20 PDF तक सपोर्टेड हैं, हर फाइल 100 MB तक।" },
+      { "q": "Can I change the page order?", "qHi": "क्या पेज का क्रम बदल सकते हैं?", "a": "Yes. Move each PDF up or down before merging.", "aHi": "हाँ। मर्ज से पहले हर PDF को ऊपर-नीचे करें।" },
+      { "q": "Are password-protected PDFs accepted?", "qHi": "पासवर्ड वाली PDF स्वीकार होंगी?", "a": "No. Remove the password before merging.", "aHi": "नहीं। मर्ज से पहले पासवर्ड हटाएँ।" }
+    ],
+    "related": ["split-pdf", "jpg-to-pdf", "pdf-compress"]
+  },
+  {
+    "slug": "split-pdf",
+    "name": "Split PDF",
+    "nameHi": "PDF स्प्लिट",
+    "h1": "Split PDF Online Free",
+    "h1Hi": "PDF स्प्लिट ऑनलाइन फ्री",
+    "intro": "Split a PDF into separate files or extract selected pages. Choose a range or individual pages and download the results as a ZIP.",
+    "introHi": "PDF को अलग-अलग फाइलों में बाँटें या चुने पेज निकालें। रेंज या अलग पेज चुनें और नतीजे ZIP में डाउनलोड करें।",
+    "metaTitle": "Split PDF Online Free — Extract Pages or Ranges | fillupo.in",
+    "metaDescription": "Split PDF files online free. Extract page ranges or selected pages and download separate PDFs as a ZIP. Browser-only, no upload, no login.",
+    "keywords": ["split pdf", "pdf splitter", "extract pdf pages", "separate pdf pages", "split pdf online free"],
+    "steps": [
+      { "en": "Upload a PDF file.", "hi": "PDF फाइल अपलोड करें।" },
+      { "en": "Choose a page range or selected pages.", "hi": "पेज रेंज या चुने पेज चुनें।" },
+      { "en": "Split the PDF into separate files.", "hi": "PDF को अलग-अलग फाइलों में बाँटें।" },
+      { "en": "Download the output PDFs as a ZIP.", "hi": "आउटपुट PDF को ZIP में डाउनलोड करें।" }
+    ],
+    "faqs": [
+      { "q": "Can I extract just one page?", "qHi": "क्या सिर्फ एक पेज निकाल सकते हैं?", "a": "Yes. Select that page or enter its number in the range field.", "aHi": "हाँ। उस पेज को चुनें या रेंज फील्ड में उसका नंबर डालें।" },
+      { "q": "Does splitting change the original PDF?", "qHi": "क्या स्प्लिट से ओरिजिनल PDF बदलती है?", "a": "No. New files are created and your original PDF remains unchanged.", "aHi": "नहीं। नई फाइलें बनती हैं और ओरिजिनल PDF वैसी ही रहती है।" },
+      { "q": "What is the output format?", "qHi": "आउटपुट फॉर्मेट क्या है?", "a": "Each selected page or range is saved as a separate PDF, then packed into a ZIP.", "aHi": "हर चुना पेज या रेंज अलग PDF में सेव होकर ZIP में पैक होता है।" },
+      { "q": "Are my PDFs uploaded?", "qHi": "क्या मेरी PDF अपलोड होती हैं?", "a": "No. Splitting happens inside your browser.", "aHi": "नहीं। स्प्लिट आपके ब्राउज़र में होता है।" }
+    ],
+    "related": ["merge-pdf", "pdf-compress", "pdf-to-image"]
+  }
+]

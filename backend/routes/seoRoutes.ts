@@ -15,6 +15,18 @@ import {
 
 type Lang = 'en' | 'hi';
 
+const TOOL_SLUGS = new Set([
+  'image-compress',
+  'image-resize',
+  'image-crop',
+  'background-remover',
+  'pdf-compress',
+  'pdf-to-image',
+  'jpg-to-pdf',
+  'merge-pdf',
+  'split-pdf'
+]);
+
 function escapeXml(value: unknown): string {
   return String(value ?? '')
     .replace(/&/g, '&amp;')
@@ -73,7 +85,11 @@ export function createSeoRouter(options: { distPath: string; isProduction: boole
     const staticUrls = [
       `${siteUrl}/`,
       `${siteUrl}/services`,
-      `${siteUrl}/hi/services`
+      `${siteUrl}/hi/services`,
+      ...[...TOOL_SLUGS].flatMap(slug => [
+        `${siteUrl}/tools/${slug}`,
+        `${siteUrl}/hi/tools/${slug}`
+      ])
     ];
     const serviceUrls = services.flatMap(service => {
       const lastmod = service.updatedAt || now;
@@ -134,6 +150,31 @@ ${urls.map(item => `  <url>
 
   router.get(['/services', '/en/services', '/hi/services'], serveIndex);
   router.get(['/services/:slug', '/en/services/:slug', '/hi/services/:slug'], serveService);
+
+  // Dedicated tool pages are generated at build time with unique SEO tags and
+  // a crawlable content shell. Serve them for both `/tools/slug` and the
+  // trailing-slash form so the canonical URL never redirects.
+  router.get(
+    ['/tools/:slug', '/en/tools/:slug', '/hi/tools/:slug'],
+    (req, res, next) => {
+      const slug = normalizeSlugParam(req.params.slug);
+      if (!TOOL_SLUGS.has(slug)) return next();
+      const hi = req.path.startsWith('/hi/');
+      const file = path.join(
+        options.distPath,
+        ...(hi ? ['hi'] : []),
+        'tools',
+        slug,
+        'index.html'
+      );
+      if (!fs.existsSync(file)) return next();
+      res
+        .status(200)
+        .type('html')
+        .setHeader('cache-control', 'public, max-age=120, s-maxage=300');
+      res.send(fs.readFileSync(file, 'utf8'));
+    }
+  );
 
   return router;
 }
