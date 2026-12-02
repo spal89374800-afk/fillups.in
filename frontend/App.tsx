@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState, useEffect, useMemo, useRef } from 'react';
 import type { KeyboardEvent, MouseEvent, TouchEvent } from 'react';
-import { UserCheck, Building2, Search, FileText, CheckCircle2, ShieldCheck, Sparkles, ArrowRight, ArrowLeft, Loader2, Lock, Phone, Mail, Globe, Save, Check, Reply, Maximize, Minimize, Minus, AlertCircle, Bell, MapPin, Edit3, Plus, Trash2, X, Users, CheckCircle, Clock, LogOut, ChevronRight, ChevronUp, User as UserIcon, Send, MessageSquare, PhoneCall, Paperclip, Image as ImageIcon, CreditCard, Smartphone, ExternalLink, ShieldAlert, Mic, MicOff, FileUp, Eye, Zap, Copy, Filter, Camera, Download, Sun, Moon, RefreshCw, Volume2, VolumeX, MonitorUp, Ban } from 'lucide-react';
+import { UserCheck, Building2, Search, FileText, CheckCircle2, ShieldCheck, Sparkles, ArrowRight, ArrowLeft, Loader2, Lock, Phone, Mail, Globe, Save, Check, Reply, Maximize, Minimize, Minus, AlertCircle, Bell, MapPin, Edit3, Plus, Trash2, X, Users, CheckCircle, Clock, LogOut, ChevronRight, ChevronUp, User as UserIcon, Send, MessageSquare, PhoneCall, Paperclip, Image as ImageIcon, CreditCard, Smartphone, ExternalLink, ShieldAlert, Mic, MicOff, FileUp, Eye, Zap, Copy, Filter, Camera, Download, Sun, Moon, RefreshCw, Volume2, VolumeX, MonitorUp, Ban, TrendingUp, Wallet } from 'lucide-react';
 import { HeartbeatToFormLine } from './components/HeartbeatToFormLine';
 import { BrandEmblem3D } from './components/BrandEmblem3D';
 export { BrandEmblem3D } from './components/BrandEmblem3D';
@@ -7270,6 +7270,41 @@ export default function App() {
               </div>
             </div>
 
+          </div>
+
+          {/* ========================================================================= */}
+          {/* WHY JOIN — compact benefit strip (English only)                           */}
+          {/* ========================================================================= */}
+          <div className="relative z-10 w-full text-left mb-8">
+            <div className="flex justify-center sm:justify-start">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-cyan-400/30 bg-cyan-400/[0.07] text-cyan-300 text-[10px] font-black uppercase tracking-[0.18em]">
+                <Sparkles className="w-3 h-3" />
+                Why Join
+              </span>
+            </div>
+            <div className="mt-2.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              {[
+                { icon: ShieldCheck, title: 'Secure Platform', desc: 'OTP login, verified profiles and pay-after-proof. No hidden charges.' },
+                { icon: TrendingUp, title: 'Career Growth', desc: 'Build your compliance score, earn badges and get priority in the order network.' },
+                { icon: Wallet, title: 'Earning Opportunity', desc: 'Earn a service fee on every completed order with a transparent wallet and payouts.' },
+                { icon: MonitorUp, title: 'Screen Sharing Form Filling', desc: 'Guide citizens live with secure screen sharing while filling forms.' }
+              ].map(({ icon: Icon, title, desc }) => (
+                <div
+                  key={title}
+                  className="group relative rounded-xl border border-slate-800 bg-gradient-to-b from-[#0f1826]/90 to-[#080d15]/90 p-3 transition-all duration-300 hover:-translate-y-0.5 hover:border-cyan-400/40"
+                >
+                  <div className="flex items-start gap-2.5">
+                    <span className="w-8 h-8 shrink-0 rounded-lg border border-cyan-400/25 bg-cyan-400/10 text-cyan-300 flex items-center justify-center">
+                      <Icon className="w-4 h-4" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-[13px] font-black text-white leading-snug">{title}</p>
+                      <p className="mt-1 text-[11px] leading-relaxed text-slate-400">{desc}</p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
 
           {/* ========================================================================= */}
