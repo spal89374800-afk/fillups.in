@@ -47,7 +47,6 @@ const hindiTranslations: Record<string, string> = {
   '© 2026 FILLUP. All rights reserved.': '© 2026 FILLUP. सर्वाधिकार सुरक्षित।',
   Home: 'होम',
   'Register Form Filler Expert': 'फॉर्म भरने वाले विशेषज्ञ का पंजीकरण',
-  'Form Filler Operator Login': 'फॉर्म भरने वाले ऑपरेटर का लॉगिन',
   'Strict credential verification required. Authorized access only.': 'लॉगिन जानकारी का सत्यापन आवश्यक है। केवल अधिकृत उपयोगकर्ताओं के लिए।',
   'Expert Name': 'विशेषज्ञ का नाम',
   'Expert Operator Name': 'विशेषज्ञ ऑपरेटर का नाम',
