@@ -8339,13 +8339,6 @@ export default function App() {
                 <div className="flex justify-center">
                   <BrandEmblem3D size="lg" layout="col" subtitle="CITIZEN & CLIENT ACCESS" />
                 </div>
-
-                <div>
-                  <h2 className="text-xl sm:text-2xl font-black text-transparent bg-clip-text bg-gradient-to-b from-white via-slate-100 to-slate-300 font-['Inter',sans-serif] tracking-tight">
-                    Citizen Portal Gateway
-                  </h2>
-
-                </div>
               </div>
 
               {clientAuthMode === 'login' && !clientOtpSent ? (
