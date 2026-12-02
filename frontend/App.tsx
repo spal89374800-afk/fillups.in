@@ -7575,7 +7575,7 @@ export default function App() {
               <div className="bg-[#080D17]/95 backdrop-blur-2xl rounded-b-[22px] p-7 sm:p-8 pt-5 flex flex-col justify-between flex-1 relative overflow-hidden border border-white/[0.08] border-t-0 shadow-[inset_0_-2px_4px_rgba(0,0,0,0.8)] space-y-6">
                 <div>
                   <h3 className="text-2xl sm:text-3xl font-black text-white tracking-tight group-hover:text-cyan-300 transition-colors">
-                    {t('Citizen Portal', 'नागरिक सेवा पोर्टल (Citizen Portal)')}
+                    {t('Citizen & Client Portal', 'नागरिक एवं क्लाइंट पोर्टल')}
                   </h3>
                   <p className="text-xs text-zinc-400 mt-1">
                     {t('Direct Jan Seva Kendra citizen applications & instant tracking', 'सीधे जन सेवा केंद्र से आवेदन एवं लाइव ट्रैकिंग')}
@@ -7618,7 +7618,7 @@ export default function App() {
                     onClick={() => openPortalOrLogin('client')}
                     className="w-full py-4 rounded-2xl bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 hover:from-cyan-400 hover:via-blue-500 hover:to-indigo-500 text-white font-black text-sm shadow-xl shadow-cyan-500/25 flex items-center justify-center gap-2.5 transition-all duration-300 active:scale-[0.98] group/btn cursor-pointer"
                   >
-                    <span>{t('Enter Citizen Portal', 'नागरिक पोर्टल में प्रवेश करें')}</span>
+                    <span>{t('Login / Register as Citizen & Client', 'नागरिक एवं क्लाइंट के रूप में लॉगिन / रजिस्टर करें')}</span>
                     <ArrowRight className="w-4 h-4 text-white group-hover/btn:translate-x-1 transition-transform" />
                   </button>
                   <PortalVideoLink href={PORTAL_VIDEOS.citizen} label="Citizen Registration Video (Hindi)" accent="cyan" />
@@ -7891,7 +7891,7 @@ export default function App() {
               <div className="bg-[#090612]/95 backdrop-blur-2xl rounded-b-[22px] p-7 sm:p-8 pt-5 flex flex-col justify-between flex-1 relative overflow-hidden border border-white/[0.08] border-t-0 shadow-[inset_0_-2px_4px_rgba(0,0,0,0.8)] space-y-6">
                 <div>
                   <h3 className="text-2xl sm:text-3xl font-black text-white tracking-tight group-hover:text-purple-300 transition-colors">
-                    {t('Jan Seva Kendra', 'जन सेवा केंद्र (CSC VLE)')}
+                    {t('Jan Seva Kendra Operator', 'जन सेवा केंद्र ऑपरेटर (CSC VLE)')}
                   </h3>
                   <p className="text-xs text-zinc-400 mt-1">
                     {t('Official CSC digital center order processing & instant dispatch', 'आधिकारिक सीएससी केंद्र आर्डर प्रबंधन एवं सुरक्षित डिलीवरी')}
@@ -7935,7 +7935,7 @@ export default function App() {
                     className="w-full py-4 rounded-2xl bg-gradient-to-r from-violet-600 via-purple-600 to-indigo-600 hover:from-violet-500 hover:via-purple-500 hover:to-indigo-500 text-white font-black text-sm shadow-xl shadow-purple-500/25 flex items-center justify-center gap-2.5 transition-all duration-300 active:scale-[0.98] group/btn cursor-pointer"
                   >
                     <Lock className="w-4 h-4 text-purple-200" />
-                    <span>{t('Operator Secure Login', 'ऑपरेटर सुरक्षित लॉगिन')}</span>
+                    <span>{t('Login / Register as Jan Seva Operator', 'जन सेवा ऑपरेटर के रूप में लॉगिन / रजिस्टर करें')}</span>
                     <ArrowRight className="w-4 h-4 text-white group-hover/btn:translate-x-1 transition-transform ml-1" />
                   </button>
                   <PortalVideoLink href={PORTAL_VIDEOS.janSeva} label="Jan Seva Kendra Registration Video (Hindi)" accent="purple" />
@@ -8254,7 +8254,7 @@ export default function App() {
                     className="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-700 hover:from-emerald-500 hover:via-teal-500 hover:to-cyan-600 text-white font-black text-sm shadow-xl shadow-emerald-500/25 flex items-center justify-center gap-2.5 transition-all duration-300 active:scale-[0.98] group/btn cursor-pointer"
                   >
                     <FileText className="w-4 h-4 text-emerald-200" />
-                    <span>{t('Filler Secure Login', 'फॉर्म फिलर सुरक्षित लॉगिन')}</span>
+                    <span>{t('Login / Register as Form Filler Expert', 'फॉर्म फिलर एक्सपर्ट के रूप में लॉगिन / रजिस्टर करें')}</span>
                     <ArrowRight className="w-4 h-4 text-white group-hover/btn:translate-x-1 transition-transform ml-1" />
                   </button>
                   <PortalVideoLink href={PORTAL_VIDEOS.formExpert} label="Form Expert Registration Video (Hindi)" accent="emerald" />
