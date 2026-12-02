@@ -7575,7 +7575,7 @@ export default function App() {
               <div className="bg-[#080D17]/95 backdrop-blur-2xl rounded-b-[22px] p-7 sm:p-8 pt-5 flex flex-col justify-between flex-1 relative overflow-hidden border border-white/[0.08] border-t-0 shadow-[inset_0_-2px_4px_rgba(0,0,0,0.8)] space-y-6">
                 <div>
                   <h3 className="text-2xl sm:text-3xl font-black text-white tracking-tight group-hover:text-cyan-300 transition-colors">
-                    {t('Citizen & Client Portal', 'नागरिक एवं क्लाइंट पोर्टल')}
+                    {t('Citizen & Client', 'नागरिक एवं क्लाइंट')}
                   </h3>
                   <p className="text-xs text-zinc-400 mt-1">
                     {t('Direct Jan Seva Kendra citizen applications & instant tracking', 'सीधे जन सेवा केंद्र से आवेदन एवं लाइव ट्रैकिंग')}

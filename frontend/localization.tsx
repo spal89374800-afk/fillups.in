@@ -17,7 +17,7 @@ const hindiTranslations: Record<string, string> = {
   'CSC VLEs & Cyber Cafes': 'CSC VLE और साइबर कैफ़े',
   'Connected Members': 'जुड़े हुए सदस्य',
   'Operators & Form Fillers': 'ऑपरेटर और फॉर्म भरने वाले',
-  'Citizen & Client Portal': 'नागरिक एवं क्लाइंट पोर्टल',
+  'Citizen & Client': 'नागरिक एवं क्लाइंट',
   'Direct Jan Seva Kendra citizen applications & instant tracking': 'जन सेवा केंद्र में सीधे नागरिक आवेदन करें और तुरंत स्थिति देखें',
   'Direct UPI to the assigned operator': 'निर्धारित ऑपरेटर को सीधे UPI भुगतान',
   'Direct Operator Audio Call & Live Chat': 'ऑपरेटर को सीधे ऑडियो कॉल और लाइव चैट',
