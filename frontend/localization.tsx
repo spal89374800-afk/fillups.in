@@ -67,7 +67,6 @@ const hindiTranslations: Record<string, string> = {
   'Could not start verification. Please try again.': 'सत्यापन शुरू नहीं हो सका। कृपया दोबारा प्रयास करें।',
   'Enter a valid 10-digit mobile number.': 'मान्य 10 अंकों का मोबाइल नंबर दर्ज करें।',
   'Enter your CSC ID, registered 10-digit mobile number, and Gmail.': 'अपनी CSC आईडी, पंजीकृत 10 अंकों का मोबाइल नंबर और Gmail दर्ज करें।',
-  'CSC Operator Portal Login': 'CSC ऑपरेटर पोर्टल लॉगिन',
   'CSC / Operator ID': 'CSC / ऑपरेटर आईडी',
   'Operator Name': 'ऑपरेटर का नाम',
   'Operator Full Name': 'ऑपरेटर का पूरा नाम',

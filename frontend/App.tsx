@@ -11113,9 +11113,6 @@ export default function App() {
                   <BrandEmblem3D size="lg" layout="col" subtitle="JAN SEVA KENDRA OPERATOR" />
                 </div>
                 <div>
-                  <h2 className="text-xl sm:text-2xl font-black text-transparent bg-clip-text bg-gradient-to-b from-white via-slate-100 to-slate-300 font-['Inter',sans-serif] tracking-tight">
-                    CSC Operator Portal Login
-                  </h2>
                   <p className="text-xs text-purple-300/90 font-medium mt-1">Strict credential verification required. Authorized access only.</p>
                 </div>
               </div>
