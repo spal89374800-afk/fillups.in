@@ -75,9 +75,13 @@ export function PublicServicesIndexPage({ lang, initialServices }: PublicService
       <header className="sticky top-0 z-40 border-b border-slate-800/70 bg-[#07090e]/85 backdrop-blur-xl">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
           <a href="/" className="inline-flex items-center gap-2.5 text-lg sm:text-xl font-black tracking-tight">
-            <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-indigo-500 text-slate-950 flex items-center justify-center font-black">
-              F
-            </span>
+            <img
+              src="/favicon.svg"
+              alt="fillupo.in logo"
+              width={36}
+              height={36}
+              className="w-9 h-9 shrink-0 rounded-xl"
+            />
             <span>fillupo<span className="text-slate-500">.in</span></span>
           </a>
           <nav className="flex items-center gap-2 text-sm font-bold">

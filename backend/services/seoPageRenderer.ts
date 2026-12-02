@@ -113,7 +113,7 @@ function renderServiceBody(service: PublicService, lang: Lang): string {
   return `
   <div class="seo-page">
     <header class="seo-header">
-      <a class="seo-brand" href="/">fillupo<span>.in</span></a>
+      <a class="seo-brand" href="/"><img src="/favicon.svg" alt="fillupo.in logo" width="34" height="34" /><span class="seo-brand-name">fillupo<span>.in</span></span></a>
       <nav>
         <a href="/services">${lang === 'hi' ? 'सभी सेवाएं' : 'All services'}</a>
         <a href="${lang === 'hi' ? `/services/${service.slug}` : `/hi/services/${service.slug}`}">${lang === 'hi' ? 'English' : 'हिंदी'}</a>
@@ -203,8 +203,9 @@ function baseStyles(): string {
     .seo-page *{box-sizing:border-box}
     .seo-page a{color:inherit;text-decoration:none}
     .seo-header{max-width:1080px;margin:0 auto;padding:22px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line)}
-    .seo-brand{font-weight:900;font-size:20px;letter-spacing:-.02em}
-    .seo-brand span{color:var(--amber)}
+    .seo-brand{display:inline-flex;align-items:center;gap:10px;font-weight:900;font-size:20px;letter-spacing:-.02em}
+    .seo-brand img{width:34px;height:34px;border-radius:11px;flex-shrink:0;display:block}
+    .seo-brand-name span{color:var(--amber)}
     .seo-header nav{display:flex;gap:18px;font-size:13px;color:var(--muted);font-weight:600}
     .seo-main{max-width:1080px;margin:0 auto;padding:28px 20px 56px;display:grid;gap:22px}
     .seo-breadcrumb{display:flex;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
@@ -397,7 +398,7 @@ export function renderServicesIndexHtml(
   const body = `
   <div class="seo-page">
     <header class="seo-header">
-      <a class="seo-brand" href="/">fillupo<span>.in</span></a>
+      <a class="seo-brand" href="/"><img src="/favicon.svg" alt="fillupo.in logo" width="34" height="34" /><span class="seo-brand-name">fillupo<span>.in</span></span></a>
       <nav>
         <a href="/services">${lang === 'hi' ? 'सभी सेवाएं' : 'All services'}</a>
         <a href="${lang === 'hi' ? '/services' : '/hi/services'}">${lang === 'hi' ? 'English' : 'हिंदी'}</a>
@@ -458,7 +459,7 @@ export function renderServiceNotFoundHtml(baseHtml: string, lang: Lang, siteUrl:
   const body = `
   <div class="seo-page">
     <header class="seo-header">
-      <a class="seo-brand" href="/">fillupo<span>.in</span></a>
+      <a class="seo-brand" href="/"><img src="/favicon.svg" alt="fillupo.in logo" width="34" height="34" /><span class="seo-brand-name">fillupo<span>.in</span></span></a>
       <nav><a href="/services">${lang === 'hi' ? 'सभी सेवाएं' : 'All services'}</a></nav>
     </header>
     <main class="seo-main">
