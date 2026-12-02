@@ -7,7 +7,7 @@ import type { AppLanguage } from './language';
 export type { AppLanguage } from './language';
 
 const hindiTranslations: Record<string, string> = {
-  "India's Premier Digital Citizen Services Platform": 'भारत का प्रमुख डिजिटल नागरिक सेवा मंच',
+  "India's Premier Digital Service Platform": 'भारत का प्रमुख डिजिटल सेवा मंच',
   'Connect directly with Jan Seva Kendra operators. Apply for PAN, Notary, Domicile, and certificates, with direct operator UPI details after proof approval.': 'जन सेवा केंद्र ऑपरेटरों से सीधे जुड़ें। पैन, नोटरी, निवास और प्रमाणपत्र के लिए आवेदन करें। प्रमाण की जाँच के बाद ऑपरेटर की UPI जानकारी देखें।',
   'Active Citizens & Users': 'सक्रिय नागरिक और उपयोगकर्ता',
   'Applying online from home': 'घर बैठे ऑनलाइन आवेदन करें',

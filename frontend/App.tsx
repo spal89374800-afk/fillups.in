@@ -7010,7 +7010,7 @@ export default function App() {
 
               {/* Main Headline with 3D Embossed Style */}
               <h2 className="text-3xl sm:text-5xl lg:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-b from-white via-slate-100 to-slate-300 font-['Inter',sans-serif] tracking-tight leading-tight relative z-10 drop-shadow-[0_2px_10px_rgba(0,0,0,0.5)]">
-                {t("India's Premier Digital Citizen Services Platform", "भारत का प्रमुख डिजिटल जन सेवा एवं नागरिक सेवा मंच")}
+                {t("India's Premier Digital Service Platform", "भारत का प्रमुख डिजिटल सेवा मंच")}
               </h2>
               
               {/* Description */}
