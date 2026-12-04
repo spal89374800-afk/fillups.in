@@ -11784,7 +11784,7 @@ export default function App() {
         >
           
           {/* Top Quick Navigation & Back Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="vle-topbar flex flex-wrap items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-2">
               <button
                 onClick={() => {
@@ -11850,7 +11850,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setIsKendraDetailsModalOpen(true)}
-                className="px-4 py-2.5 bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 text-white font-bold rounded-xl text-xs shadow-md transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 shrink-0"
+                className="vle-btn-primary px-4 py-2.5 bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 text-white font-bold rounded-xl text-xs shadow-md transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 shrink-0"
               >
                 <Edit3 className="w-3.5 h-3.5" />
                 <span>Profile &amp; Location</span>
@@ -11860,7 +11860,7 @@ export default function App() {
           </div>
 
           {/* Direct UPI payment notice */}
-          <div className="p-4 bg-blue-500/10 border border-blue-500/30 rounded-2xl flex items-start gap-3 text-blue-300 text-xs">
+          <div className="vle-notice p-4 bg-blue-500/10 border border-blue-500/30 rounded-2xl flex items-start gap-3 text-blue-300 text-xs">
             <ShieldAlert className="w-5 h-5 flex-shrink-0 text-blue-400 mt-0.5" />
             <div>
               <b className="text-white block font-bold mb-0.5">⚠️ Direct UPI Payment Notice:</b>
@@ -11872,7 +11872,7 @@ export default function App() {
           </div>
 
           {vleNotificationMsg && (
-            <div className="p-4 bg-blue-500/10 border border-blue-500/30 rounded-2xl flex items-center gap-3 text-blue-300 text-sm">
+            <div className="vle-notice p-4 bg-blue-500/10 border border-blue-500/30 rounded-2xl flex items-center gap-3 text-blue-300 text-sm">
               <AlertCircle className="w-5 h-5 flex-shrink-0" />
               <span>{vleNotificationMsg}</span>
             </div>
@@ -11894,7 +11894,7 @@ export default function App() {
                 onClick={() => setVleDashboardTab(tab.id as any)}
                 className={`flex min-w-0 w-full sm:w-auto items-center justify-center gap-2 px-2 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-xs font-black transition-all cursor-pointer ${
                   vleDashboardTab === tab.id
-                    ? `${tab.color} border border-white/10 shadow-lg`
+                    ? 'vle-tab-active border border-white/10 shadow-lg'
                     : 'text-slate-400 hover:text-slate-200 hover:bg-white/5'
                 }`}
               >
@@ -11906,7 +11906,7 @@ export default function App() {
 
           {/* 🔒 Bid accept karne ke liye payout UPI zaroori hai — pehle se alert. */}
           {vlePayoutUpiReady === false && (
-            <div className="p-4 bg-amber-500/10 border border-amber-500/40 rounded-2xl flex flex-col sm:flex-row sm:items-center gap-3 text-amber-200 text-xs">
+            <div className="vle-alert-upi p-4 bg-amber-500/10 border border-amber-500/40 rounded-2xl flex flex-col sm:flex-row sm:items-center gap-3 text-amber-200 text-xs">
               <ShieldAlert className="w-5 h-5 flex-shrink-0 text-amber-400" />
               <div className="flex-1 min-w-0">
                 <b className="text-white block font-bold mb-0.5">🔒 {t('Payout UPI ID required', 'पेआउट UPI आईडी ज़रूरी है')}</b>
@@ -11918,14 +11918,14 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setVleDashboardTab('payments')}
-                className="shrink-0 px-4 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-black hover:bg-amber-400 transition cursor-pointer"
+                className="vle-btn-amber shrink-0 px-4 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-black hover:bg-amber-400 transition cursor-pointer"
               >
                 {t('Add UPI ID', 'UPI आईडी जोड़ें')}
               </button>
             </div>
           )}
           {vleDashboardTab === 'payments' && vlePayoutUpiReady === true && (
-            <div className="p-4 bg-emerald-500/10 border border-emerald-500/40 rounded-2xl flex flex-col sm:flex-row sm:items-center gap-3 text-emerald-200 text-xs">
+            <div className="vle-alert-ok p-4 bg-emerald-500/10 border border-emerald-500/40 rounded-2xl flex flex-col sm:flex-row sm:items-center gap-3 text-emerald-200 text-xs">
               <ShieldCheck className="w-5 h-5 flex-shrink-0 text-emerald-400" />
               <div className="flex-1 min-w-0">
                 <b className="text-white block font-bold mb-0.5">✅ {t('Payout UPI saved', 'पेआउट UPI सेव है')}</b>
@@ -11934,7 +11934,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setVleDashboardTab('open_market')}
-                className="shrink-0 px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-black hover:bg-emerald-400 transition cursor-pointer"
+                className="vle-btn-green shrink-0 px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-black hover:bg-emerald-400 transition cursor-pointer"
               >
                 ← {t('Back to Bids', 'बिड्स पर वापस')}
               </button>
@@ -11953,21 +11953,21 @@ export default function App() {
                 const activeChats = myAccepted.filter(ord => ord.status !== 'completed' && ord.status !== 'approved').length;
                 return (
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
-                    <div className="p-6 bg-gradient-to-br from-sky-950 via-slate-900 to-slate-950 rounded-3xl border border-sky-500/30 shadow-xl space-y-2">
+                    <div className="vle-stat vle-stat-sky p-6 bg-gradient-to-br from-sky-950 via-slate-900 to-slate-950 rounded-3xl border border-sky-500/30 shadow-xl space-y-2">
                       <div className="flex items-center justify-between">
                         <span className="text-xs uppercase font-extrabold text-sky-300 tracking-wider">💰 Total Earnings</span>
                       </div>
                       <div className="text-3xl font-black text-white font-mono">₹{totalEarned.toLocaleString()}</div>
                       <p className="text-xs text-slate-400">Jan Seva Kendra certificate services</p>
                     </div>
-                    <div className="p-6 bg-gradient-to-br from-emerald-950 via-slate-900 to-slate-950 rounded-3xl border border-emerald-500/30 shadow-xl space-y-2">
+                    <div className="vle-stat vle-stat-grn p-6 bg-gradient-to-br from-emerald-950 via-slate-900 to-slate-950 rounded-3xl border border-emerald-500/30 shadow-xl space-y-2">
                       <div className="flex items-center justify-between">
                         <span className="text-xs uppercase font-extrabold text-emerald-300 tracking-wider">✅ Completed Orders</span>
                       </div>
                       <div className="text-3xl font-black text-white font-mono">{myCompleted.length}</div>
                       <p className="text-xs text-slate-400">Successfully processed applications</p>
                     </div>
-                    <div className="p-6 bg-gradient-to-br from-indigo-950 via-slate-900 to-slate-950 rounded-3xl border border-indigo-500/30 shadow-xl space-y-2">
+                    <div className="vle-stat vle-stat-ind p-6 bg-gradient-to-br from-indigo-950 via-slate-900 to-slate-950 rounded-3xl border border-indigo-500/30 shadow-xl space-y-2">
                       <div className="flex items-center justify-between">
                         <span className="text-xs uppercase font-extrabold text-indigo-300 tracking-wider">⚡ Active Requests &amp; Chats</span>
                       </div>
@@ -12040,7 +12040,7 @@ export default function App() {
                       await persistSavedPricing(next, vleFormFillingList, '✅ Document service added and saved!');
                       setVleDashboardTab('all_saved');
                     }}
-                    className="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-blue-300 text-xs font-bold flex items-center justify-center gap-1.5 transition-all"
+                    className="vle-btn-ghost w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-blue-300 text-xs font-bold flex items-center justify-center gap-1.5 transition-all"
                   >
                     <Plus className="w-4 h-4" />
                     <span>Add Service</span>
@@ -12050,7 +12050,7 @@ export default function App() {
                 <button
                   onClick={handleSavePricingConfig}
                   disabled={isSavingPricing}
-                  className="w-full py-3.5 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 text-white font-extrabold text-sm shadow-lg flex items-center justify-center gap-2"
+                  className="vle-btn-primary w-full py-3.5 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 text-white font-extrabold text-sm shadow-lg flex items-center justify-center gap-2"
                 >
                   {isSavingPricing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
                   <span>Save Document Pricing</span>
@@ -12120,7 +12120,7 @@ export default function App() {
                       await persistSavedPricing(customPricingList, next, '✅ Form filling service added and saved!');
                       setVleDashboardTab('all_saved');
                     }}
-                    className="w-full py-2.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 text-xs font-bold flex items-center justify-center gap-1.5 transition-all border border-emerald-500/30"
+                    className="vle-btn-soft-green w-full py-2.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 text-xs font-bold flex items-center justify-center gap-1.5 transition-all border border-emerald-500/30"
                   >
                     <Plus className="w-4 h-4" />
                     <span>Add Form Service</span>
@@ -12171,7 +12171,7 @@ export default function App() {
                     setIsSavingPricing(false);
                   }}
                   disabled={isSavingPricing}
-                  className="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-extrabold text-sm shadow-lg"
+                  className="vle-btn-green w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-extrabold text-sm shadow-lg"
                 >
                   <span>Save Form Prices</span>
                 </button>
@@ -12308,7 +12308,7 @@ export default function App() {
                           </div>
                         </div>
                       ) : (
-                        <div key={item.id} className="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
+                        <div key={item.id} className="vle-saved-item p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
                           <div className="flex items-start justify-between gap-2">
                             <h5 className="text-sm font-bold text-white break-words min-w-0">{item.docName || 'Untitled Service'}</h5>
                             <span className="shrink-0 px-2 py-0.5 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30 text-xs font-bold font-mono">
@@ -12468,7 +12468,7 @@ export default function App() {
                           </div>
                         </div>
                       ) : (
-                        <div key={item.id} className="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
+                        <div key={item.id} className="vle-saved-item p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
                           <div className="flex items-start justify-between gap-2">
                             <h5 className="text-sm font-bold text-white break-words min-w-0">{item.docName || 'Untitled Form'}</h5>
                             <span className="shrink-0 px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-xs font-bold font-mono">
@@ -12552,12 +12552,12 @@ export default function App() {
                   ) : vleExclusiveOrders.length === 0 ? (
                     <div className="p-12 text-center text-slate-500">Abhi koi bid nahi hai.</div>
                   ) : (
-                    vleExclusiveOrders.map(ord => {
+                    vleExclusiveOrders.map((ord, bidIndex) => {
                       const isAcceptedByMe = (ord.acceptedByVleId === vleId || ord.acceptedByName === vleName || ord.acceptedByVleName === vleName);
                       return (
                         <div key={ord.id} className="vle-bid p-4 bg-slate-950 rounded-2xl border border-slate-800 flex flex-wrap sm:flex-nowrap items-center justify-between gap-4">
                           <div className="flex flex-1 min-w-0 items-center gap-3">
-                            <div className="vle-bidicon">
+                            <div className={`vle-bidicon ${['', 'vle-bidicon-amb', 'vle-bidicon-grn', 'vle-bidicon-vio'][bidIndex % 4]}`}>
                               <FileText className="w-5 h-5" />
                             </div>
                             <div className="min-w-0">
@@ -12571,7 +12571,7 @@ export default function App() {
                             </div>
                           </div>
                           <div className="flex items-center gap-3">
-                            <span className="text-blue-400 font-mono font-bold text-sm">₹{ord.amountPaid}</span>
+                            <div className="vle-amt">₹{ord.amountPaid}<small>{t('Govt + service', 'सरकारी + सेवा')}</small></div>
                             {ord.status === 'pending' ? (
                               <button
                                 onClick={async () => {
@@ -12629,7 +12629,7 @@ export default function App() {
                                    }
                                 }}
                                 disabled={Boolean(acceptingOrderId)}
-                                className="inline-flex items-center gap-1 px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black rounded-xl cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                                className="vle-btn-green inline-flex items-center gap-1 px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black rounded-xl cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                               >
                                 {acceptingOrderId === ord.id ? (
                                   <>
@@ -12641,9 +12641,9 @@ export default function App() {
                                 )}
                               </button>
                             ) : isAcceptedByMe ? (
-                              <button onClick={() => { setActiveWorkspaceOrder(ord); setVleDashboardTab('active_bids_chats'); }} className="px-3.5 py-2 bg-slate-800 text-emerald-300 text-xs font-bold rounded-xl cursor-pointer">Open</button>
+                              <button onClick={() => { setActiveWorkspaceOrder(ord); setVleDashboardTab('active_bids_chats'); }} className="vle-btn-ghost px-3.5 py-2 bg-slate-800 text-emerald-300 text-xs font-bold rounded-xl cursor-pointer">Open</button>
                             ) : (
-                              <span className="text-[10px] text-slate-500">Locked</span>
+                              <span className="vle-locked text-[10px] text-slate-500">Locked</span>
                             )}
                           </div>
                         </div>
@@ -12675,9 +12675,10 @@ export default function App() {
                            <div className="min-w-0">
                              <h4 className="font-bold text-white text-sm">{ord.formTitle || ord.serviceName}</h4>
                              <p className="text-xs text-slate-400">Client: {ord.clientName}</p>
+                              <span className="vle-chip vle-chip-grn">● Active</span>
                            </div>
                          </div>
-                         <button onClick={() => setActiveWorkspaceOrder(ord)} className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black rounded-xl cursor-pointer">Open Panel</button>
+                         <button onClick={() => setActiveWorkspaceOrder(ord)} className="vle-btn-green px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black rounded-xl cursor-pointer">Open Panel</button>
                        </div>
                      ))
                    )}
