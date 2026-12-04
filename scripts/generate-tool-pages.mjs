@@ -183,7 +183,17 @@ function toolHead(tool, hi) {
       .tool-seo-related strong{display:block;color:#fff;font-size:13px}
       .tool-seo-related span{display:block;margin-top:3px;color:#94a3b8;font-size:12px}
       .tool-seo-noscript{margin-top:18px;border:1px solid rgba(251,191,36,.3);background:rgba(251,191,36,.08);color:#fde68a;border-radius:14px;padding:12px 14px;font-size:13px}
-      @media(min-width:640px){.tool-seo-shell h1{font-size:44px}.tool-seo-steps{grid-template-columns:1fr 1fr}.tool-seo-related{grid-template-columns:1fr 1fr 1fr}.tool-seo-faq{grid-template-columns:1fr 1fr}}
+      .tool-seo-uses{display:grid;gap:8px;margin:12px 0 0;padding:0;list-style:none}
+      .tool-seo-uses li{display:flex;gap:10px;align-items:flex-start;border:1px solid rgba(148,163,184,.16);background:rgba(15,23,42,.6);border-radius:16px;padding:11px 14px;font-size:14px;color:#cbd5e1}
+      .tool-seo-uses b{color:#34d399;font-weight:900}
+      .tool-seo-sizes{margin-top:12px;overflow-x:auto;border:1px solid rgba(148,163,184,.16);border-radius:16px}
+      .tool-seo-sizes table{width:100%;min-width:420px;border-collapse:collapse;font-size:13px}
+      .tool-seo-sizes th,.tool-seo-sizes td{text-align:left;padding:10px 14px;border-bottom:1px solid rgba(148,163,184,.12)}
+      .tool-seo-sizes th{color:#f5d0fe;font-size:11px;text-transform:uppercase;letter-spacing:.05em;background:rgba(217,70,239,.08)}
+      .tool-seo-sizes td{color:#cbd5e1}
+      .tool-seo-sizes tr:last-child td{border-bottom:0}
+      .tool-seo-note{margin:10px 0 0;color:#64748b;font-size:12px}
+      @media(min-width:640px){.tool-seo-shell h1{font-size:44px}.tool-seo-steps{grid-template-columns:1fr 1fr}.tool-seo-uses{grid-template-columns:1fr 1fr}.tool-seo-related{grid-template-columns:1fr 1fr 1fr}.tool-seo-faq{grid-template-columns:1fr 1fr}}
     </style>`;
 }
 
@@ -196,6 +206,8 @@ function toolShell(tool, hi) {
     q: hi ? faq.qHi : faq.q,
     a: hi ? faq.aHi : faq.a
   }));
+  const uses = (tool.uses || []).map(item => (hi ? item.hi : item.en));
+  const presets = tool.sizePresets || [];
   const related = tool.related
     .map(slug => toolPages.find(entry => entry.slug === slug))
     .filter(Boolean);
@@ -240,6 +252,19 @@ function toolShell(tool, hi) {
       <li><b>✓</b><span>${tr('Works on Android, iPhone, Windows, Mac and Chromebook browsers.', 'Android, iPhone, Windows, Mac और Chromebook ब्राउज़र पर चलता है।')}</span></li>
       <li><b>✓</b><span>${tr('Honest results: if a target cannot be reached, the real output is shown.', 'सच्चा नतीजा: टारगेट न मिले तो असली आउटपुट दिखाया जाता है।')}</span></li>
     </ul>
+    ${uses.length ? `<h2>${tr('Popular uses & supported sizes', 'लोकप्रिय उपयोग और साइज़')}</h2>
+    <ul class="tool-seo-uses">
+      ${uses.map(item => `<li><b>✓</b><span>${esc(item)}</span></li>`).join('\n      ')}
+    </ul>` : ''}
+    ${presets.length ? `<div class="tool-seo-sizes">
+      <table>
+        <thead><tr><th>${tr('Use', 'उपयोग')}</th><th>${tr('Size / limit', 'साइज़ / सीमा')}</th></tr></thead>
+        <tbody>
+          ${presets.map(item => `<tr><td>${esc(hi ? item.labelHi : item.label)}</td><td>${esc(item.value)}</td></tr>`).join('\n          ')}
+        </tbody>
+      </table>
+    </div>
+    <p class="tool-seo-note">${tr('Exact requirements vary by form. Always confirm in the official notification.', 'हर फॉर्म की ज़रूरत अलग होती है। आधिकारिक नोटिफिकेशन में ज़रूर पुष्टि करें।')}</p>` : ''}
     <h2>${tr(`${name} FAQ`, `${tool.nameHi} FAQ`)}</h2>
     <div class="tool-seo-faq">
       ${faqs.map(faq => `<details><summary>${esc(faq.q)}</summary><p>${esc(faq.a)}</p></details>`).join('\n      ')}

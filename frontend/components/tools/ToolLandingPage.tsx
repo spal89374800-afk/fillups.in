@@ -42,6 +42,12 @@ type ToolPageFaq = {
   aHi: string;
 };
 
+type ToolPageSize = {
+  label: string;
+  labelHi: string;
+  value: string;
+};
+
 type ToolPage = {
   slug: ToolId;
   name: string;
@@ -53,6 +59,8 @@ type ToolPage = {
   metaTitle: string;
   metaDescription: string;
   keywords: string[];
+  uses?: Array<{ en: string; hi: string }>;
+  sizePresets?: ToolPageSize[];
   steps: Array<{ en: string; hi: string }>;
   faqs: ToolPageFaq[];
   related: ToolId[];
@@ -278,6 +286,56 @@ export default function ToolLandingPage({
             </div>
           </div>
         </section>
+
+        {tool.uses?.length || tool.sizePresets?.length ? (
+          <section className="mt-8 border-t border-slate-800/80 pt-8">
+            <p className="text-[10px] font-black uppercase tracking-[0.18em] text-fuchsia-300">
+              {tr('Popular uses', 'लोकप्रिय उपयोग')}
+            </p>
+            <h2 className="mt-2 text-xl font-black text-white sm:text-2xl">
+              {tr('Popular Uses & Supported Sizes', 'लोकप्रिय उपयोग और साइज़')}
+            </h2>
+            {tool.uses?.length ? (
+              <ul className="mt-4 grid gap-2.5 sm:grid-cols-2">
+                {tool.uses.map(item => (
+                  <li
+                    key={item.en}
+                    className="flex items-start gap-2 rounded-2xl border border-slate-800 bg-slate-900/50 p-3 text-[11px] leading-relaxed text-slate-300 sm:text-xs"
+                  >
+                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                    <span>{tr(item.en, item.hi)}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            {tool.sizePresets?.length ? (
+              <div className="mt-4 overflow-x-auto rounded-2xl border border-slate-800">
+                <table className="w-full min-w-[420px] border-collapse text-left text-[11px] sm:text-xs">
+                  <thead>
+                    <tr className="bg-fuchsia-500/10 text-[10px] uppercase tracking-wide text-fuchsia-200">
+                      <th className="px-4 py-3 font-black">{tr('Use', 'उपयोग')}</th>
+                      <th className="px-4 py-3 font-black">{tr('Size / limit', 'साइज़ / सीमा')}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {tool.sizePresets.map(item => (
+                      <tr key={item.label} className="border-t border-slate-800/80">
+                        <td className="px-4 py-3 font-bold text-white">{tr(item.label, item.labelHi)}</td>
+                        <td className="px-4 py-3 text-slate-300">{item.value}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : null}
+            <p className="mt-3 text-[11px] leading-relaxed text-slate-500">
+              {tr(
+                'Exact requirements vary by form. Always confirm in the official notification.',
+                'हर फॉर्म की ज़रूरत अलग होती है। आधिकारिक नोटिफिकेशन में ज़रूर पुष्टि करें।'
+              )}
+            </p>
+          </section>
+        ) : null}
 
         <section className="mt-8 border-t border-slate-800/80 pt-8">
           <p className="text-[10px] font-black uppercase tracking-[0.18em] text-fuchsia-300">
