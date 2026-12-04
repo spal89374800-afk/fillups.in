@@ -24,6 +24,7 @@ import type { OutputFormat } from './shared/imageUtils';
 import type { ToolProps } from './shared/types';
 import { UNIT_LABELS, UNIT_OPTIONS, pixelsToUnit, unitToPixels } from './shared/units';
 import type { Unit } from './shared/units';
+import CustomNumberSelect from './shared/CustomNumberSelect';
 import {
   ErrorNote,
   Field,
@@ -442,15 +443,20 @@ export default function CropTool({ language, onBack }: ToolProps) {
                   {UNIT_OPTIONS.map(option => <option key={option} value={option}>{UNIT_LABELS[option]}</option>)}
                 </select>
               </Field>
-              <Field label={tr('DPI', 'DPI')} hint={tr('Used for cm / inch / mm', 'cm / inch / mm के लिए')}>
-                <select value={dpi} onChange={event => setDpi(Number(event.target.value))} className={INPUT_CLASS}>
-                  <option value={72}>72</option>
-                  <option value={150}>150</option>
-                  <option value={200}>200</option>
-                  <option value={300}>300</option>
-                  <option value={600}>600</option>
-                </select>
-              </Field>
+              <CustomNumberSelect
+                value={dpi}
+                onChange={next => setDpi(next)}
+                options={[72, 150, 200, 300, 600]}
+                language={language}
+                label={tr('DPI', 'DPI')}
+                hint={tr('Used for cm / inch / mm', 'cm / inch / mm के लिए')}
+                optionLabel={option => `${option} DPI`}
+                customMin={24}
+                customMax={1200}
+                customStep={1}
+                customUnit="DPI"
+                customLabel={tr('Custom DPI', 'कस्टम DPI')}
+              />
             </div>
 
             <label className="flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-950/70 px-3 py-2 text-[11px] font-bold text-slate-300">

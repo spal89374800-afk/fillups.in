@@ -16,8 +16,6 @@ import {
 import type { ToolProps } from './shared/types';
 import {
   ErrorNote,
-  Field,
-  INPUT_CLASS,
   PRIMARY_BUTTON,
   Panel,
   ProgressBar,
@@ -25,6 +23,7 @@ import {
   SUCCESS_BUTTON,
   SuccessNote
 } from './shared/ToolUi';
+import CustomNumberSelect from './shared/CustomNumberSelect';
 
 const MAX_PAGES = 60;
 
@@ -192,23 +191,39 @@ export default function PdfCompressTool({ language, onBack }: ToolProps) {
         <div className="space-y-3">
           <Panel>
             <div className="grid grid-cols-2 gap-3">
-              <Field label={tr('Image quality', 'इमेज क्वालिटी')}>
-                <select value={quality} onChange={event => setQuality(Number(event.target.value))} className={INPUT_CLASS}>
-                  <option value={0.82}>{tr('Light compression', 'हल्का कंप्रेस')}</option>
-                  <option value={0.62}>{tr('Balanced', 'संतुलित')}</option>
-                  <option value={0.45}>{tr('Strong', 'ज़्यादा कंप्रेस')}</option>
-                  <option value={0.3}>{tr('Smallest', 'सबसे छोटा')}</option>
-                </select>
-              </Field>
-              <Field label={tr('Render DPI', 'रेंडर DPI')} hint={tr('Lower DPI = smaller file', 'कम DPI = छोटी फाइल')}>
-                <select value={dpi} onChange={event => setDpi(Number(event.target.value))} className={INPUT_CLASS}>
-                  <option value={72}>72</option>
-                  <option value={96}>96</option>
-                  <option value={120}>120</option>
-                  <option value={150}>150</option>
-                  <option value={200}>200</option>
-                </select>
-              </Field>
+              <CustomNumberSelect
+                value={quality}
+                onChange={next => setQuality(next)}
+                options={[0.82, 0.62, 0.45, 0.3]}
+                language={language}
+                label={tr('Image quality', 'इमेज क्वालिटी')}
+                optionLabel={option => {
+                  if (Math.abs(option - 0.82) < 1e-9) return tr('Light compression', 'हल्का कंप्रेस');
+                  if (Math.abs(option - 0.62) < 1e-9) return tr('Balanced', 'संतुलित');
+                  if (Math.abs(option - 0.45) < 1e-9) return tr('Strong', 'ज़्यादा कंप्रेस');
+                  return tr('Smallest', 'सबसे छोटा');
+                }}
+                customMin={1}
+                customMax={100}
+                customStep={1}
+                customUnit="%"
+                customLabel={tr('Custom quality (%)', 'कस्टम क्वालिटी (%)')}
+                scale={100}
+              />
+              <CustomNumberSelect
+                value={dpi}
+                onChange={next => setDpi(next)}
+                options={[72, 96, 120, 150, 200]}
+                language={language}
+                label={tr('Render DPI', 'रेंडर DPI')}
+                hint={tr('Lower DPI = smaller file', 'कम DPI = छोटी फाइल')}
+                optionLabel={option => `${option} DPI`}
+                customMin={24}
+                customMax={1200}
+                customStep={1}
+                customUnit="DPI"
+                customLabel={tr('Custom DPI', 'कस्टम DPI')}
+              />
             </div>
 
             {isProcessing && (

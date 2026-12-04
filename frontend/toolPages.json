@@ -45,6 +45,7 @@
     "faqs": [
       { "q": "Can I resize a photo in cm or inches?", "qHi": "क्या फोटो को cm या inch में रीसाइज़ कर सकते हैं?", "a": "Yes. Choose cm, inch, mm, point or pica and set DPI. The tool shows the exact pixel size before you resize.", "aHi": "हाँ। cm, inch, mm, point या pica चुनें और DPI सेट करें। रीसाइज़ से पहले सटीक पिक्सल साइज़ दिख जाएगा।" },
       { "q": "Which DPI should I choose?", "qHi": "कौन सा DPI चुनना चाहिए?", "a": "Use 300 DPI for printing and passport photos. Use 72 or 96 DPI for screen use. DPI only changes physical-unit sizes.", "aHi": "प्रिंट और पासपोर्ट फोटो के लिए 300 DPI चुनें। स्क्रीन के लिए 72 या 96 DPI ठीक है। DPI सिर्फ physical unit साइज़ बदलता है।" },
+      { "q": "Can I enter a custom DPI?", "qHi": "क्या मैं अपना DPI डाल सकता हूँ?", "a": "Yes. Open the DPI dropdown, choose Custom, then type any value from 24 to 1200 DPI.", "aHi": "हाँ। DPI ड्रॉपडाउन में Custom चुनें और 24 से 1200 DPI के बीच कोई भी मान लिखें।" },
       { "q": "Can I set a KB or MB target?", "qHi": "क्या KB या MB टारगेट सेट कर सकते हैं?", "a": "Yes. If the target cannot be reached, the tool shows the actual best size instead of a fake number.", "aHi": "हाँ। अगर टारगेट नहीं मिलता, तो टूल नकली आंकड़े की जगह सच में बना सबसे अच्छा साइज़ दिखाता है।" },
       { "q": "Which output formats are available?", "qHi": "कौन से आउटपुट फॉर्मेट हैं?", "a": "JPG, JPEG, PNG, WebP, GIF, BMP and PDF. GIF is single-frame and PDF is single-page.", "aHi": "JPG, JPEG, PNG, WebP, GIF, BMP और PDF। GIF सिर्फ एक फ्रेम और PDF सिर्फ एक पेज का होता है।" }
     ],
@@ -71,6 +72,7 @@
       { "q": "Can I crop to a passport photo size?", "qHi": "क्या पासपोर्ट फोटो साइज़ में क्रॉप कर सकते हैं?", "a": "Yes. Use a photo preset such as 3.5 × 4.5 cm at 300 DPI, or enter your own size.", "aHi": "हाँ। 300 DPI पर 3.5 × 4.5 cm जैसा प्रीसेट चुनें, या अपना साइज़ डालें।" },
       { "q": "Is the original image changed?", "qHi": "क्या ओरिजिनल इमेज बदल जाती है?", "a": "No. The tool creates a new cropped file. Your original file stays as it is.", "aHi": "नहीं। टूल नई क्रॉप की हुई फाइल बनाता है। आपकी ओरिजिनल फाइल वैसी ही रहती है।" },
       { "q": "Which formats can I upload?", "qHi": "कौन से फॉर्मेट अपलोड कर सकते हैं?", "a": "JPG, JPEG, PNG and WebP are supported.", "aHi": "JPG, JPEG, PNG और WebP सपोर्टेड हैं।" },
+      { "q": "Can I choose a custom DPI?", "qHi": "क्या मैं अपना DPI चुन सकता हूँ?", "a": "Yes. Pick Custom in the DPI dropdown and enter any value from 24 to 1200. DPI affects cm, inch and mm output sizes.", "aHi": "हाँ। DPI ड्रॉपडाउन में Custom चुनें और 24 से 1200 के बीच कोई भी मान डालें। DPI का असर cm, inch और mm आउटपुट साइज़ पर पड़ता है।" },
       { "q": "Does cropping upload my photo?", "qHi": "क्या क्रॉप करने से फोटो अपलोड होती है?", "a": "No. Cropping happens locally in your browser.", "aHi": "नहीं। क्रॉप आपके ब्राउज़र में ही होता है।" }
     ],
     "related": ["image-resize", "image-compress", "background-remover"]
@@ -121,6 +123,7 @@
       { "q": "Will PDF compression keep text searchable?", "qHi": "क्या PDF कंप्रेस के बाद टेक्स्ट सर्च होगा?", "a": "This tool turns pages into images to reduce size, so text may no longer be searchable.", "aHi": "यह टूल साइज़ कम करने के लिए पेजों को इमेज बनाता है, इसलिए टेक्स्ट सर्च नहीं हो सकता।" },
       { "q": "Can I compress a password-protected PDF?", "qHi": "क्या पासवर्ड वाली PDF कंप्रेस हो सकती है?", "a": "No. Password-protected PDFs are rejected; the tool does not crack passwords.", "aHi": "नहीं। पासवर्ड वाली PDF अस्वीकार होती है; टूल पासवर्ड नहीं तोड़ता।" },
       { "q": "Is there a file size limit?", "qHi": "फाइल साइज़ की सीमा क्या है?", "a": "Up to 100 MB per PDF is supported.", "aHi": "हर PDF के लिए 100 MB तक सपोर्ट है।" },
+      { "q": "Can I set a custom DPI or image quality?", "qHi": "क्या मैं अपना DPI या इमेज क्वालिटी सेट कर सकता हूँ?", "a": "Yes. Choose Custom in the Render DPI or Image quality dropdown and enter your own value: 24–1200 DPI or 1–100% quality.", "aHi": "हाँ। Render DPI या Image quality ड्रॉपडाउन में Custom चुनें और अपना मान डालें: 24–1200 DPI या 1–100% क्वालिटी।" },
       { "q": "Does it upload my PDF?", "qHi": "क्या मेरी PDF अपलोड होती है?", "a": "No. Compression runs inside your browser.", "aHi": "नहीं। कंप्रेस आपके ब्राउज़र में होता है।" }
     ],
     "related": ["pdf-to-image", "merge-pdf", "split-pdf"]
@@ -145,7 +148,7 @@
     "faqs": [
       { "q": "Can I convert only some PDF pages?", "qHi": "क्या सिर्फ कुछ PDF पेज कन्वर्ट कर सकते हैं?", "a": "Yes. Enter a range such as 1-3 or choose individual pages.", "aHi": "हाँ। 1-3 जैसी रेंज डालें या अलग-अलग पेज चुनें।" },
       { "q": "Which image formats are available?", "qHi": "कौन से इमेज फॉर्मेट मिलते हैं?", "a": "JPG, PNG and WebP are available.", "aHi": "JPG, PNG और WebP उपलब्ध हैं।" },
-      { "q": "Can I choose the output resolution?", "qHi": "क्या आउटपुट रेज़ोल्यूशन चुन सकते हैं?", "a": "Yes. Choose DPI and the output width.", "aHi": "हाँ। DPI और आउटपुट चौड़ाई चुनें।" },
+      { "q": "Can I choose the output resolution?", "qHi": "क्या आउटपुट रेज़ोल्यूशन चुन सकते हैं?", "a": "Yes. Choose a DPI preset or a custom DPI from 24 to 1200, and optionally set an exact output width.", "aHi": "हाँ। DPI प्रीसेट या 24 से 1200 के बीच कस्टम DPI चुनें, और चाहें तो सटीक आउटपुट चौड़ाई सेट करें।" },
       { "q": "Are password-protected PDFs supported?", "qHi": "पासवर्ड वाली PDF सपोर्टेड हैं?", "a": "No. Remove the password first, then upload the PDF.", "aHi": "नहीं। पहले पासवर्ड हटाएँ, फिर PDF अपलोड करें।" }
     ],
     "related": ["pdf-compress", "jpg-to-pdf", "split-pdf"]
@@ -170,6 +173,7 @@
     "faqs": [
       { "q": "Can I combine multiple photos into one PDF?", "qHi": "क्या कई फोटो को एक PDF में जोड़ सकते हैं?", "a": "Yes. Add up to the supported limit, reorder them and create one PDF.", "aHi": "हाँ। सीमा तक फोटो जोड़ें, क्रम बदलें और एक PDF बनाएँ।" },
       { "q": "Which page sizes are supported?", "qHi": "कौन से पेज साइज़ सपोर्टेड हैं?", "a": "A4, Letter and auto image-size pages are available.", "aHi": "A4, Letter और इमेज साइज़ वाले ऑटो पेज उपलब्ध हैं।" },
+      { "q": "Can I set a custom margin or image quality?", "qHi": "क्या मैं अपना मार्जिन या इमेज क्वालिटी सेट कर सकता हूँ?", "a": "Yes. Choose Custom in the Margin or Image quality dropdown, then type your own value: 0–100 mm margin or 1–100% quality.", "aHi": "हाँ। Margin या Image quality ड्रॉपडाउन में Custom चुनें और अपना मान डालें: 0–100 mm मार्जिन या 1–100% क्वालिटी।" },
       { "q": "Is the PDF watermarked?", "qHi": "PDF पर वॉटरमार्क आता है?", "a": "No. The downloaded PDF has no watermark.", "aHi": "नहीं। डाउनलोड हुई PDF पर कोई वॉटरमार्क नहीं होता।" },
       { "q": "Are my photos uploaded?", "qHi": "क्या मेरी फोटो अपलोड होती हैं?", "a": "No. The PDF is created inside your browser.", "aHi": "नहीं। PDF आपके ब्राउज़र में बनती है।" }
     ],

@@ -31,6 +31,7 @@ import {
   SUCCESS_BUTTON,
   SuccessNote
 } from './shared/ToolUi';
+import CustomNumberSelect from './shared/CustomNumberSelect';
 
 const MAX_PAGES = 60;
 
@@ -337,15 +338,19 @@ export default function PdfToImageTool({ language, onBack }: ToolProps) {
                   <option value="width">{tr('Exact width', 'सटीक चौड़ाई')}</option>
                 </select>
               </Field>
-              <Field label={tr('DPI', 'DPI')}>
-                <select value={dpi} onChange={event => setDpi(Number(event.target.value))} className={INPUT_CLASS}>
-                  <option value={72}>72</option>
-                  <option value={96}>96</option>
-                  <option value={150}>150</option>
-                  <option value={200}>200</option>
-                  <option value={300}>300</option>
-                </select>
-              </Field>
+              <CustomNumberSelect
+                value={dpi}
+                onChange={next => setDpi(next)}
+                options={[72, 96, 150, 200, 300]}
+                language={language}
+                label={tr('DPI', 'DPI')}
+                optionLabel={option => `${option} DPI`}
+                customMin={24}
+                customMax={1200}
+                customStep={1}
+                customUnit="DPI"
+                customLabel={tr('Custom DPI', 'कस्टम DPI')}
+              />
             </div>
 
             {sizeMode === 'width' && (

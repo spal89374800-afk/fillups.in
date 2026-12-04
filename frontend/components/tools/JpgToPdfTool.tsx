@@ -36,6 +36,7 @@ import {
   SUCCESS_BUTTON,
   SuccessNote
 } from './shared/ToolUi';
+import CustomNumberSelect from './shared/CustomNumberSelect';
 
 const MAX_FILES = 20;
 const MAX_FILE_BYTES = 25 * 1024 * 1024;
@@ -461,11 +462,25 @@ export default function JpgToPdfTool({ language, onBack }: ToolProps) {
             )}
 
             <div className="grid grid-cols-2 gap-3">
-              <Field label={tr('Margin', 'मार्जिन')}>
-                <select value={marginMm} onChange={event => setMarginMm(Number(event.target.value))} className={INPUT_CLASS}>
-                  {MARGIN_OPTIONS.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
-                </select>
-              </Field>
+              <CustomNumberSelect
+                value={marginMm}
+                onChange={next => setMarginMm(next)}
+                options={MARGIN_OPTIONS.map(option => option.value)}
+                language={language}
+                label={tr('Margin', 'मार्जिन')}
+                optionLabel={option => {
+                  if (option === 0) return tr('No margin', 'कोई मार्जिन नहीं');
+                  if (option === 6) return tr('Small · 6 mm', 'छोटा · 6 mm');
+                  if (option === 12) return tr('Medium · 12 mm', 'मध्यम · 12 mm');
+                  if (option === 20) return tr('Large · 20 mm', 'बड़ा · 20 mm');
+                  return `${option} mm`;
+                }}
+                customMin={0}
+                customMax={100}
+                customStep={1}
+                customUnit="mm"
+                customLabel={tr('Custom margin (mm)', 'कस्टम मार्जिन (mm)')}
+              />
               <Field label={tr('Image fit', 'इमेज फिट')}>
                 <select value={fit} onChange={event => setFit(event.target.value as 'contain' | 'cover')} className={INPUT_CLASS}>
                   <option value="contain">{tr('Fit inside', 'अंदर फिट')}</option>
@@ -483,13 +498,24 @@ export default function JpgToPdfTool({ language, onBack }: ToolProps) {
                   className="h-10 w-full cursor-pointer rounded-xl border border-slate-700 bg-slate-950 p-1"
                 />
               </Field>
-              <Field label={tr('Image quality', 'इमेज क्वालिटी')}>
-                <select value={quality} onChange={event => setQuality(Number(event.target.value))} className={INPUT_CLASS}>
-                  <option value={0.95}>{tr('High', 'हाई')}</option>
-                  <option value={0.9}>{tr('Good', 'अच्छी')}</option>
-                  <option value={0.75}>{tr('Smaller file', 'छोटी फाइल')}</option>
-                </select>
-              </Field>
+              <CustomNumberSelect
+                value={quality}
+                onChange={next => setQuality(next)}
+                options={[0.95, 0.9, 0.75]}
+                language={language}
+                label={tr('Image quality', 'इमेज क्वालिटी')}
+                optionLabel={option => {
+                  if (Math.abs(option - 0.95) < 1e-9) return tr('High', 'हाई');
+                  if (Math.abs(option - 0.9) < 1e-9) return tr('Good', 'अच्छी');
+                  return tr('Smaller file', 'छोटी फाइल');
+                }}
+                customMin={1}
+                customMax={100}
+                customStep={1}
+                customUnit="%"
+                customLabel={tr('Custom quality (%)', 'कस्टम क्वालिटी (%)')}
+                scale={100}
+              />
             </div>
 
             {isProcessing && <ProgressBar value={progress} label={status} />}

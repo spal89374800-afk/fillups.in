@@ -47,6 +47,7 @@ import {
   unitToPixels
 } from './shared/units';
 import type { Unit } from './shared/units';
+import CustomNumberSelect from './shared/CustomNumberSelect';
 
 type QueueItem = {
   id: string;
@@ -479,18 +480,23 @@ export default function ImageResizeTool({ language, onBack }: ToolProps) {
                   ))}
                 </select>
               </Field>
-              <Field label={tr('DPI', 'DPI')} hint={tr('Ignored for plain px', 'सादे px में असर नहीं')}>
-                <select
-                  value={dpi}
-                  onChange={event => {
-                    setDpi(Number(event.target.value));
-                    setPresetId('custom');
-                  }}
-                  className={INPUT_CLASS}
-                >
-                  {DPI_OPTIONS.map(option => <option key={option} value={option}>{option} DPI</option>)}
-                </select>
-              </Field>
+              <CustomNumberSelect
+                value={dpi}
+                onChange={next => {
+                  setDpi(next);
+                  setPresetId('custom');
+                }}
+                options={DPI_OPTIONS}
+                language={language}
+                label={tr('DPI', 'DPI')}
+                hint={tr('Ignored for plain px', 'सादे px में असर नहीं')}
+                optionLabel={option => `${option} DPI`}
+                customMin={24}
+                customMax={1200}
+                customStep={1}
+                customUnit="DPI"
+                customLabel={tr('Custom DPI', 'कस्टम DPI')}
+              />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
