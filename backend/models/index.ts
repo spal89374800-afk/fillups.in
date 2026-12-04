@@ -223,6 +223,26 @@ ChatMessageSchema.index({ orderId: 1, createdAt: 1 });
 // 7 din baad purane messages auto-delete.
 ChatMessageSchema.index({ createdAt: 1 }, { expireAfterSeconds: 7 * 24 * 60 * 60 });
 
+// ⭐ PUBLIC TOOL REVIEWS
+// Free tools do not need a login. A review stores only a hashed IP (never the
+// raw address) so one visitor cannot spam the same tool with fake ratings.
+const ToolReviewSchema = new Schema({
+  id: { type: String, unique: true, index: true },
+  toolSlug: { type: String, required: true, index: true },
+  rating: { type: Number, min: 1, max: 5 },
+  name: String,
+  comment: String,
+  language: { type: String, enum: ['en', 'hi'], default: 'en' },
+  status: { type: String, enum: ['visible', 'hidden'], default: 'visible' },
+  ipHash: String,
+  createdAt: { type: Date, default: Date.now }
+}, { timestamps: true, strict: false });
+
+// Fast public reads: one tool's visible reviews, newest first.
+ToolReviewSchema.index({ toolSlug: 1, status: 1, createdAt: -1 });
+// Spam checks: last review from an IP hash.
+ToolReviewSchema.index({ ipHash: 1, createdAt: -1 });
+
 export const UserAccountModel = mongoose.models.UserAccount || model('UserAccount', UserAccountSchema);
 export const VleOperatorModel = mongoose.models.VleOperator || model('VleOperator', VleOperatorSchema);
 export const FillerExpertModel = mongoose.models.FillerExpert || model('FillerExpert', FillerExpertSchema);
@@ -235,3 +255,4 @@ export const PayoutProfileModel = mongoose.models.PayoutProfile || model('Payout
 export const AdminUpiSettingModel = mongoose.models.AdminUpiSetting || model('AdminUpiSetting', AdminUpiSettingSchema);
 export const OrderArchiveModel = mongoose.models.OrderArchive || model('OrderArchive', OrderArchiveSchema);
 export const ChatMessageModel = mongoose.models.ChatMessage || model('ChatMessage', ChatMessageSchema);
+export const ToolReviewModel = mongoose.models.ToolReview || model('ToolReview', ToolReviewSchema);

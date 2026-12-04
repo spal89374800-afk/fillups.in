@@ -22,7 +22,7 @@ import {
   loadImageFromBlob,
   validateImageFiles
 } from './shared/imageUtils';
-import type { OutputFormat } from './shared/imageUtils';
+import type { FitMode, OutputFormat } from './shared/imageUtils';
 import type { ToolProps } from './shared/types';
 import {
   ErrorNote,
@@ -51,6 +51,7 @@ type QueueItem = {
     size: number;
     format: OutputFormat;
     targetMissed: boolean;
+    sizeLocked: boolean;
   };
 };
 
@@ -64,6 +65,7 @@ type Preset = {
 
 const PRESETS: Preset[] = [
   { id: 'custom', label: 'Keep original dimensions', width: 0, height: 0, targetKb: '' },
+  { id: 'custom-size', label: 'Custom size (px)', width: 0, height: 0, targetKb: '' },
   { id: 'govt-photo', label: 'Govt Photo · 200 × 230 px', width: 200, height: 230, targetKb: '50' },
   { id: 'signature', label: 'Signature · 140 × 60 px', width: 140, height: 60, targetKb: '20' },
   { id: 'passport', label: 'Passport · 413 × 531 px', width: 413, height: 531, targetKb: '200' },
@@ -79,15 +81,17 @@ async function compressImage(
   options: {
     width: number;
     height: number;
+    fit?: FitMode;
     format: OutputFormat;
     quality: number;
     targetBytes: number | null;
+    lockDimensions: boolean;
   }
 ) {
   const image = await loadImageFromBlob(file);
   const width = options.width || image.naturalWidth;
   const height = options.height || image.naturalHeight;
-  const fit = options.width && options.height ? 'cover' : 'stretch';
+  const fit: FitMode = options.fit || (options.width && options.height ? 'cover' : 'stretch');
   const meta = IMAGE_FORMAT_META[options.format];
   const background = options.format === 'jpeg' ? '#ffffff' : undefined;
 
@@ -123,7 +127,9 @@ async function compressImage(
       }
     }
 
-    if (blob.size > options.targetBytes) {
+    // Custom size with the size lock ON: never shrink below the width × height
+    // the user asked for. The exact size wins over the KB target.
+    if (blob.size > options.targetBytes && !options.lockDimensions) {
       let scale = 1;
       for (let step = 0; step < 8; step += 1) {
         scale *= 0.88;
@@ -147,7 +153,8 @@ async function compressImage(
     width: finalCanvas.width,
     height: finalCanvas.height,
     format: options.format,
-    targetMissed
+    targetMissed,
+    sizeLocked: options.lockDimensions
   };
 }
 
@@ -158,6 +165,11 @@ export default function ImageCompressTool({ language, onBack }: ToolProps) {
   const [format, setFormat] = useState<OutputFormat>('jpeg');
   const [quality, setQuality] = useState(0.82);
   const [targetKb, setTargetKb] = useState('');
+  const [customWidth, setCustomWidth] = useState('');
+  const [customHeight, setCustomHeight] = useState('');
+  const [lockAspect, setLockAspect] = useState(true);
+  const [fitMode, setFitMode] = useState<FitMode>('cover');
+  const [lockDimensions, setLockDimensions] = useState(true);
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState('');
   const urlsRef = useRef<Set<string>>(new Set());
@@ -182,13 +194,53 @@ export default function ImageCompressTool({ language, onBack }: ToolProps) {
   }, []);
 
   const preset = PRESETS.find(entry => entry.id === presetId) || PRESETS[0];
+  const firstItem = items[0];
+  const sourceAspect = firstItem && firstItem.height > 0 ? firstItem.width / firstItem.height : 0;
+  const parseDimension = (value: string) => {
+    const num = Number(value);
+    if (!Number.isFinite(num) || num <= 0) return 0;
+    return Math.round(num);
+  };
+  const customSize = {
+    width: parseDimension(customWidth),
+    height: parseDimension(customHeight)
+  };
+  const isCustomSize = presetId === 'custom-size';
+
+  const syncCustomWidth = (value: string) => {
+    setCustomWidth(value);
+    if (!lockAspect || !sourceAspect) return;
+    const next = parseDimension(value);
+    if (next > 0) setCustomHeight(String(Math.round(next / sourceAspect)));
+  };
+
+  const syncCustomHeight = (value: string) => {
+    setCustomHeight(value);
+    if (!lockAspect || !sourceAspect) return;
+    const next = parseDimension(value);
+    if (next > 0) setCustomWidth(String(Math.round(next * sourceAspect)));
+  };
+
+  const toggleAspectLock = (next: boolean) => {
+    setLockAspect(next);
+    if (!next || !sourceAspect) return;
+    if (customSize.width > 0) {
+      setCustomHeight(String(Math.round(customSize.width / sourceAspect)));
+    } else if (customSize.height > 0) {
+      setCustomWidth(String(Math.round(customSize.height * sourceAspect)));
+    }
+  };
 
   const applyPreset = (nextId: string) => {
     setPresetId(nextId);
     const next = PRESETS.find(entry => entry.id === nextId);
     if (!next) return;
     setTargetKb(next.targetKb);
-    if (next.id !== 'custom') setFormat('jpeg');
+    if (!['custom', 'custom-size'].includes(next.id)) setFormat('jpeg');
+    if (next.id !== 'custom-size') {
+      setCustomWidth('');
+      setCustomHeight('');
+    }
   };
 
   const addFiles = async (files: File[]) => {
@@ -246,19 +298,49 @@ export default function ImageCompressTool({ language, onBack }: ToolProps) {
     setFormat('jpeg');
     setQuality(0.82);
     setTargetKb('');
+    setCustomWidth('');
+    setCustomHeight('');
+    setLockAspect(true);
+    setFitMode('cover');
+    setLockDimensions(true);
   };
 
   const processAll = async () => {
     if (!items.length || isProcessing) return;
-    setIsProcessing(true);
     setError('');
+
+    if (isCustomSize) {
+      const hasWidth = customSize.width > 0;
+      const hasHeight = customSize.height > 0;
+      if (hasWidth !== hasHeight) {
+        setError(tr(
+          'Enter both width and height for a custom size, or leave both blank to keep the original size.',
+          'कस्टम साइज़ के लिए चौड़ाई और ऊँचाई दोनों भरें, या दोनों खाली छोड़ें ताकि मूल साइज़ रहे।'
+        ));
+        return;
+      }
+      if (hasWidth && (
+        customSize.width < 16 || customSize.width > 12000 ||
+        customSize.height < 16 || customSize.height > 12000
+      )) {
+        setError(tr(
+          'Width and height must be between 16 and 12000 px.',
+          'चौड़ाई और ऊँचाई 16 से 12000 px के बीच होनी चाहिए।'
+        ));
+        return;
+      }
+    }
+
+    setIsProcessing(true);
     const targetBytes = targetKb.trim() ? Math.max(1, Number(targetKb) * 1024) : null;
     const options = {
-      width: preset.width,
-      height: preset.height,
+      width: isCustomSize ? customSize.width : preset.width,
+      height: isCustomSize ? customSize.height : preset.height,
+      fit: isCustomSize ? fitMode : undefined,
       format,
       quality,
-      targetBytes: targetBytes && Number.isFinite(targetBytes) ? targetBytes : null
+      targetBytes: targetBytes && Number.isFinite(targetBytes) ? targetBytes : null,
+      lockDimensions: isCustomSize ? lockDimensions : false
     };
 
     for (const item of items) {
@@ -281,7 +363,8 @@ export default function ImageCompressTool({ language, onBack }: ToolProps) {
               height: result.height,
               size: result.blob.size,
               format: result.format,
-              targetMissed: result.targetMissed
+              targetMissed: result.targetMissed,
+              sizeLocked: result.sizeLocked
             }
           };
         }));
@@ -334,8 +417,8 @@ export default function ImageCompressTool({ language, onBack }: ToolProps) {
     <ToolShell
       title={tr('Image Compress', 'इमेज कंप्रेस')}
       subtitle={tr(
-        'Reduce photo size or hit an exact KB target — inside your browser.',
-        'फोटो का साइज़ कम करें या सटीक KB टारगेट पाएँ — पूरा काम ब्राउज़र में।'
+        'Reduce photo size, hit an exact KB target or choose your own width × height — inside your browser.',
+        'फोटो का साइज़ कम करें, सटीक KB टारगेट पाएँ या अपनी चौड़ाई × ऊँचाई चुनें — पूरा काम ब्राउज़र में।'
       )}
       icon={<ImageIcon className="h-5 w-5" />}
       language={language}
@@ -380,7 +463,15 @@ export default function ImageCompressTool({ language, onBack }: ToolProps) {
                       {item.error && <p className="mt-0.5 text-[10px] font-semibold text-rose-300">{item.error}</p>}
                       {item.result?.targetMissed && (
                         <p className="mt-0.5 text-[10px] font-semibold text-amber-300">
-                          {tr('Target KB not reached — showing the smallest real size.', 'टारगेट KB नहीं मिला — सच में मिली सबसे छोटी साइज़ दिख रही है।')}
+                          {item.result.sizeLocked
+                            ? tr(
+                                `Target KB not reached at the exact ${item.result.width} × ${item.result.height} px size.`,
+                                `सटीक ${item.result.width} × ${item.result.height} px साइज़ पर टारगेट KB नहीं मिला।`
+                              )
+                            : tr(
+                                'Target KB not reached — showing the smallest real size.',
+                                'टारगेट KB नहीं मिला — सच में मिली सबसे छोटी साइज़ दिख रही है।'
+                              )}
                         </p>
                       )}
                     </div>
@@ -420,6 +511,99 @@ export default function ImageCompressTool({ language, onBack }: ToolProps) {
                 ))}
               </select>
             </Field>
+
+            {isCustomSize && (
+              <div className="space-y-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3">
+                <div className="grid grid-cols-2 gap-2">
+                  <Field label={tr('Width (px)', 'चौड़ाई (px)')}>
+                    <input
+                      type="number"
+                      min={16}
+                      max={12000}
+                      inputMode="numeric"
+                      value={customWidth}
+                      onChange={event => syncCustomWidth(event.target.value)}
+                      placeholder="800"
+                      className={INPUT_CLASS}
+                    />
+                  </Field>
+                  <Field label={tr('Height (px)', 'ऊँचाई (px)')}>
+                    <input
+                      type="number"
+                      min={16}
+                      max={12000}
+                      inputMode="numeric"
+                      value={customHeight}
+                      onChange={event => syncCustomHeight(event.target.value)}
+                      placeholder="600"
+                      className={INPUT_CLASS}
+                    />
+                  </Field>
+                </div>
+
+                <label className="flex items-center gap-2 text-[11px] font-bold text-slate-300">
+                  <input
+                    type="checkbox"
+                    checked={lockAspect}
+                    onChange={event => toggleAspectLock(event.target.checked)}
+                    className="h-4 w-4 accent-fuchsia-500"
+                  />
+                  {tr('Lock aspect ratio (uses the first image)', 'आस्पेक्ट रेशियो लॉक (पहली इमेज के अनुसार)')}
+                </label>
+
+                <Field label={tr('Fit mode', 'फिट मोड')}>
+                  <select
+                    value={fitMode}
+                    onChange={event => setFitMode(event.target.value as FitMode)}
+                    className={INPUT_CLASS}
+                  >
+                    <option value="cover">{tr('Cover — crop to fill the size', 'कवर — साइज़ भरने के लिए क्रॉप')}</option>
+                    <option value="contain">{tr('Contain — fit fully, fill background', 'कंटेन — पूरी फिट, बैकग्राउंड भरें')}</option>
+                    <option value="stretch">{tr('Stretch — may distort the image', 'स्ट्रेच — इमेज खिंच सकती है')}</option>
+                  </select>
+                </Field>
+
+                <label className="flex items-start gap-2 text-[11px] font-bold text-slate-300">
+                  <input
+                    type="checkbox"
+                    checked={lockDimensions}
+                    onChange={event => setLockDimensions(event.target.checked)}
+                    className="mt-0.5 h-4 w-4 accent-fuchsia-500"
+                  />
+                  <span>
+                    {tr('Keep the exact size even if the KB target is not met', 'KB टारगेट न मिले तो भी साइज़ बिल्कुल यही रखें')}
+                    <span className="mt-0.5 block text-[10px] font-medium text-slate-500">
+                      {tr(
+                        'Turn off to let the tool shrink the image to reach the KB target.',
+                        'बंद करने पर टूल KB टारगेट के लिए इमेज छोटी कर सकता है।'
+                      )}
+                    </span>
+                  </span>
+                </label>
+
+                {firstItem && customSize.width > 0 && customSize.height > 0 ? (
+                  <p className="text-[10px] leading-relaxed text-slate-400">
+                    {tr('First image', 'पहली इमेज')}: {firstItem.width} × {firstItem.height} px →{' '}
+                    <span className="font-bold text-fuchsia-300">{customSize.width} × {customSize.height} px</span>
+                    {(customSize.width > firstItem.width || customSize.height > firstItem.height) && (
+                      <span className="mt-1 block font-semibold text-amber-300">
+                        {tr(
+                          'Upscaling cannot add real detail — the result may look softer.',
+                          'बड़ा करने से असली डिटेल नहीं बढ़ती — नतीजा थोड़ा धुंधला लग सकता है।'
+                        )}
+                      </span>
+                    )}
+                  </p>
+                ) : (
+                  <p className="text-[10px] leading-relaxed text-slate-500">
+                    {tr(
+                      'Leave both blank to keep the original dimension. The same size applies to every image in the batch.',
+                      'दोनों खाली छोड़ें तो मूल साइज़ रहेगा। बैच की हर इमेज पर यही साइज़ लगेगा।'
+                    )}
+                  </p>
+                )}
+              </div>
+            )}
 
             <div className="grid grid-cols-2 gap-3">
               <Field label={tr('Output format', 'आउटपुट फॉर्मेट')}>
@@ -494,8 +678,8 @@ export default function ImageCompressTool({ language, onBack }: ToolProps) {
               </button>
               <p className="text-[10px] leading-relaxed text-slate-400">
                 {tr(
-                  'If the target size cannot be reached, the tool shows the honest best possible size instead of a fake number.',
-                  'अगर टारगेट साइज़ नहीं मिला, तो टूल नकली आंकड़े की जगह सच में मिली सबसे छोटी साइज़ दिखाता है।'
+                  'If the target size cannot be reached, the tool shows the honest real result instead of a fake number. With the custom-size lock ON, the exact width × height is kept.',
+                  'अगर टारगेट साइज़ नहीं मिला, तो टूल नकली आंकड़े की जगह सच में मिला नतीजा दिखाता है। कस्टम साइज़ लॉक चालू होने पर चौड़ाई × ऊँचाई बिल्कुल वही रहती है।'
                 )}
               </p>
             </div>

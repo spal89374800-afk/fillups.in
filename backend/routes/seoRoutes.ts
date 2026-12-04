@@ -12,6 +12,7 @@ import {
   renderServicePageHtml,
   renderServicesIndexHtml
 } from '../services/seoPageRenderer.ts';
+import { getToolReviewSummary } from '../services/toolReviewService.ts';
 
 type Lang = 'en' | 'hi';
 
@@ -38,6 +39,40 @@ function escapeXml(value: unknown): string {
 
 function detectLang(requestPath: string): Lang {
   return requestPath.startsWith('/hi/') || requestPath === '/hi' ? 'hi' : 'en';
+}
+
+// Real reviews only: never emit fake AggregateRating markup. Injected into
+// the generated tool page HTML so crawlers see it without running JavaScript.
+function injectToolRatingSchema(
+  html: string,
+  toolSlug: string,
+  summary: { average: number; count: number },
+  hi: boolean,
+  siteUrl: string
+): string {
+  if (!summary.count || summary.average <= 0) return html;
+  const name = `${toolSlug.split('-').map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(' ')} — fillupo.in`;
+  const schema = {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name,
+    url: `${siteUrl}${hi ? '/hi' : ''}/tools/${toolSlug}`,
+    applicationCategory: 'MultimediaApplication',
+    operatingSystem: 'Any',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
+    aggregateRating: {
+      '@type': 'AggregateRating',
+      ratingValue: summary.average,
+      reviewCount: summary.count,
+      bestRating: 5,
+      worstRating: 1
+    }
+  };
+  const json = JSON.stringify(schema).replace(/</g, '\\u003c');
+  const script = `<script type="application/ld+json">${json}</script>`;
+  return html.includes('</head>')
+    ? html.replace('</head>', `${script}\n  </head>`)
+    : `${html}${script}`;
 }
 
 function normalizeSlugParam(value: unknown): string {
@@ -156,7 +191,7 @@ ${urls.map(item => `  <url>
   // trailing-slash form so the canonical URL never redirects.
   router.get(
     ['/tools/:slug', '/en/tools/:slug', '/hi/tools/:slug'],
-    (req, res, next) => {
+    async (req, res, next) => {
       const slug = normalizeSlugParam(req.params.slug);
       if (!TOOL_SLUGS.has(slug)) return next();
       const hi = req.path.startsWith('/hi/');
@@ -168,11 +203,18 @@ ${urls.map(item => `  <url>
         'index.html'
       );
       if (!fs.existsSync(file)) return next();
+      let html = fs.readFileSync(file, 'utf8');
+      try {
+        const summary = await getToolReviewSummary(slug);
+        html = injectToolRatingSchema(html, slug, summary, hi, siteUrl);
+      } catch (error) {
+        console.error('[SEO] Tool review schema injection failed:', error);
+      }
       res
         .status(200)
         .type('html')
         .setHeader('cache-control', 'public, max-age=120, s-maxage=300');
-      res.send(fs.readFileSync(file, 'utf8'));
+      res.send(html);
     }
   );
 

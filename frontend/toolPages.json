@@ -5,14 +5,14 @@
     "nameHi": "इमेज कंप्रेस",
     "h1": "Image Compress Online Free",
     "h1Hi": "इमेज कंप्रेस ऑनलाइन फ्री",
-    "intro": "Reduce JPG, PNG or WebP photo size in your browser. Set a KB target, keep the best possible quality and download the compressed image instantly — no login and no server upload.",
-    "introHi": "JPG, PNG या WebP फोटो का साइज़ सीधे ब्राउज़र में कम करें। KB टारगेट सेट करें, सबसे अच्छी क्वालिटी रखें और इमेज तुरंत डाउनलोड करें — बिना लॉगिन, बिना सर्वर अपलोड।",
+    "intro": "Reduce JPG, PNG or WebP photo size in your browser. Set a KB target or your own exact width × height in pixels, keep the best possible quality and download instantly — no login and no server upload.",
+    "introHi": "JPG, PNG या WebP फोटो का साइज़ सीधे ब्राउज़र में कम करें। KB टारगेट या अपनी सटीक चौड़ाई × ऊँचाई (px) सेट करें, सबसे अच्छी क्वालिटी रखें और इमेज तुरंत डाउनलोड करें — बिना लॉगिन, बिना सर्वर अपलोड।",
     "metaTitle": "Image Compress Online Free — Reduce JPG, PNG, WebP Size | fillupo.in",
     "metaDescription": "Compress JPG, PNG and WebP images online free. Set a KB target, keep good quality and download instantly. Files stay in your browser — no upload, no login.",
-    "keywords": ["image compress online", "photo compressor", "compress jpg", "reduce image size", "compress png", "image size reducer"],
+    "keywords": ["image compress online", "photo compressor", "compress jpg", "reduce image size", "compress png", "image size reducer", "compress image to exact size", "custom image size"],
     "steps": [
       { "en": "Drop one or more JPG, PNG or WebP photos into the upload box.", "hi": "एक या ज़्यादा JPG, PNG या WebP फोटो अपलोड बॉक्स में डालें।" },
-      { "en": "Choose a preset, output format and quality — or set an exact KB target.", "hi": "प्रीसेट, फॉर्मेट और क्वालिटी चुनें — या सटीक KB टारगेट सेट करें।" },
+      { "en": "Choose a preset, output format and quality — or set a custom width × height in pixels and an exact KB target.", "hi": "प्रीसेट, फॉर्मेट और क्वालिटी चुनें — या px में कस्टम चौड़ाई × ऊँचाई और सटीक KB टारगेट सेट करें।" },
       { "en": "Press Compress images and wait for the real output size to appear.", "hi": "Compress images दबाएँ और सच्चा आउटपुट साइज़ दिखने तक रुकें।" },
       { "en": "Download one image or all images together as a ZIP.", "hi": "एक इमेज डाउनलोड करें या सभी को ZIP में डाउनलोड करें।" }
     ],
@@ -20,6 +20,7 @@
       { "q": "Is this image compressor free?", "qHi": "क्या यह इमेज कंप्रेसर फ्री है?", "a": "Yes. Image Compress is free and does not require an account.", "aHi": "हाँ। इमेज कंप्रेस फ्री है और इसके लिए अकाउंट की ज़रूरत नहीं है।" },
       { "q": "Are my photos uploaded to a server?", "qHi": "क्या मेरी फोटो सर्वर पर अपलोड होती है?", "a": "No. Compression happens inside your browser. Your files are not sent to our server.", "aHi": "नहीं। कंप्रेस ब्राउज़र में ही होता है। आपकी फाइलें हमारे सर्वर पर नहीं जातीं।" },
       { "q": "What if the KB target is not reached?", "qHi": "अगर KB टारगेट पूरा न हो तो?", "a": "The tool shows the actual best size it could produce. It never shows a fake size.", "aHi": "टूल सच में बना सबसे अच्छा साइज़ दिखाता है। नकली आंकड़ा नहीं दिखाता।" },
+      { "q": "Can I set a custom width and height?", "qHi": "क्या मैं अपनी चौड़ाई और ऊँचाई सेट कर सकता हूँ?", "a": "Yes. Choose Custom size (px), enter width and height, then pick Cover, Contain or Stretch. With the size lock on, your exact width × height is kept even if the KB target is not reached.", "aHi": "हाँ। Custom size (px) चुनें, चौड़ाई और ऊँचाई भरें, फिर Cover, Contain या Stretch चुनें। साइज़ लॉक चालू होने पर KB टारगेट न मिले तो भी आपकी चौड़ाई × ऊँचाई बिल्कुल वही रहती है।" },
       { "q": "Which formats can I compress?", "qHi": "किन फॉर्मेट को कंप्रेस कर सकते हैं?", "a": "JPG, JPEG, PNG and WebP images are supported.", "aHi": "JPG, JPEG, PNG और WebP इमेज सपोर्टेड हैं।" }
     ],
     "related": ["image-resize", "image-crop", "pdf-compress"]

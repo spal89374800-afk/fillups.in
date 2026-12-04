@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import {
   Crop,
   FileDown,
@@ -8,11 +9,13 @@ import {
   Scaling,
   Scissors,
   Sparkles,
+  Star,
   Wand2,
   X
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { Language, ToolId } from './shared/types';
+import { fetchToolReviewSummaries, type ToolReviewSummary } from '../../services/toolReviewApi';
 
 type ToolDefinition = {
   id: ToolId;
@@ -111,11 +114,13 @@ const TOOLS: ToolDefinition[] = [
 function ToolGroup({
   label,
   tools,
-  language
+  language,
+  summaries
 }: {
   label: string;
   tools: ToolDefinition[];
   language: Language;
+  summaries: Record<string, ToolReviewSummary>;
 }) {
   return (
     <div className="space-y-2">
@@ -123,6 +128,7 @@ function ToolGroup({
       <div className="grid gap-2 sm:grid-cols-2">
         {tools.map(tool => {
           const Icon = tool.icon;
+          const summary = summaries[tool.id];
           return (
             <a
               key={tool.id}
@@ -138,6 +144,12 @@ function ToolGroup({
                 </span>
                 <span className="mt-0.5 block text-[10px] leading-snug text-slate-400">
                   {language === 'HI' ? tool.descriptionHi : tool.description}
+                </span>
+                <span className="mt-1 inline-flex items-center gap-1 text-[10px] font-bold text-amber-300">
+                  <Star className="h-3 w-3 fill-amber-300 text-amber-300" />
+                  {summary && summary.count > 0
+                    ? `${summary.average.toFixed(1)} (${summary.count})`
+                    : language === 'HI' ? 'नया' : 'New'}
                 </span>
               </span>
             </a>
@@ -158,6 +170,21 @@ export default function FileToolsHub({
   const tr = (en: string, hi: string) => (language === 'HI' ? hi : en);
   const photoTools = TOOLS.filter(tool => tool.group === 'photo');
   const pdfTools = TOOLS.filter(tool => tool.group === 'pdf');
+  const [summaries, setSummaries] = useState<Record<string, ToolReviewSummary>>({});
+
+  useEffect(() => {
+    let active = true;
+    fetchToolReviewSummaries()
+      .then(data => {
+        if (active) setSummaries(data);
+      })
+      .catch(() => {
+        // Ratings are optional decoration — tools must still work offline/API-down.
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <section className="w-full rounded-3xl border border-fuchsia-500/25 bg-slate-950/95 p-4 text-left shadow-2xl shadow-fuchsia-950/20 sm:p-6">
@@ -194,8 +221,8 @@ export default function FileToolsHub({
       </div>
 
       <div className="mt-4 space-y-4">
-        <ToolGroup label={tr('Photo tools · 4', 'फोटो टूल्स · 4')} tools={photoTools} language={language} />
-        <ToolGroup label={tr('PDF tools · 5', 'PDF टूल्स · 5')} tools={pdfTools} language={language} />
+        <ToolGroup label={tr('Photo tools · 4', 'फोटो टूल्स · 4')} tools={photoTools} language={language} summaries={summaries} />
+        <ToolGroup label={tr('PDF tools · 5', 'PDF टूल्स · 5')} tools={pdfTools} language={language} summaries={summaries} />
       </div>
 
       <div className="mt-4 rounded-2xl border border-slate-800 bg-slate-900/50 px-3 py-2.5 text-[10px] leading-relaxed text-slate-400">

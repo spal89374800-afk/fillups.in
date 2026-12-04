@@ -15,12 +15,15 @@ import {
   Scissors,
   ShieldCheck,
   Sparkles,
+  Star,
   Wand2
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { applyDocumentLanguage, readStoredLanguage, storeLanguage } from '../../language';
 import toolPagesData from '../../toolPages.json';
 import type { Language, ToolId, ToolProps } from './shared/types';
+import ToolReviews from './ToolReviews';
+import type { ToolReviewSummary } from '../../services/toolReviewApi';
 
 const ImageCompressTool = lazy(() => import('./ImageCompressTool'));
 const ImageResizeTool = lazy(() => import('./ImageResizeTool'));
@@ -91,6 +94,7 @@ export default function ToolLandingPage({
   const [language, setLanguage] = useState<Language>(() =>
     initialLanguage ? (initialLanguage === 'hi' ? 'HI' : 'EN') : readStoredLanguage()
   );
+  const [reviewSummary, setReviewSummary] = useState<ToolReviewSummary | null>(null);
   const tool = TOOL_PAGES.find(entry => entry.slug === slug) || TOOL_PAGES[0];
   const ActiveTool = TOOL_COMPONENTS[tool.slug];
   const Icon = TOOL_ICONS[tool.slug];
@@ -181,6 +185,28 @@ export default function ToolLandingPage({
           <p className="mx-auto mt-3 max-w-3xl text-sm leading-relaxed text-slate-400 sm:text-base">
             {tr(tool.intro, tool.introHi)}
           </p>
+          <a
+            href="#reviews"
+            className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-slate-800 bg-slate-900/60 px-3 py-1.5 text-[11px] font-bold text-slate-300 transition hover:border-amber-400/40 hover:text-amber-200"
+          >
+            <span className="inline-flex items-center gap-0.5" aria-hidden="true">
+              {[1, 2, 3, 4, 5].map(star => (
+                <Star
+                  key={star}
+                  className={`h-3.5 w-3.5 ${
+                    reviewSummary && reviewSummary.count > 0 && reviewSummary.average >= star - 0.25
+                      ? 'fill-amber-400 text-amber-400'
+                      : 'fill-transparent text-slate-600'
+                  }`}
+                />
+              ))}
+            </span>
+            <span>
+              {reviewSummary && reviewSummary.count > 0
+                ? `${reviewSummary.average.toFixed(1)} (${reviewSummary.count} ${tr(reviewSummary.count === 1 ? 'review' : 'reviews', 'समीक्षा')})`
+                : tr('New · Be the first to review', 'नया · पहली समीक्षा लिखें')}
+            </span>
+          </a>
         </section>
 
         <section id="tool" className="scroll-mt-24">
@@ -195,6 +221,8 @@ export default function ToolLandingPage({
             <ActiveTool language={language} onBack={openAllTools} />
           </Suspense>
         </section>
+
+        <ToolReviews slug={tool.slug} language={language} onSummary={setReviewSummary} />
 
         <section className="mt-8 grid gap-5 border-t border-slate-800/80 pt-8 lg:grid-cols-[1.05fr_.95fr]">
           <div>
