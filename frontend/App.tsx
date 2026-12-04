@@ -12517,7 +12517,7 @@ export default function App() {
           {vleDashboardTab === 'open_market' && (
             <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
               {/* Exclusive Incoming Jan Seva Kendra Requests */}
-              <div className="vle-panel bg-slate-900 rounded-3xl border border-slate-800 p-8 shadow-xl space-y-4 max-w-4xl mx-auto">
+              <div className="vle-panel bg-slate-900 rounded-3xl border border-slate-800 p-8 shadow-xl space-y-4">
                 <div className="flex items-center justify-between">
                   <h3 className="text-lg font-bold text-white flex items-center gap-2">
                     <Bell className="w-5 h-5 text-blue-400 animate-bounce" />
@@ -12657,7 +12657,7 @@ export default function App() {
 
           {vleDashboardTab === 'active_bids_chats' && (
             <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
-              <div className="vle-panel bg-slate-900 rounded-3xl border border-slate-800 p-8 shadow-xl space-y-4 max-w-4xl mx-auto">
+              <div className="vle-panel bg-slate-900 rounded-3xl border border-slate-800 p-8 shadow-xl space-y-4">
                 <h3 className="text-lg font-bold text-white flex items-center gap-2">
                   <MessageSquare className="w-5 h-5 text-emerald-400" />
                   <span>My Active Workspaces & Chats</span>
