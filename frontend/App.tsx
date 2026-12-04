@@ -9552,7 +9552,7 @@ export default function App() {
                     </div>
                     <div>
                       <h4 className="text-xl font-black text-white mt-1 group-hover:text-amber-300 transition-colors">
-                        🪪 Jan Seva Kendra Documents & Official Rates
+                        🪪 Online Jan Seva Kendra Documents & Official Rates
                       </h4>
                     </div>
                   </div>
@@ -9579,7 +9579,7 @@ export default function App() {
 
                 <div className="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs font-bold relative z-10">
                   <span className="text-amber-400 flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                    <span>Apply For Documents (PAN Card, Certificates)</span>
+                    <span>Apply Online for Documents (PAN Card, Certificates)</span>
                     <ChevronRight className="w-4 h-4" />
                   </span>
                 </div>
