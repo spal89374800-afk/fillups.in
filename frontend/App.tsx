@@ -6764,6 +6764,8 @@ export default function App() {
   return (
     <LocalizedTree language={lang}>
     <div className={`min-h-screen flex flex-col font-['Inter',sans-serif] w-full max-w-full box-border transition-colors duration-200 ${
+      step === 'vle_home' && isVleLoggedIn ? 'vle-aurora-page' : ''
+    } ${
       theme === 'light' 
         ? 'theme-light bg-slate-50 text-slate-900 selection:bg-blue-600 selection:text-white' 
         : 'bg-[#07090E] text-slate-100 selection:bg-white selection:text-black'
@@ -11774,10 +11776,11 @@ export default function App() {
       {/* 5. JAN SEVA KENDRA DASHBOARD (Live Bids, Auto-Open Talking Panel on Accept) */}
       {/* ========================================================================= */}
       {step === 'vle_home' && isVleLoggedIn && (
+        <>
         <main
           ref={vleDashboardTopRef}
           id="vle-dashboard-top"
-          className="flex-1 w-full min-w-0 max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 box-border scroll-mt-20"
+          className="vle-aurora relative z-10 flex-1 w-full min-w-0 max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 box-border scroll-mt-20"
         >
           
           {/* Top Quick Navigation & Back Bar */}
@@ -11817,7 +11820,7 @@ export default function App() {
           </div>
 
           {/* Compact Profile & Location Card — full editor opens in the modal */}
-          <div className="min-w-0 bg-slate-900 rounded-3xl border border-slate-800 p-4 sm:p-6 shadow-xl">
+          <div className="vle-profile min-w-0 bg-slate-900 rounded-3xl border border-slate-800 p-4 sm:p-6 shadow-xl">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3 min-w-0">
                 {vlePhotoUrl ? (
@@ -11876,7 +11879,7 @@ export default function App() {
           )}
 
           {/* Dashboard Tabs Navigation */}
-          <div className="grid grid-cols-2 sm:flex sm:items-center gap-1.5 p-1 bg-slate-950/80 border border-slate-800 rounded-2xl w-full sm:w-max shadow-inner">
+          <div className="vle-tabbar grid grid-cols-2 sm:flex sm:items-center gap-1.5 p-1 bg-slate-950/80 border border-slate-800 rounded-2xl w-full sm:w-max shadow-inner">
             {[
               { id: 'open_market', label: t('Open Market Bids', 'ओपन मार्केट बोलियाँ'), icon: Zap, color: 'text-blue-400 bg-blue-500/10' },
               { id: 'active_bids_chats', label: t('My Active Chats', 'मेरी सक्रिय चैट'), icon: MessageSquare, color: 'text-emerald-400 bg-emerald-500/10' },
@@ -11887,6 +11890,7 @@ export default function App() {
             ].map(tab => (
               <button
                 key={tab.id}
+                data-active={vleDashboardTab === tab.id}
                 onClick={() => setVleDashboardTab(tab.id as any)}
                 className={`flex min-w-0 w-full sm:w-auto items-center justify-center gap-2 px-2 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-xs font-black transition-all cursor-pointer ${
                   vleDashboardTab === tab.id
@@ -11982,7 +11986,7 @@ export default function App() {
           {vleDashboardTab === 'pricing' && (
             <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
               {/* Dynamic Pricing Builder */}
-              <div className="bg-slate-900 rounded-3xl border border-slate-800 p-6 sm:p-8 shadow-xl space-y-6 overflow-hidden max-w-4xl mx-auto">
+              <div className="vle-panel bg-slate-900 rounded-3xl border border-slate-800 p-6 sm:p-8 shadow-xl space-y-6 overflow-hidden max-w-4xl mx-auto">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
                     <h3 className="text-lg font-bold text-white flex items-center gap-2">
@@ -12058,7 +12062,7 @@ export default function App() {
           {vleDashboardTab === 'form_pricing' && (
             <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
               {/* Form Filling Pricing Builder */}
-              <div className="bg-slate-900 rounded-3xl border border-emerald-500/30 p-6 sm:p-8 shadow-xl space-y-6 overflow-hidden max-w-4xl mx-auto">
+              <div className="vle-panel bg-slate-900 rounded-3xl border border-emerald-500/30 p-6 sm:p-8 shadow-xl space-y-6 overflow-hidden max-w-4xl mx-auto">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
                     <h3 className="text-lg font-bold text-white flex items-center gap-2">
@@ -12177,7 +12181,7 @@ export default function App() {
 
           {vleDashboardTab === 'all_saved' && (
             <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
-              <div className="bg-slate-900 rounded-3xl border border-violet-500/30 p-6 sm:p-8 shadow-xl space-y-8 max-w-5xl mx-auto">
+              <div className="vle-panel bg-slate-900 rounded-3xl border border-violet-500/30 p-6 sm:p-8 shadow-xl space-y-8 max-w-5xl mx-auto">
                 <div>
                   <h3 className="text-lg sm:text-xl font-black text-white flex items-center gap-2">
                     <FileText className="w-5 h-5 text-violet-400" />
@@ -12513,7 +12517,7 @@ export default function App() {
           {vleDashboardTab === 'open_market' && (
             <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
               {/* Exclusive Incoming Jan Seva Kendra Requests */}
-              <div className="bg-slate-900 rounded-3xl border border-slate-800 p-8 shadow-xl space-y-4 max-w-4xl mx-auto">
+              <div className="vle-panel bg-slate-900 rounded-3xl border border-slate-800 p-8 shadow-xl space-y-4 max-w-4xl mx-auto">
                 <div className="flex items-center justify-between">
                   <h3 className="text-lg font-bold text-white flex items-center gap-2">
                     <Bell className="w-5 h-5 text-blue-400 animate-bounce" />
@@ -12551,15 +12555,20 @@ export default function App() {
                     vleExclusiveOrders.map(ord => {
                       const isAcceptedByMe = (ord.acceptedByVleId === vleId || ord.acceptedByName === vleName || ord.acceptedByVleName === vleName);
                       return (
-                        <div key={ord.id} className="p-4 bg-slate-950 rounded-2xl border border-slate-800 flex items-center justify-between gap-4">
-                          <div className="flex-1 min-w-0">
-                            <h4 className="font-bold text-white text-sm truncate">{ord.formTitle || ord.serviceName}</h4>
-                            <p className="text-xs text-slate-400">Citizen: {ord.clientName}</p>
-                            {ord.applicantCategory && (
-                              <span className="mt-1 inline-flex items-center gap-1 rounded-md bg-amber-500/10 border border-amber-500/30 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">
-                                Category: {categoryLabel(ord.applicantCategory)}
-                              </span>
-                            )}
+                        <div key={ord.id} className="vle-bid p-4 bg-slate-950 rounded-2xl border border-slate-800 flex flex-wrap sm:flex-nowrap items-center justify-between gap-4">
+                          <div className="flex flex-1 min-w-0 items-center gap-3">
+                            <div className="vle-bidicon">
+                              <FileText className="w-5 h-5" />
+                            </div>
+                            <div className="min-w-0">
+                              <h4 className="font-bold text-white text-sm truncate">{ord.formTitle || ord.serviceName}</h4>
+                              <p className="text-xs text-slate-400">Citizen: {ord.clientName}</p>
+                              {ord.applicantCategory && (
+                                <span className="mt-1 inline-flex items-center gap-1 rounded-md bg-amber-500/10 border border-amber-500/30 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">
+                                  Category: {categoryLabel(ord.applicantCategory)}
+                                </span>
+                              )}
+                            </div>
                           </div>
                           <div className="flex items-center gap-3">
                             <span className="text-blue-400 font-mono font-bold text-sm">₹{ord.amountPaid}</span>
@@ -12648,7 +12657,7 @@ export default function App() {
 
           {vleDashboardTab === 'active_bids_chats' && (
             <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
-              <div className="bg-slate-900 rounded-3xl border border-slate-800 p-8 shadow-xl space-y-4 max-w-4xl mx-auto">
+              <div className="vle-panel bg-slate-900 rounded-3xl border border-slate-800 p-8 shadow-xl space-y-4 max-w-4xl mx-auto">
                 <h3 className="text-lg font-bold text-white flex items-center gap-2">
                   <MessageSquare className="w-5 h-5 text-emerald-400" />
                   <span>My Active Workspaces & Chats</span>
@@ -12658,10 +12667,15 @@ export default function App() {
                      <div className="p-12 text-center text-slate-500 border-2 border-dashed border-slate-800 rounded-3xl">No active chats.</div>
                    ) : (
                      vleExclusiveOrders.filter(o => o.status !== 'pending' && (o.acceptedByVleId === vleId || o.acceptedByName === vleName || o.acceptedByVleName === vleName)).map(ord => (
-                       <div key={ord.id} className="p-4 bg-slate-950 rounded-2xl border border-emerald-500/20 flex items-center justify-between gap-4">
-                         <div className="flex-1">
-                           <h4 className="font-bold text-white text-sm">{ord.formTitle || ord.serviceName}</h4>
-                           <p className="text-xs text-slate-400">Client: {ord.clientName}</p>
+                       <div key={ord.id} className="vle-bid vle-bid-active p-4 bg-slate-950 rounded-2xl border border-emerald-500/20 flex flex-wrap sm:flex-nowrap items-center justify-between gap-4">
+                         <div className="flex flex-1 min-w-0 items-center gap-3">
+                           <div className="vle-bidicon vle-bidicon-emerald">
+                             <MessageSquare className="w-5 h-5" />
+                           </div>
+                           <div className="min-w-0">
+                             <h4 className="font-bold text-white text-sm">{ord.formTitle || ord.serviceName}</h4>
+                             <p className="text-xs text-slate-400">Client: {ord.clientName}</p>
+                           </div>
                          </div>
                          <button onClick={() => setActiveWorkspaceOrder(ord)} className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black rounded-xl cursor-pointer">Open Panel</button>
                        </div>
@@ -12673,6 +12687,7 @@ export default function App() {
           )}
 
         </main>
+        </>
       )}
 
       {/* ========================================================================= */}

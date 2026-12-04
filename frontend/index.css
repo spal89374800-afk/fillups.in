@@ -734,3 +734,218 @@ code {
     max-width: calc(100vw - 1rem);
   }
 }
+
+/* ========================================================================= */
+/* AURORA GLASS — JAN SEVA KENDRA OPERATOR DASHBOARD                         */
+/* ========================================================================= */
+.vle-aurora-page {
+  background-color: #060912 !important;
+  background-image:
+    radial-gradient(760px 460px at 12% -6%, rgba(34, 211, 238, 0.20), transparent 60%),
+    radial-gradient(740px 500px at 88% 4%, rgba(167, 139, 250, 0.20), transparent 62%),
+    radial-gradient(820px 460px at 52% 106%, rgba(52, 211, 153, 0.14), transparent 60%),
+    linear-gradient(180deg, #070c16 0%, #05080f 55%, #060912 100%) !important;
+  background-attachment: fixed;
+  background-size: 170% 170%;
+  animation: vleAuroraDrift 24s ease-in-out infinite alternate;
+}
+
+@keyframes vleAuroraDrift {
+  0% { background-position: 0% 0%, 100% 0%, 50% 100%, 0 0; }
+  100% { background-position: 18% 8%, 82% 6%, 46% 92%, 0 0; }
+}
+
+.vle-aurora {
+  position: relative;
+}
+
+/* Glass panels */
+html:not(.theme-light) .vle-aurora .vle-panel,
+html:not(.theme-light) .vle-aurora .vle-profile {
+  background: linear-gradient(165deg, rgba(20, 33, 54, 0.84), rgba(10, 18, 32, 0.90)) !important;
+  border-color: rgba(148, 163, 184, 0.18) !important;
+  box-shadow:
+    0 30px 70px -44px rgba(34, 211, 238, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+}
+
+.vle-aurora .vle-panel,
+.vle-aurora .vle-profile {
+  position: relative;
+}
+
+.vle-aurora .vle-panel::before,
+.vle-aurora .vle-profile::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(34, 211, 238, 0.55), rgba(167, 139, 250, 0.55), transparent);
+  opacity: 0.75;
+  z-index: 2;
+}
+
+html:not(.theme-light) .vle-aurora .vle-profile {
+  background:
+    linear-gradient(120deg, rgba(34, 211, 238, 0.15), rgba(167, 139, 250, 0.15) 58%, rgba(10, 18, 32, 0.86)) !important;
+  border-color: rgba(34, 211, 238, 0.30) !important;
+}
+
+/* Deep inner surfaces (bid rows, empty states, form inputs inside cards) */
+html:not(.theme-light) .vle-aurora .bg-slate-950,
+html:not(.theme-light) .vle-aurora [class*="bg-slate-950/"] {
+  background: rgba(6, 12, 23, 0.72) !important;
+  border-color: rgba(148, 163, 184, 0.12) !important;
+}
+
+/* Top quick buttons */
+html:not(.theme-light) .vle-aurora [class*="bg-slate-900/90"],
+html:not(.theme-light) .vle-aurora [class*="bg-slate-900/80"] {
+  background: rgba(12, 24, 42, 0.72) !important;
+  border-color: rgba(148, 163, 184, 0.18) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Tab bar */
+html:not(.theme-light) .vle-aurora .vle-tabbar {
+  background: rgba(6, 12, 23, 0.62) !important;
+  border-color: rgba(148, 163, 184, 0.18) !important;
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 18px 40px -34px #000 !important;
+}
+
+html:not(.theme-light) .vle-aurora .vle-tabbar button[data-active="true"] {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 10px 24px -16px rgba(34, 211, 238, 0.9) !important;
+  border-color: rgba(34, 211, 238, 0.36) !important;
+}
+
+/* Bid cards */
+html:not(.theme-light) .vle-aurora .vle-bid {
+  background: linear-gradient(180deg, rgba(15, 27, 48, 0.78), rgba(8, 16, 28, 0.82)) !important;
+  border-color: rgba(148, 163, 184, 0.13) !important;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+html:not(.theme-light) .vle-aurora .vle-bid:hover {
+  border-color: rgba(34, 211, 238, 0.42) !important;
+  box-shadow: 0 16px 38px -28px rgba(34, 211, 238, 0.95) !important;
+  transform: translateY(-1px);
+}
+
+html:not(.theme-light) .vle-aurora .vle-bid-active {
+  border-color: rgba(52, 211, 153, 0.28) !important;
+}
+
+html:not(.theme-light) .vle-aurora .vle-bid-active:hover {
+  border-color: rgba(52, 211, 153, 0.52) !important;
+  box-shadow: 0 16px 38px -28px rgba(52, 211, 153, 0.9) !important;
+}
+
+/* Bid icon */
+.vle-bidicon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 44px;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  color: #7dd3fc;
+}
+
+.vle-bidicon-emerald {
+  background: rgba(52, 211, 153, 0.12);
+  border-color: rgba(52, 211, 153, 0.28);
+  color: #6ee7b7;
+}
+
+/* Inputs / selects inside dashboard */
+html:not(.theme-light) .vle-aurora input,
+html:not(.theme-light) .vle-aurora select,
+html:not(.theme-light) .vle-aurora textarea {
+  background: rgba(4, 10, 20, 0.70) !important;
+  border-color: rgba(148, 163, 184, 0.16) !important;
+  color: #e8eefb !important;
+}
+
+html:not(.theme-light) .vle-aurora input::placeholder,
+html:not(.theme-light) .vle-aurora textarea::placeholder {
+  color: #5b6b82 !important;
+}
+
+html:not(.theme-light) .vle-aurora input:focus,
+html:not(.theme-light) .vle-aurora select:focus,
+html:not(.theme-light) .vle-aurora textarea:focus {
+  border-color: rgba(34, 211, 238, 0.45) !important;
+  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.12) !important;
+  outline: none !important;
+}
+
+/* Light mode: pastel aurora + frosted white glass */
+html.theme-light .vle-aurora-page {
+  background-color: #f4f8ff !important;
+  background-image:
+    radial-gradient(720px 440px at 12% -6%, rgba(34, 211, 238, 0.20), transparent 60%),
+    radial-gradient(720px 480px at 88% 4%, rgba(167, 139, 250, 0.18), transparent 62%),
+    linear-gradient(180deg, #f7fbff 0%, #eef5fd 100%) !important;
+  background-attachment: fixed;
+  background-size: 170% 170%;
+  animation: vleAuroraDrift 24s ease-in-out infinite alternate;
+}
+
+html.theme-light .vle-aurora .vle-panel,
+html.theme-light .vle-aurora .vle-profile {
+  background: rgba(255, 255, 255, 0.80) !important;
+  border-color: rgba(37, 99, 235, 0.14) !important;
+  box-shadow:
+    0 24px 60px -44px rgba(37, 99, 235, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+}
+
+html.theme-light .vle-aurora .vle-profile {
+  background:
+    linear-gradient(120deg, rgba(34, 211, 238, 0.12), rgba(167, 139, 250, 0.12) 60%, #ffffff) !important;
+}
+
+html.theme-light .vle-aurora .vle-panel::before,
+html.theme-light .vle-aurora .vle-profile::before {
+  background: linear-gradient(90deg, transparent, rgba(37, 99, 235, 0.35), rgba(139, 92, 246, 0.35), transparent);
+}
+
+html.theme-light .vle-aurora .vle-tabbar {
+  background: rgba(255, 255, 255, 0.72) !important;
+  border-color: rgba(37, 99, 235, 0.14) !important;
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+}
+
+html.theme-light .vle-bidicon {
+  background: #e0f2fe;
+  border-color: #bae6fd;
+  color: #0369a1;
+}
+
+html.theme-light .vle-bidicon-emerald {
+  background: #d1fae5;
+  border-color: #a7f3d0;
+  color: #047857;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vle-aurora-page {
+    animation: none !important;
+  }
+}
