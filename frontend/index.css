@@ -1493,6 +1493,7 @@ html.theme-light .vle-aurora .vle-bid .text-amber-300 {
 
 /* Aurora + Bento landing page */
 .landing-home {
+  overflow-x: clip;
   color: #eef5ff;
   background-color: #070c18;
   background-image:
@@ -1523,9 +1524,17 @@ html.theme-light .vle-aurora .vle-bid .text-amber-300 {
   position: relative;
   isolation: isolate;
   display: block;
-  width: min(100%, 1120px);
-  margin: 0 auto;
-  padding: 24px 12px 20px;
+  width: 100vw;
+  max-width: none;
+  margin-left: calc(50% - 50vw);
+  padding: 32px clamp(20px, 5vw, 72px) 28px;
+  border-block: 1px solid rgba(103, 232, 249, 0.2);
+  background:
+    radial-gradient(ellipse at 12% 18%, rgba(6, 182, 212, 0.28), transparent 42%),
+    radial-gradient(ellipse at 88% 20%, rgba(59, 130, 246, 0.24), transparent 42%),
+    radial-gradient(ellipse at 52% 100%, rgba(139, 92, 246, 0.18), transparent 48%),
+    linear-gradient(115deg, #0b1725, #0c1425 52%, #101022);
+  box-shadow: inset 0 1px rgba(165, 243, 252, 0.16), inset 0 -1px rgba(129, 140, 248, 0.14);
   overflow: hidden;
 }
 
@@ -1543,7 +1552,7 @@ html.theme-light .vle-aurora .vle-bid .text-amber-300 {
   width: 440px;
   height: 360px;
   border-radius: 50%;
-  background: radial-gradient(ellipse, rgba(14, 165, 233, 0.2), rgba(37, 99, 235, 0.09) 42%, transparent 72%);
+  background: radial-gradient(ellipse, rgba(14, 165, 233, 0.3), rgba(37, 99, 235, 0.14) 42%, transparent 72%);
 }
 
 .landing-hero::after {
@@ -1552,7 +1561,7 @@ html.theme-light .vle-aurora .vle-bid .text-amber-300 {
   width: 350px;
   height: 300px;
   border-radius: 50%;
-  background: radial-gradient(ellipse, rgba(129, 140, 248, 0.12), transparent 70%);
+  background: radial-gradient(ellipse, rgba(129, 140, 248, 0.22), transparent 70%);
 }
 
 .landing-hero-copy {
@@ -1637,7 +1646,7 @@ html.theme-light .vle-aurora .vle-bid .text-amber-300 {
 }
 
 .landing-hero-title {
-  max-width: 700px;
+  max-width: none;
   grid-column: 1;
   grid-row: 2;
   margin: 0 !important;
@@ -2203,6 +2212,24 @@ html.theme-light .vle-aurora .vle-bid .text-amber-300 {
   color: #0f172a;
 }
 
+.landing-home.theme-light .landing-hero {
+  border-color: rgba(14, 116, 190, 0.2);
+  background:
+    radial-gradient(ellipse at 12% 18%, rgba(6, 182, 212, 0.2), transparent 42%),
+    radial-gradient(ellipse at 88% 20%, rgba(59, 130, 246, 0.17), transparent 42%),
+    radial-gradient(ellipse at 52% 100%, rgba(139, 92, 246, 0.13), transparent 48%),
+    linear-gradient(115deg, #f1fbff, #f4f7ff 52%, #f7f4ff);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.9), inset 0 -1px rgba(129, 140, 248, 0.12);
+}
+
+.landing-home.theme-light .landing-hero::before {
+  background: radial-gradient(ellipse, rgba(14, 165, 233, 0.2), rgba(37, 99, 235, 0.1) 42%, transparent 72%);
+}
+
+.landing-home.theme-light .landing-hero::after {
+  background: radial-gradient(ellipse, rgba(129, 140, 248, 0.15), transparent 70%);
+}
+
 .landing-home.theme-light .landing-hero-description {
   color: #475569 !important;
 }
@@ -2291,8 +2318,8 @@ html.theme-light .vle-aurora .vle-bid .text-amber-300 {
   }
 
   .landing-hero {
-    padding-right: 4px;
-    padding-left: 4px;
+    padding-right: 24px;
+    padding-left: 24px;
   }
 
   .landing-hero-copy {
@@ -2375,7 +2402,7 @@ html.theme-light .vle-aurora .vle-bid .text-amber-300 {
   .landing-hero {
     grid-template-columns: minmax(0, 1fr);
     gap: 18px;
-    padding: 12px 4px 2px;
+    padding: 20px 18px 18px;
   }
 
   .landing-hero-copy {
