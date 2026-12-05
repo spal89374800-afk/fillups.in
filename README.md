@@ -47,6 +47,8 @@ This is not a universal all-India government jobs API. No source feeds are assum
 
 To configure sources, set `ADMIN_TOKEN` on the backend, open the existing localhost-only **Platform Admin • Security Console**, enter the token, and add each official feed with its category and state/All India label. The source must be HTTPS on a `.gov.in`, `.nic.in`, `.gov`, or `.ac.in` domain. Feeds sync on server startup and every six hours; expired notices are swept hourly. The admin panel also provides manual sync and source error status.
 
+The canonical site uses a Cloudflare Worker for `/updates` pages and the sitemap. The `Deploy Cloudflare Worker` GitHub Actions workflow publishes Worker changes after pushes to `main`; repository Actions secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` must be configured for deployment.
+
 API endpoints:
 
 - `GET /api/public/notices` — list currently active notices; optional `state`, `category`, `q`, and `limit` filters.

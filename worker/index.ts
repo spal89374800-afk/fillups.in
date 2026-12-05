@@ -6,6 +6,7 @@ const SITE_URL = 'https://fillupo.in';
 const ORIGIN = 'https://fillups-in.onrender.com';
 const CATALOG_TTL_MS = 60_000;
 const EDGE_TTL_SECONDS = 300;
+const SITEMAP_TTL_SECONDS = 60;
 
 let catalogCache: { at: number; services: any[] } | null = null;
 let noticeCache: { at: number; notices: any[] } | null = null;
@@ -61,6 +62,172 @@ async function getNotices(): Promise<any[]> {
     console.error('[worker] Government notice sitemap fetch failed:', error);
     return noticeCache?.notices || [];
   }
+}
+
+async function fetchNoticeList(url: URL): Promise<{ notices: any[]; states: string[] }> {
+  const params = new URLSearchParams({ limit: '1000' });
+  for (const key of ['state', 'category', 'q']) {
+    const value = url.searchParams.get(key)?.trim();
+    if (value) params.set(key, value.slice(0, key === 'q' ? 80 : 100));
+  }
+  const response = await fetch(`${ORIGIN}/api/public/notices?${params}`, {
+    headers: { 'user-agent': 'Mozilla/5.0 (compatible; fillupo.in updates)' }
+  });
+  if (!response.ok) throw new Error(`notice list ${response.status}`);
+  const data = await response.json();
+  if (!data?.success || !Array.isArray(data.notices)) throw new Error('notice API returned an invalid response');
+  return {
+    notices: data.notices,
+    states: Array.isArray(data.states) ? data.states : []
+  };
+}
+
+async function fetchNotice(slug: string): Promise<{ notice?: any; expired: boolean; missing: boolean }> {
+  const response = await fetch(`${ORIGIN}/api/public/notices/${encodeURIComponent(slug)}`, {
+    headers: { 'user-agent': 'Mozilla/5.0 (compatible; fillupo.in updates)' }
+  });
+  const data = await response.json().catch(() => ({}));
+  if (response.status === 410 || data?.expired) return { expired: true, missing: false };
+  if (response.status === 404) return { expired: false, missing: true };
+  if (!response.ok || !data?.success || !data.notice) {
+    throw new Error(`notice detail ${response.status}`);
+  }
+  return { notice: data.notice, expired: false, missing: false };
+}
+
+function formatNoticeDate(value?: string): string {
+  if (!value) return 'Check the official notice';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return 'Check the official notice';
+  return new Intl.DateTimeFormat('en-IN', {
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'Asia/Kolkata'
+  }).format(date);
+}
+
+function noticeCategory(category: string): string {
+  return ({
+    job: 'Government job',
+    exam: 'Exam',
+    admission: 'Admission',
+    scholarship: 'Scholarship'
+  } as Record<string, string>)[category] || 'Government notice';
+}
+
+function noticeCard(notice: any): string {
+  const slug = String(notice.slug || '');
+  const title = String(notice.title || 'Government notice');
+  const description = String(notice.description || '');
+  return `<article class="notice-card">
+    <p class="notice-meta">${escapeHtml(noticeCategory(notice.category))} · ${escapeHtml(notice.state || 'India')}</p>
+    <h2><a href="/updates/${encodeURIComponent(slug)}">${escapeHtml(title)}</a></h2>
+    ${description ? `<p>${escapeHtml(description)}</p>` : ''}
+    <p><strong>Last date:</strong> ${escapeHtml(formatNoticeDate(notice.lastDate))}</p>
+    <p class="notice-source">Official source: ${escapeHtml(notice.sourceName || 'Government department')}</p>
+    <a class="notice-button" href="/updates/${encodeURIComponent(slug)}">View details</a>
+    <a class="notice-link" href="${escapeHtml(notice.applyUrl || notice.sourceUrl || '#')}" target="_blank" rel="noopener noreferrer">Official notice ↗</a>
+  </article>`;
+}
+
+function updatesIndexBody(data: { notices: any[]; states: string[] }, url: URL): string {
+  const state = url.searchParams.get('state') || '';
+  const category = url.searchParams.get('category') || '';
+  const query = url.searchParams.get('q') || '';
+  const stateOptions = data.states.map(value =>
+    `<option value="${escapeHtml(value)}"${value === state ? ' selected' : ''}>${escapeHtml(value)}</option>`
+  ).join('');
+  const cards = data.notices.map(noticeCard).join('');
+  const empty = '<p class="empty-state">No current notices match these filters. Official feeds must be configured by the administrator.</p>';
+  return `<main class="updates-main">
+    <a class="back-link" href="/">← Back to Fillupo</a>
+    <header class="updates-hero">
+      <p class="kicker">Official-source updates</p>
+      <h1>Government jobs, exams, admissions &amp; scholarships</h1>
+      <p>Browse active notices imported from configured official feeds. Confirm the full details, eligibility, and dates on the issuing authority's website.</p>
+    </header>
+    <form class="filters" action="/updates" method="get">
+      <label>Category<select name="category">
+        <option value="">All categories</option>
+        <option value="job"${category === 'job' ? ' selected' : ''}>Government jobs</option>
+        <option value="exam"${category === 'exam' ? ' selected' : ''}>Exams</option>
+        <option value="admission"${category === 'admission' ? ' selected' : ''}>Admissions</option>
+        <option value="scholarship"${category === 'scholarship' ? ' selected' : ''}>Scholarships</option>
+      </select></label>
+      <label>State<select name="state"><option value="">All India</option>${stateOptions}</select></label>
+      <label>Search<input name="q" value="${escapeHtml(query)}" maxlength="80" placeholder="Search notices" /></label>
+      <button type="submit">Search updates</button>
+    </form>
+    <section class="notice-grid" aria-label="Current government notices">${cards || empty}</section>
+    <p class="coverage-note">Coverage depends on official feeds configured for each department and state. Fillupo cannot guarantee every notice nationwide.</p>
+  </main>`;
+}
+
+function noticeDetailBody(notice: any): string {
+  const title = String(notice.title || 'Government notice');
+  const category = noticeCategory(String(notice.category || ''));
+  const sourceUrl = String(notice.sourceUrl || notice.applyUrl || '#');
+  const applyUrl = String(notice.applyUrl || sourceUrl);
+  const syllabus = typeof notice.syllabusUrl === 'string' && notice.syllabusUrl
+    ? `<p><a class="notice-button" href="${escapeHtml(notice.syllabusUrl)}" target="_blank" rel="noopener noreferrer">Open official syllabus / guidelines ↗</a></p>`
+    : '';
+  return `<main class="updates-main detail-main">
+    <a class="back-link" href="/updates">← All government updates</a>
+    <article class="updates-hero">
+      <p class="kicker">${escapeHtml(category)} · ${escapeHtml(notice.state || 'India')}</p>
+      <h1>${escapeHtml(title)}</h1>
+      ${notice.description ? `<p>${escapeHtml(notice.description)}</p>` : ''}
+    </article>
+    <section class="notice-detail">
+      <h2>Important details</h2>
+      <p><strong>Last date:</strong> ${escapeHtml(formatNoticeDate(notice.lastDate))}</p>
+      ${!notice.lastDate ? '<p>The feed did not provide a verified deadline. Check the original notice before applying.</p>' : ''}
+      <p><strong>Official source:</strong> <a href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(notice.sourceName || 'Government department')} ↗</a></p>
+      <p>The issuing authority's notification is the final source for eligibility, syllabus, deadlines, and corrections.</p>
+      <p><a class="notice-button" href="${escapeHtml(applyUrl)}" target="_blank" rel="noopener noreferrer">Open official notice ↗</a></p>
+      ${syllabus}
+    </section>
+  </main>`;
+}
+
+function updatesCss(): string {
+  return `<style>
+    *{box-sizing:border-box}body{margin:0;background:#050914;color:#e2e8f0;font:15px/1.6 system-ui,-apple-system,sans-serif}
+    a{color:#67e8f9;text-decoration:none}a:hover{color:#fff}.updates-main{max-width:1120px;margin:auto;padding:28px 18px 56px}
+    .back-link{display:inline-block;margin-bottom:16px;font-size:13px;font-weight:700}.updates-hero{padding:28px;border:1px solid #164e63;border-radius:24px;background:linear-gradient(135deg,#0f2436,#0b1020);margin-bottom:20px}
+    .kicker,.notice-meta{margin:0 0 8px;color:#67e8f9;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.1em}
+    h1{margin:0;font-size:clamp(28px,5vw,44px);line-height:1.15}.updates-hero>p:last-child{max-width:780px;color:#aab8ca}
+    .filters{display:grid;grid-template-columns:1fr 1fr 2fr auto;gap:12px;align-items:end;padding:16px;margin-bottom:20px;border:1px solid #263449;border-radius:18px;background:#0b1220}
+    .filters label{display:grid;gap:5px;color:#aab8ca;font-size:11px;font-weight:700}.filters select,.filters input{height:42px;width:100%;padding:0 11px;border:1px solid #334155;border-radius:10px;background:#070c17;color:#fff}
+    .filters button,.notice-button{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 15px;border:0;border-radius:10px;background:#0891b2;color:#fff;font-size:12px;font-weight:800}
+    .notice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px}.notice-card,.notice-detail{padding:18px;border:1px solid #243247;border-radius:18px;background:#0b1220}
+    .notice-card h2{margin:0 0 8px;font-size:17px;line-height:1.35}.notice-card>p{font-size:13px;color:#cbd5e1}.notice-card .notice-source{font-size:11px;color:#8593a6}
+    .notice-link{display:inline-block;margin-left:10px;font-size:12px;font-weight:700}.empty-state,.coverage-note{padding:18px;color:#94a3b8}.coverage-note{text-align:center;font-size:11px}
+    .detail-main{max-width:850px}.notice-detail h2{margin-top:0}.notice-detail p{color:#cbd5e1}
+    @media(max-width:700px){.filters{grid-template-columns:1fr 1fr}.filters label:nth-child(3){grid-column:1/-1}.filters button{grid-column:1/-1}.updates-hero{padding:21px}}
+  </style>`;
+}
+
+function noticeHtml(options: {
+  title: string;
+  description: string;
+  canonical: string;
+  body: string;
+  robots?: string;
+  jsonLd: unknown;
+}): string {
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>${escapeHtml(options.title)} | fillupo.in</title>
+    <meta name="description" content="${escapeHtml(options.description)}" />
+    <meta name="robots" content="${escapeHtml(options.robots || 'index, follow, max-image-preview:large')}" />
+    <link rel="canonical" href="${escapeHtml(options.canonical)}" />
+    <meta property="og:type" content="website" /><meta property="og:site_name" content="fillupo.in" />
+    <meta property="og:title" content="${escapeHtml(options.title)}" /><meta property="og:description" content="${escapeHtml(options.description)}" />
+    <meta property="og:url" content="${escapeHtml(options.canonical)}" />
+    <script type="application/ld+json">${JSON.stringify(options.jsonLd).replace(/</g, '\\u003c')}</script>
+    ${updatesCss()}</head><body>${options.body}<footer class="updates-main"><a href="${SITE_URL}/">Fillupo.in — Online Jan Seva &amp; Cyber Cafe Portal</a></footer></body></html>`;
 }
 
 function seoHtml(options: {
@@ -167,7 +334,7 @@ async function sitemap(): Promise<Response> {
   return new Response(body, {
     headers: {
       'content-type': 'application/xml; charset=utf-8',
-      'cache-control': `public, max-age=0, s-maxage=${EDGE_TTL_SECONDS}`,
+      'cache-control': `public, max-age=0, s-maxage=${SITEMAP_TTL_SECONDS}`,
       'x-worker': 'HIT'
     }
   });
@@ -181,6 +348,116 @@ export default {
 
     if (path === '/robots.txt') return robots();
     if (path === '/sitemap.xml') return await sitemap();
+
+    const updatesIndex = path === '/updates' || path === '/en/updates';
+    const updatesDetail = path.match(/^\/(?:en\/)?updates\/([a-z0-9-]+)$/);
+    if (updatesIndex || updatesDetail) {
+      if (!['GET', 'HEAD'].includes(request.method)) {
+        return new Response('Method not allowed', {
+          status: 405,
+          headers: { allow: 'GET, HEAD', 'x-worker': 'HIT' }
+        });
+      }
+
+      try {
+        if (updatesDetail) {
+          const slug = updatesDetail[1];
+          const result = await fetchNotice(slug);
+          const canonical = `${SITE_URL}/updates/${encodeURIComponent(slug)}`;
+          if (result.expired) {
+            const body = noticeHtml({
+              title: 'This government notice has expired',
+              description: 'This notice is no longer available because its application deadline has passed.',
+              canonical: `${SITE_URL}/updates`,
+              robots: 'noindex, nofollow',
+              body: '<main class="updates-main"><section class="updates-hero"><h1>This notice has expired</h1><p>Its application deadline has passed and it is no longer listed as active.</p><a class="notice-button" href="/updates">Browse current updates</a></section></main>',
+              jsonLd: { '@context': 'https://schema.org', '@type': 'WebPage', name: 'Expired government notice' }
+            });
+            return new Response(request.method === 'HEAD' ? null : body, {
+              status: 410,
+              headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-worker': 'HIT' }
+            });
+          }
+          if (result.missing) {
+            const body = noticeHtml({
+              title: 'Government notice not found',
+              description: 'The requested government notice was not found.',
+              canonical: `${SITE_URL}/updates`,
+              robots: 'noindex, nofollow',
+              body: '<main class="updates-main"><section class="updates-hero"><h1>Notice not found</h1><p>This government notice is unavailable.</p><a class="notice-button" href="/updates">Browse current updates</a></section></main>',
+              jsonLd: { '@context': 'https://schema.org', '@type': 'WebPage', name: 'Government notice not found' }
+            });
+            return new Response(request.method === 'HEAD' ? null : body, {
+              status: 404,
+              headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-worker': 'HIT' }
+            });
+          }
+
+          const notice = result.notice;
+          const title = `${notice.title} — ${noticeCategory(notice.category)}`;
+          const description = notice.description ||
+            `${noticeCategory(notice.category)} notice for ${notice.state}. Check the official source for eligibility, application details, and dates.`;
+          const body = noticeHtml({
+            title,
+            description,
+            canonical,
+            body: noticeDetailBody(notice),
+            jsonLd: {
+              '@context': 'https://schema.org',
+              '@type': 'Article',
+              headline: notice.title,
+              description,
+              datePublished: notice.publishedAt,
+              dateModified: notice.updatedAt || notice.publishedAt,
+              mainEntityOfPage: canonical,
+              author: { '@type': 'Organization', name: notice.sourceName, url: notice.sourceUrl },
+              publisher: { '@type': 'Organization', name: 'fillupo.in', url: SITE_URL }
+            }
+          });
+          return new Response(request.method === 'HEAD' ? null : body, {
+            status: 200,
+            headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-worker': 'HIT' }
+          });
+        }
+
+        const data = await fetchNoticeList(url);
+        const canonical = `${SITE_URL}/updates`;
+        const title = 'Latest Government Jobs, Exams, Admissions & Scholarships';
+        const description = 'Browse current government job, exam, admission, and scholarship notices from configured official sources.';
+        const body = noticeHtml({
+          title,
+          description,
+          canonical,
+          body: updatesIndexBody(data, url),
+          jsonLd: {
+            '@context': 'https://schema.org',
+            '@type': 'CollectionPage',
+            name: title,
+            description,
+            url: canonical,
+            mainEntity: {
+              '@type': 'ItemList',
+              itemListElement: data.notices.slice(0, 100).map((notice, index) => ({
+                '@type': 'ListItem',
+                position: index + 1,
+                url: `${SITE_URL}/updates/${encodeURIComponent(String(notice.slug || ''))}`,
+                name: notice.title
+              }))
+            }
+          }
+        });
+        return new Response(request.method === 'HEAD' ? null : body, {
+          status: 200,
+          headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-worker': 'HIT' }
+        });
+      } catch (error) {
+        console.error('[worker] Government updates page failed:', error);
+        return new Response('Government updates are temporarily unavailable.', {
+          status: 503,
+          headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store', 'retry-after': '60', 'x-worker': 'HIT' }
+        });
+      }
+    }
 
     const isIndex = path === '/services' || path === '/en/services' || path === '/hi/services';
     const detailMatch = path.match(/^\/(?:en\/|hi\/)?services\/([a-z0-9-]+)$/);
