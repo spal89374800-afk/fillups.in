@@ -1837,7 +1837,10 @@ html.theme-light .vle-aurora .vle-bid .text-amber-300 {
   padding: 17px !important;
   border: 0 !important;
   border-radius: inherit !important;
-  background: transparent !important;
+  background:
+    radial-gradient(ellipse at 92% 8%, color-mix(in srgb, var(--landing-feature) 17%, transparent), transparent 48%),
+    radial-gradient(ellipse at 0% 100%, color-mix(in srgb, var(--landing-feature) 8%, transparent), transparent 52%),
+    linear-gradient(150deg, #111b2a, #0b1424 75%) !important;
 }
 
 .landing-feature-card > div > * + * {
@@ -2081,7 +2084,10 @@ html.theme-light .vle-aurora .vle-bid .text-amber-300 {
   padding: 13px !important;
   border: 0 !important;
   border-radius: 0 !important;
-  background: linear-gradient(160deg, rgba(16, 26, 42, 0.96), #080d17 72%) !important;
+  background:
+    radial-gradient(ellipse at 100% 0, color-mix(in srgb, var(--landing-portal) 18%, transparent), transparent 58%),
+    radial-gradient(ellipse at 0% 100%, color-mix(in srgb, var(--landing-portal) 9%, transparent), transparent 50%),
+    linear-gradient(160deg, rgba(16, 26, 42, 0.96), #0b1423 72%) !important;
   box-shadow: none !important;
 }
 
@@ -2113,9 +2119,10 @@ html.theme-light .vle-aurora .vle-bid .text-amber-300 {
   align-items: flex-start;
   gap: 7px !important;
   padding: 6px !important;
-  border-color: rgba(255, 255, 255, 0.06) !important;
+  border-color: color-mix(in srgb, var(--landing-portal) 16%, transparent) !important;
   border-radius: 9px !important;
-  background: rgba(255, 255, 255, 0.025) !important;
+  background:
+    linear-gradient(110deg, color-mix(in srgb, var(--landing-portal) 8%, rgba(255, 255, 255, 0.025)), rgba(255, 255, 255, 0.035)) !important;
 }
 
 .landing-portal-body > div:nth-child(2) > div > div {
@@ -2236,6 +2243,18 @@ html.theme-light .vle-aurora .vle-bid .text-amber-300 {
 
 .landing-home.theme-light .landing-feature-glyph {
   background: color-mix(in srgb, var(--landing-feature) 12%, #ffffff);
+}
+
+.landing-home.theme-light .landing-feature-card > div {
+  background:
+    radial-gradient(ellipse at 92% 8%, color-mix(in srgb, var(--landing-feature) 9%, transparent), transparent 48%),
+    linear-gradient(150deg, #ffffff, #f2f7fc 80%) !important;
+}
+
+.landing-home.theme-light .landing-portal-body {
+  background:
+    radial-gradient(ellipse at 100% 0, color-mix(in srgb, var(--landing-portal) 9%, transparent), transparent 58%),
+    linear-gradient(160deg, #ffffff, #f2f7fc 80%) !important;
 }
 
 .landing-home.theme-light .landing-portal-art {
@@ -2550,4 +2569,73 @@ html.theme-light .vle-aurora .vle-bid .text-amber-300 {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+.landing-home > footer {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-top-color: rgba(96, 165, 250, 0.24) !important;
+  background: linear-gradient(160deg, #0b1424, #09101e 56%, #080d18) !important;
+}
+
+.landing-home > footer::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 10% 0, rgba(6, 182, 212, 0.2), transparent 44%),
+    radial-gradient(ellipse at 84% 8%, rgba(99, 102, 241, 0.18), transparent 46%),
+    radial-gradient(ellipse at 50% 100%, rgba(56, 189, 248, 0.08), transparent 48%);
+  content: "";
+  pointer-events: none;
+}
+
+.landing-home > footer > div > div:first-child {
+  border-color: rgba(96, 165, 250, 0.18) !important;
+}
+
+.landing-home > footer a[href^="mailto:"],
+.landing-home > footer > div > div:nth-child(2) > button,
+.landing-home > footer > div > div:nth-child(2) > div > button:first-of-type {
+  border-color: rgba(103, 232, 249, 0.2) !important;
+  background: linear-gradient(110deg, rgba(6, 182, 212, 0.1), rgba(99, 102, 241, 0.11)) !important;
+  color: #d5e7f5 !important;
+}
+
+.landing-home > footer a[href^="mailto:"]:hover,
+.landing-home > footer > div > div:nth-child(2) > button:hover,
+.landing-home > footer > div > div:nth-child(2) > div > button:first-of-type:hover {
+  border-color: rgba(103, 232, 249, 0.42) !important;
+  background: linear-gradient(110deg, rgba(6, 182, 212, 0.18), rgba(99, 102, 241, 0.18)) !important;
+}
+
+.landing-home.theme-light > footer {
+  border-top-color: #cbdff2 !important;
+  background: linear-gradient(160deg, #f8fcff, #f1f6fc 56%, #f7f8ff) !important;
+}
+
+.landing-home.theme-light > footer::before {
+  background:
+    radial-gradient(ellipse at 10% 0, rgba(6, 182, 212, 0.1), transparent 44%),
+    radial-gradient(ellipse at 84% 8%, rgba(99, 102, 241, 0.08), transparent 46%);
+}
+
+.landing-home.theme-light > footer > div > div:first-child {
+  border-color: #dbeafe !important;
+}
+
+.landing-home.theme-light > footer a[href^="mailto:"],
+.landing-home.theme-light > footer > div > div:nth-child(2) > button,
+.landing-home.theme-light > footer > div > div:nth-child(2) > div > button:first-of-type {
+  border-color: #cbdff2 !important;
+  background: linear-gradient(110deg, #effcff, #f1f3ff) !important;
+  color: #334155 !important;
+}
+
+.landing-home.theme-light > footer a[href^="mailto:"]:hover,
+.landing-home.theme-light > footer > div > div:nth-child(2) > button:hover,
+.landing-home.theme-light > footer > div > div:nth-child(2) > div > button:first-of-type:hover {
+  border-color: #7dd3fc !important;
+  background: linear-gradient(110deg, #e0faff, #e8eaff) !important;
 }
