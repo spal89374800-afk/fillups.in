@@ -6826,6 +6826,7 @@ export default function App() {
             <BrandEmblem3D
               size="sm"
               layout="row"
+              subtitle="JAN SEVA & CYBER CAFE PLATFORM"
               onClick={() => {
                 if (activeRole === 'none') setStep('landing');
                 else if (activeRole === 'client') setStep('client_portal');
