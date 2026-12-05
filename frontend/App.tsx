@@ -16,6 +16,7 @@ import { realtimeSocket } from './realtime';
 import { createBlinkLivenessEngine } from './services/blinkLiveness';
 import { getCaptchaToken } from './services/turnstile';
 import { API_FALLBACK_ORIGIN, fetchWithRetry, isApiRequestUrl, parseJsonResponse, shouldFallbackToApiOrigin } from './services/apiClient';
+import { fetchPublicServices } from './services/publicCatalogApi';
 import type { BlinkEngine } from './services/blinkLiveness';
 import { PORTAL_VIDEOS } from './portalVideos';
 import { getViewerKey, rotateSlice } from './services/operatorRotation';
@@ -495,6 +496,37 @@ export default function App() {
     if (session?.role === 'form_filler') return 'form_filler_app';
     return 'landing';
   });
+  const [publicCoverageStates, setPublicCoverageStates] = useState<string[] | null>(null);
+  const [publicCoverageError, setPublicCoverageError] = useState(false);
+
+  useEffect(() => {
+    if (step !== 'landing') return;
+
+    let active = true;
+    setPublicCoverageStates(null);
+    setPublicCoverageError(false);
+
+    fetchPublicServices()
+      .then(services => {
+        const statesByKey = new Map<string, string>();
+        for (const state of services.flatMap(service => service.states)) {
+          const cleanState = state.trim();
+          const key = cleanState.toLocaleLowerCase();
+          if (cleanState && !statesByKey.has(key)) statesByKey.set(key, cleanState);
+        }
+        if (active) {
+          setPublicCoverageStates(Array.from(statesByKey.values()).sort((a, b) => a.localeCompare(b)));
+        }
+      })
+      .catch(error => {
+        console.error('Could not load public operator coverage:', error);
+        if (active) setPublicCoverageError(true);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [step]);
 
   // Public SEO page -> application flow. The public page sends a small intent
   // in the query string; it is preserved through login and then used to
@@ -7080,6 +7112,28 @@ export default function App() {
                   "जन सेवा केंद्र ऑपरेटरों से सीधे जुड़ें। पैन कार्ड, नोटरी शपथ पत्र, निवास प्रमाण पत्र और अन्य सेवाओं के लिए आवेदन करें; काम की पुष्टि के बाद ऑपरेटर की UPI जानकारी देखें।"
                 )}
               </p>
+              <div className="relative z-10 mt-4 flex w-full justify-center" aria-live="polite">
+                <div className="inline-flex max-w-full items-center gap-2 rounded-xl border border-cyan-600/20 bg-cyan-50/70 px-3 py-2 text-left dark:border-cyan-400/30 dark:bg-cyan-400/[0.07]">
+                  <MapPin className="h-4 w-4 shrink-0 text-sky-600 dark:text-cyan-300" aria-hidden="true" />
+                  <span className="min-w-0">
+                    <span className="block text-[11px] font-bold text-slate-900 dark:text-cyan-100">
+                      {t('State-wise availability', 'राज्यवार उपलब्धता')}
+                    </span>
+                    <span className="block break-words text-[10px] text-slate-600 dark:text-slate-300">
+                      {publicCoverageError
+                        ? t('Could not load public operator listings.', 'सार्वजनिक ऑपरेटर सूची लोड नहीं हो सकी।')
+                        : publicCoverageStates === null
+                          ? t('Checking public operator listings…', 'सार्वजनिक ऑपरेटर सूची जाँची जा रही है…')
+                          : publicCoverageStates.length
+                            ? `${publicCoverageStates.join(' · ')} · ${t(
+                                publicCoverageStates.length === 1 ? 'public operator listing' : 'public operator listings',
+                                'सार्वजनिक ऑपरेटर सूची'
+                              )}`
+                            : t('No public operator listings yet.', 'अभी कोई सार्वजनिक ऑपरेटर सूची नहीं है।')}
+                    </span>
+                  </span>
+                </div>
+              </div>
             </div>
           </div>
 
