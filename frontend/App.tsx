@@ -6798,6 +6798,8 @@ export default function App() {
     <div className={`min-h-screen flex flex-col font-['Inter',sans-serif] w-full max-w-full box-border transition-colors duration-200 ${
       step === 'vle_home' && isVleLoggedIn ? 'vle-aurora-page' : ''
     } ${
+      step === 'landing' && activeRole === 'none' ? 'landing-home' : ''
+    } ${
       theme === 'light' 
         ? 'theme-light bg-slate-50 text-slate-900 selection:bg-blue-600 selection:text-white' 
         : 'bg-[#07090E] text-slate-100 selection:bg-white selection:text-black'
@@ -6944,16 +6946,16 @@ export default function App() {
       {/* 1. CLEAN LANDING HUB                                                      */}
       {/* ========================================================================= */}
       {step === 'landing' && activeRole === 'none' && (
-        <main className="flex-1 w-full min-w-0 max-w-6xl mx-auto box-border px-3 sm:px-4 py-8 sm:py-20 text-center space-y-10 sm:space-y-16">
+        <main className="landing-main flex-1 w-full min-w-0 max-w-[1300px] mx-auto box-border px-3 sm:px-4 py-8 sm:py-12">
           {/* ========================================================================= */}
-          {/* ULTRA-PREMIUM 3D HERO SHOWCASE (CUTTING-EDGE 3D UI/UX)                    */}
+          {/* Aurora hero layout                    */}
           {/* ========================================================================= */}
-          <div className="relative p-[2px] rounded-3xl bg-gradient-to-b from-cyan-400/80 via-blue-500/40 to-indigo-600/70 hover:from-cyan-300 hover:via-sky-400 hover:to-indigo-500 shadow-[0_25px_60px_-15px_rgba(6,182,212,0.25),0_15px_30px_-10px_rgba(2,6,23,0.8)] max-w-4xl mx-auto transition-all duration-500 hover:-translate-y-2 hover:shadow-[0_35px_80px_-15px_rgba(6,182,212,0.35)] group w-full box-border overflow-visible">
+          <div className="landing-hero group">
             
             {/* Top 3D Specular Highlight Edge */}
-            <div className="absolute top-0 left-12 right-12 h-[1.5px] bg-gradient-to-r from-transparent via-cyan-200/90 to-transparent blur-[0.5px] pointer-events-none z-20" />
+            <div className="landing-hero-highlight absolute top-0 left-12 right-12 h-[1.5px] bg-gradient-to-r from-transparent via-cyan-200/90 to-transparent blur-[0.5px] pointer-events-none z-20" />
             
-            <div className="bg-[#070A10]/95 backdrop-blur-2xl rounded-[22px] p-4 sm:p-10 md:p-14 relative overflow-hidden space-y-5 sm:space-y-8 border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.15),inset_0_-2px_6px_rgba(0,0,0,0.8)]">
+            <div className="landing-hero-copy bg-[#070A10]/95 backdrop-blur-2xl rounded-[22px] p-4 sm:p-10 md:p-14 relative overflow-hidden space-y-5 sm:space-y-8 border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.15),inset_0_-2px_6px_rgba(0,0,0,0.8)]">
               
               {/* Ambient 3D background aura glows */}
               <div className="absolute -top-32 -left-32 w-80 h-80 bg-cyan-500/20 rounded-full blur-[100px] pointer-events-none group-hover:scale-110 transition-transform duration-700" />
@@ -6971,119 +6973,10 @@ export default function App() {
 
 
 
-              {/* Centerpiece 3D Computer Workstation Stage */}
-              <div className="flex flex-col items-center justify-center gap-5 relative z-10">
-                <div className="relative w-32 h-32 sm:w-36 sm:h-36 flex items-center justify-center group-hover:scale-110 group-hover:-translate-y-1.5 transition-all duration-500">
-                  {/* Outer Multi-layered 3D Volumetric Halo */}
-                  <div className="absolute inset-0 bg-gradient-to-tr from-cyan-500/40 via-blue-500/30 to-indigo-600/40 rounded-full blur-2xl pointer-events-none group-hover:blur-3xl transition-all" />
-                  
-                  {/* Multi-layered 3D Glass Emblem Frame */}
-                  <div className="relative w-full h-full rounded-3xl p-[1.5px] bg-gradient-to-b from-cyan-300 via-blue-500 to-indigo-600 shadow-[0_10px_30px_rgba(6,182,212,0.4),0_0_20px_rgba(59,130,246,0.3)] flex items-center justify-center overflow-hidden">
-                    <div className="w-full h-full bg-[#070D18]/95 backdrop-blur-xl rounded-[22px] flex items-center justify-center p-2.5 relative overflow-hidden shadow-[inset_0_1px_1px_rgba(255,255,255,0.25),inset_0_-2px_4px_rgba(0,0,0,0.8)]">
-                      
-                      {/* High-Fidelity 3D Computer / Laptop SVG with Holographic Beam */}
-                      <svg viewBox="0 0 72 72" className="w-full h-full drop-shadow-[0_4px_20px_rgba(6,182,212,0.85)]">
-                        <defs>
-                          <linearGradient id="heroHoloBeam" x1="50%" y1="100%" x2="50%" y2="0%">
-                            <stop offset="0%" stopColor="#22d3ee" stopOpacity="0.4" />
-                            <stop offset="60%" stopColor="#38bdf8" stopOpacity="0.15" />
-                            <stop offset="100%" stopColor="#818cf8" stopOpacity="0" />
-                          </linearGradient>
-                          <linearGradient id="heroLid3D" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" stopColor="#38bdf8" />
-                            <stop offset="40%" stopColor="#1e3a8a" />
-                            <stop offset="100%" stopColor="#0a0f1d" />
-                          </linearGradient>
-                          <linearGradient id="heroScreenGlass" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" stopColor="#22d3ee" />
-                            <stop offset="45%" stopColor="#0284c7" />
-                            <stop offset="100%" stopColor="#031530" />
-                          </linearGradient>
-                          <linearGradient id="heroDeckTop" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" stopColor="#334155" />
-                            <stop offset="50%" stopColor="#1e293b" />
-                            <stop offset="100%" stopColor="#0f172a" />
-                          </linearGradient>
-                          <linearGradient id="heroChassisFront" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" stopColor="#1e293b" />
-                            <stop offset="100%" stopColor="#020617" />
-                          </linearGradient>
-                          <linearGradient id="heroRing3D" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" stopColor="#22d3ee" />
-                            <stop offset="50%" stopColor="#818cf8" />
-                            <stop offset="100%" stopColor="#38bdf8" />
-                          </linearGradient>
-                          <linearGradient id="heroPlatform" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" stopColor="#0f2b48" />
-                            <stop offset="100%" stopColor="#030712" />
-                          </linearGradient>
-                        </defs>
-
-                        {/* 3D Holographic Base Pedestal */}
-                        <ellipse cx="36" cy="62" rx="30" ry="6" fill="#000000" opacity="0.65" filter="blur(2px)" />
-                        <ellipse cx="36" cy="60" rx="27" ry="5.5" fill="url(#heroPlatform)" stroke="#0284c7" strokeWidth="0.8" opacity="0.8" />
-                        <ellipse cx="36" cy="60" rx="23" ry="4.5" fill="none" stroke="#22d3ee" strokeWidth="0.6" strokeDasharray="3 2" opacity="0.75" />
-
-                        {/* 3D Holographic Vertical Projection Cone */}
-                        <polygon points="20,40 52,40 60,10 12,10" fill="url(#heroHoloBeam)" />
-
-                        {/* Floating 3D Orbital Cyberspace Rings */}
-                        <ellipse cx="36" cy="38" rx="32" ry="14" fill="none" stroke="url(#heroRing3D)" strokeWidth="1.4" strokeDasharray="4 2" transform="rotate(-15 36 38)" />
-                        <ellipse cx="36" cy="38" rx="24" ry="9" fill="none" stroke="#38bdf8" strokeWidth="0.8" opacity="0.5" transform="rotate(18 36 38)" />
-
-                        {/* 3D Laptop Base: Bottom Chassis & Bevel */}
-                        <polygon points="18,40 54,40 63,55 9,55" fill="url(#heroDeckTop)" />
-                        {/* Front Lip Thickness & Depth */}
-                        <polygon points="9,55 63,55 63,59 9,59" fill="url(#heroChassisFront)" />
-                        {/* Chamfer Specular Edge Highlight */}
-                        <line x1="9" y1="55" x2="63" y2="55" stroke="#38bdf8" strokeWidth="1" opacity="0.9" />
-                        {/* Front Neon Glowing Status Light Bar */}
-                        <line x1="28" y1="57" x2="44" y2="57" stroke="#22d3ee" strokeWidth="1.5" strokeLinecap="round" filter="drop-shadow(0 0 4px #06b6d4)" />
-
-                        {/* Backlit Keyboard Matrix Deck */}
-                        <polygon points="20,42 52,42 57,51 15,51" fill="#051326" stroke="#0284c7" strokeWidth="0.7" />
-                        <line x1="19" y1="44.5" x2="53" y2="44.5" stroke="#38bdf8" strokeWidth="0.8" strokeDasharray="2.5 1" opacity="0.85" />
-                        <line x1="18" y1="47.5" x2="54" y2="47.5" stroke="#38bdf8" strokeWidth="0.8" strokeDasharray="2.5 1" opacity="0.85" />
-                        <line x1="17" y1="49.5" x2="55" y2="49.5" stroke="#67e8f9" strokeWidth="0.9" strokeDasharray="3 1" opacity="0.9" />
-                        
-                        {/* Glass Trackpad */}
-                        <polygon points="30,52 42,52 43,54.5 29,54.5" fill="#0a192f" stroke="#38bdf8" strokeWidth="0.7" opacity="0.95" />
-
-                        {/* 3D Laptop Display Screen with Perspective Tilt */}
-                        {/* Screen Rear Backplate */}
-                        <polygon points="19,12 53,12 54,40 18,40" fill="url(#heroLid3D)" />
-                        <polygon points="18,12 19,12 18,40 17,40" fill="#0284c7" opacity="0.8" />
-                        {/* Screen Bezel */}
-                        <polygon points="20,14 52,14 53,39 19,39" fill="#020617" />
-                        {/* Glowing Glass Display Panel */}
-                        <polygon points="22,16 50,16 51,37 21,37" fill="url(#heroScreenGlass)" />
-                        {/* Specular Diagonal Reflection Streak */}
-                        <polygon points="22,16 36,16 25,37 21,37" fill="#ffffff" opacity="0.32" />
-
-                        {/* Holographic Screen UI Elements */}
-                        <circle cx="36" cy="24" r="5" fill="none" stroke="#a5f3fc" strokeWidth="1.2" filter="drop-shadow(0 0 4px #38bdf8)" />
-                        <path d="M34 24 L35.5 25.5 L38.5 22.5" fill="none" stroke="#ffffff" strokeWidth="1.4" strokeLinecap="round" />
-                        {/* Data Telemetry Lines */}
-                        <line x1="25" y1="32" x2="38" y2="32" stroke="#67e8f9" strokeWidth="1" opacity="0.85" />
-                        <line x1="25" y1="34.5" x2="33" y2="34.5" stroke="#38bdf8" strokeWidth="0.8" opacity="0.85" />
-                        <circle cx="47" cy="32" r="1.6" fill="#38bdf8" filter="drop-shadow(0 0 3px #0284c7)" />
-
-                        {/* Floating 3D Holographic Diamond Shield Above Display */}
-                        <polygon points="36,4 41,8 36,12 31,8" fill="#06b6d4" opacity="0.8" filter="drop-shadow(0 0 6px #22d3ee)" />
-                        <line x1="36" y1="4" x2="36" y2="12" stroke="#ffffff" strokeWidth="0.7" />
-
-                        {/* 3D Spark Vertices / Floating Nodes */}
-                        <circle cx="10" cy="28" r="1.6" fill="#a5f3fc" filter="drop-shadow(0 0 4px #06b6d4)" />
-                        <circle cx="62" cy="48" r="1.6" fill="#38bdf8" filter="drop-shadow(0 0 4px #3b82f6)" />
-                        <circle cx="61" cy="22" r="1.4" fill="#c084fc" filter="drop-shadow(0 0 4px #a855f7)" />
-                        <circle cx="12" cy="52" r="1.2" fill="#38bdf8" filter="drop-shadow(0 0 3px #38bdf8)" />
-                      </svg>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Wordmark: Large F + ILLUPO with 3D FIRM Showcase & High-Fidelity Horizon */}
-                <div className="flex flex-col items-center justify-center">
+              {/* Fillupo brand and heartbeat */}
+              <div className="landing-hero-stage flex flex-col items-center justify-center gap-5 relative z-10">
+                <div className="landing-hero-brand flex flex-col items-center justify-center">
+                  <img src="/favicon.svg" alt="" className="landing-hero-logo" />
                   <div className="font-black tracking-normal text-white font-['Poppins'] flex items-baseline leading-none">
                     <span className="text-4xl sm:text-6xl font-serif italic font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-sky-300 to-blue-400 drop-shadow-[0_0_16px_rgba(6,182,212,0.6)] pr-1 leading-none select-none">
                       F
@@ -7092,27 +6985,25 @@ export default function App() {
                       ILLUPO
                     </span>
                   </div>
-
-                  {/* Signature ECG / Heartbeat Document Form Line */}
                   <div className="w-full flex items-center justify-center my-1 pointer-events-none">
-                    <HeartbeatToFormLine size="lg" />
+                    <HeartbeatToFormLine size="lg" className="landing-heartbeat" />
                   </div>
                 </div>
               </div>
 
-              {/* Main Headline with 3D Embossed Style */}
-              <h2 className="text-3xl sm:text-5xl lg:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-b from-white via-slate-100 to-slate-300 font-['Inter',sans-serif] tracking-tight leading-tight relative z-10 drop-shadow-[0_2px_10px_rgba(0,0,0,0.5)]">
+              {/* Main headline */}
+              <h2 className="landing-hero-title text-3xl sm:text-5xl lg:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-b from-white via-slate-100 to-slate-300 font-['Inter',sans-serif] tracking-tight leading-tight relative z-10 drop-shadow-[0_2px_10px_rgba(0,0,0,0.5)]">
                 {t("India's Premier Digital Service Platform", "भारत का प्रमुख डिजिटल सेवा मंच")}
               </h2>
               
               {/* Description */}
-              <p className="text-zinc-300 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed font-normal relative z-10">
+              <p className="landing-hero-description text-zinc-300 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed font-normal relative z-10">
                 {t(
                   "Connect directly with Jan Seva Kendra operators. Apply for PAN, Notary, Domicile, and certificates, with direct operator UPI details after proof approval.",
                   "जन सेवा केंद्र ऑपरेटरों से सीधे जुड़ें। पैन कार्ड, नोटरी शपथ पत्र, निवास प्रमाण पत्र और अन्य सेवाओं के लिए आवेदन करें; काम की पुष्टि के बाद ऑपरेटर की UPI जानकारी देखें।"
                 )}
               </p>
-              <div className="relative z-10 mt-4 flex w-full justify-center" aria-live="polite">
+              <div className="landing-coverage relative z-10 mt-4 flex w-full justify-center" aria-live="polite">
                 <div className="inline-flex max-w-full items-center gap-2 rounded-xl border border-cyan-600/20 bg-cyan-50/70 px-3 py-2 text-left dark:border-cyan-400/30 dark:bg-cyan-400/[0.07]">
                   <MapPin className="h-4 w-4 shrink-0 text-sky-600 dark:text-cyan-300" aria-hidden="true" />
                   <span className="min-w-0">
@@ -7134,63 +7025,40 @@ export default function App() {
                   </span>
                 </div>
               </div>
+              <div className="landing-services" aria-label={t('Available services', 'उपलब्ध सेवाएँ')}>
+                <h3>{t('Forms & Documents', 'फॉर्म और दस्तावेज़')}</h3>
+                <div className="landing-service-tile"><span aria-hidden="true">▤</span>{t('PAN', 'पैन')}</div>
+                <div className="landing-service-tile landing-service-notary"><span aria-hidden="true">✎</span>{t('Notary', 'नोटरी')}</div>
+                <div className="landing-service-tile landing-service-domicile"><span aria-hidden="true">⌂</span>{t('Domicile', 'निवास प्रमाणपत्र')}</div>
+                <div className="landing-service-tile landing-service-certificate"><span aria-hidden="true">✓</span>{t('Certificates', 'प्रमाणपत्र')}</div>
+              </div>
             </div>
           </div>
 
-          <div className="relative z-10 w-full flex justify-center text-center">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-cyan-400/30 bg-cyan-400/[0.07] text-cyan-300 text-[10px] font-black uppercase tracking-[0.18em]">
-              <Sparkles className="w-3 h-3" />
-              Why Join
-            </span>
+          <div className="landing-section-heading">
+            <h2>{t('Why Join', 'क्यों जुड़ें')}</h2>
           </div>
-          {/* 4 Cards Grid - Hyper-realistic 3D Isometric / Tactile Cards (Header removed as requested) */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 relative z-10 text-left mt-3 mb-8">
+          {/* Bento feature cards */}
+          <div className="landing-feature-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 relative z-10 text-left mt-3 mb-8">
             
             {/* Card 1: Active Users */}
-            <div className="relative p-[1.5px] rounded-2xl bg-gradient-to-b from-cyan-300/50 via-cyan-500/20 to-black/80 shadow-[0_16px_32px_-8px_rgba(0,0,0,0.9),0_4px_12px_rgba(6,182,212,0.2)] hover:shadow-[0_22px_40px_-6px_rgba(6,182,212,0.35),0_8px_16px_rgba(0,0,0,0.8)] transition-all duration-300 group hover:-translate-y-1.5 border-b-[3px] border-b-cyan-950/80">
+            <div className="landing-feature-card landing-feature-career relative p-[1.5px] rounded-2xl bg-gradient-to-b from-cyan-300/50 via-cyan-500/20 to-black/80 shadow-[0_16px_32px_-8px_rgba(0,0,0,0.9),0_4px_12px_rgba(6,182,212,0.2)] hover:shadow-[0_22px_40px_-6px_rgba(6,182,212,0.35),0_8px_16px_rgba(0,0,0,0.8)] transition-all duration-300 group hover:-translate-y-1.5 border-b-[3px] border-b-cyan-950/80">
               <div className="bg-gradient-to-b from-[#111927] to-[#080d14] rounded-2xl p-5 space-y-3 relative overflow-hidden h-full flex flex-col justify-between border-t border-t-white/20">
                 {/* Top Ambient Sheen */}
                 <div className="absolute top-0 inset-x-0 h-16 bg-gradient-to-b from-cyan-400/10 via-transparent to-transparent pointer-events-none" />
 
-                <div className="flex items-center justify-between relative z-10">
-                  <div className="w-14 h-14 sm:w-16 sm:h-16 relative shrink-0 group-hover:scale-110 transition-transform duration-300">
-                    <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow-[0_0_16px_rgba(6,182,212,0.65)]">
-                      <defs>
-                        <radialGradient id="stat3dUserGrad" cx="35%" cy="30%" r="70%">
-                          <stop offset="0%" stopColor="#a5f3fc" />
-                          <stop offset="35%" stopColor="#06b6d4" />
-                          <stop offset="75%" stopColor="#1d4ed8" />
-                          <stop offset="100%" stopColor="#020617" />
-                        </radialGradient>
-                        <linearGradient id="stat3dUserRings" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#38bdf8" />
-                          <stop offset="50%" stopColor="#6366f1" />
-                          <stop offset="100%" stopColor="#06b6d4" />
-                        </linearGradient>
-                        <linearGradient id="stat3dPlane1" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#22d3ee" stopOpacity="0.8" />
-                          <stop offset="100%" stopColor="#1e40af" stopOpacity="0.2" />
-                        </linearGradient>
-                      </defs>
-                      <polygon points="50,78 86,64 50,52 14,64" fill="url(#stat3dPlane1)" stroke="#38bdf8" strokeWidth="1" opacity="0.6" />
-                      <polygon points="50,84 86,70 86,64 50,78 14,64 14,70" fill="#0c4a6e" opacity="0.8" />
-                      <ellipse cx="50" cy="46" rx="44" ry="18" fill="none" stroke="url(#stat3dUserRings)" strokeWidth="1.6" strokeDasharray="3 2" transform="rotate(-20 50 46)" />
-                      <ellipse cx="50" cy="46" rx="42" ry="16" fill="none" stroke="url(#stat3dUserRings)" strokeWidth="1.4" transform="rotate(35 50 46)" />
-                      <polygon points="50,16 78,28 78,56 50,70 22,56 22,28" fill="url(#stat3dUserGrad)" filter="drop-shadow(0 0 10px rgba(6,182,212,0.7))" />
-                      <polygon points="50,20 72,30 72,52 50,64 28,52 28,30" fill="#082f49" opacity="0.6" />
-                      <path d="M50 22 L70 31 L50 44 L30 31 Z" fill="#ffffff" opacity="0.35" />
-                      <circle cx="50" cy="38" r="6.5" fill="#ffffff" filter="drop-shadow(0 0 6px #38bdf8)" />
-                      <path d="M40 54 C40 47, 60 47, 60 54 Z" fill="#ffffff" opacity="0.95" />
-                      <circle cx="70" cy="30" r="3" fill="#67e8f9" filter="drop-shadow(0 0 4px #22d3ee)" />
-                      <circle cx="30" cy="62" r="2.5" fill="#38bdf8" />
-                      <circle cx="68" cy="58" r="2" fill="#818cf8" />
-                    </svg>
-                  </div>
+                <div className="landing-feature-art flex items-center justify-between relative z-10">
+                  <span className="landing-feature-glyph" aria-hidden="true">✦</span>
 
 
                 </div>
 
                 <div className="relative z-10">
+                  <div className="landing-career-chips">
+                    <span>{t('Compliance score', 'अनुपालन स्कोर')}</span>
+                    <span>{t('Earn badges', 'बैज पाएँ')}</span>
+                    <span>{t('Order network priority', 'ऑर्डर नेटवर्क प्राथमिकता')}</span>
+                  </div>
                   <p className="text-sm font-black text-white leading-snug">Career Growth</p>
                   <p className="mt-1 text-[11px] leading-relaxed text-slate-400">Build your compliance score, earn badges and get priority in the order network.</p>
                 </div>
@@ -7200,45 +7068,12 @@ export default function App() {
             </div>
 
             {/* Card 2: Successfully Submitted Forms */}
-            <div className="relative p-[1.5px] rounded-2xl bg-gradient-to-b from-emerald-300/50 via-emerald-500/20 to-black/80 shadow-[0_16px_32px_-8px_rgba(0,0,0,0.9),0_4px_12px_rgba(16,185,129,0.2)] hover:shadow-[0_22px_40px_-6px_rgba(16,185,129,0.35),0_8px_16px_rgba(0,0,0,0.8)] transition-all duration-300 group hover:-translate-y-1.5 border-b-[3px] border-b-emerald-950/80">
+            <div className="landing-feature-card landing-feature-screen relative p-[1.5px] rounded-2xl bg-gradient-to-b from-emerald-300/50 via-emerald-500/20 to-black/80 shadow-[0_16px_32px_-8px_rgba(0,0,0,0.9),0_4px_12px_rgba(16,185,129,0.2)] hover:shadow-[0_22px_40px_-6px_rgba(16,185,129,0.35),0_8px_16px_rgba(0,0,0,0.8)] transition-all duration-300 group hover:-translate-y-1.5 border-b-[3px] border-b-emerald-950/80">
               <div className="bg-gradient-to-b from-[#111927] to-[#080d14] rounded-2xl p-5 space-y-3 relative overflow-hidden h-full flex flex-col justify-between border-t border-t-white/20">
                 <div className="absolute top-0 inset-x-0 h-16 bg-gradient-to-b from-emerald-400/10 via-transparent to-transparent pointer-events-none" />
 
-                <div className="flex items-center justify-between relative z-10">
-                  <div className="w-14 h-14 sm:w-16 sm:h-16 relative shrink-0 group-hover:scale-110 transition-transform duration-300">
-                    <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow-[0_0_16px_rgba(16,185,129,0.65)]">
-                      <defs>
-                        <radialGradient id="stat3dDocGrad" cx="35%" cy="30%" r="70%">
-                          <stop offset="0%" stopColor="#a7f3d0" />
-                          <stop offset="35%" stopColor="#10b981" />
-                          <stop offset="75%" stopColor="#047857" />
-                          <stop offset="100%" stopColor="#022c22" />
-                        </radialGradient>
-                        <linearGradient id="stat3dDocRings" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#34d399" />
-                          <stop offset="50%" stopColor="#06b6d4" />
-                          <stop offset="100%" stopColor="#10b981" />
-                        </linearGradient>
-                        <linearGradient id="stat3dPlane2" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#34d399" stopOpacity="0.8" />
-                          <stop offset="100%" stopColor="#064e3b" stopOpacity="0.2" />
-                        </linearGradient>
-                      </defs>
-                      <polygon points="50,78 86,64 50,52 14,64" fill="url(#stat3dPlane2)" stroke="#34d399" strokeWidth="1" opacity="0.6" />
-                      <polygon points="50,84 86,70 86,64 50,78 14,64 14,70" fill="#064e3b" opacity="0.8" />
-                      <ellipse cx="50" cy="46" rx="44" ry="18" fill="none" stroke="url(#stat3dDocRings)" strokeWidth="1.6" strokeDasharray="3 2" transform="rotate(-20 50 46)" />
-                      <ellipse cx="50" cy="46" rx="42" ry="16" fill="none" stroke="url(#stat3dDocRings)" strokeWidth="1.4" transform="rotate(35 50 46)" />
-                      <polygon points="50,14 78,28 50,44 22,28" fill="url(#stat3dDocGrad)" filter="drop-shadow(0 0 10px rgba(16,185,129,0.7))" />
-                      <polygon points="22,28 50,44 50,68 22,52" fill="#065f46" />
-                      <polygon points="78,28 50,44 50,68 78,52" fill="#044e39" />
-                      <polygon points="50,18 72,29 50,40 28,29" fill="#ffffff" opacity="0.35" />
-                      <circle cx="50" cy="44" r="9" fill="#ecfdf5" filter="drop-shadow(0 0 8px rgba(52,211,153,0.9))" />
-                      <path d="M46 44 L49 47 L55 41" fill="none" stroke="#047857" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-                      <circle cx="72" cy="32" r="3" fill="#6ee7b7" filter="drop-shadow(0 0 4px #10b981)" />
-                      <circle cx="28" cy="62" r="2.5" fill="#34d399" />
-                      <circle cx="70" cy="58" r="2" fill="#a7f3d0" />
-                    </svg>
-                  </div>
+                <div className="landing-feature-art flex items-center justify-between relative z-10">
+                  <span className="landing-feature-glyph" aria-hidden="true">▣</span>
 
 
                 </div>
@@ -7253,46 +7088,12 @@ export default function App() {
             </div>
 
             {/* Card 3: Active Jan Seva Kendras */}
-            <div className="relative p-[1.5px] rounded-2xl bg-gradient-to-b from-amber-300/50 via-amber-500/20 to-black/80 shadow-[0_16px_32px_-8px_rgba(0,0,0,0.9),0_4px_12px_rgba(245,158,11,0.2)] hover:shadow-[0_22px_40px_-6px_rgba(245,158,11,0.35),0_8px_16px_rgba(0,0,0,0.8)] transition-all duration-300 group hover:-translate-y-1.5 border-b-[3px] border-b-amber-950/80">
+            <div className="landing-feature-card landing-feature-earning relative p-[1.5px] rounded-2xl bg-gradient-to-b from-amber-300/50 via-amber-500/20 to-black/80 shadow-[0_16px_32px_-8px_rgba(0,0,0,0.9),0_4px_12px_rgba(245,158,11,0.2)] hover:shadow-[0_22px_40px_-6px_rgba(245,158,11,0.35),0_8px_16px_rgba(0,0,0,0.8)] transition-all duration-300 group hover:-translate-y-1.5 border-b-[3px] border-b-amber-950/80">
               <div className="bg-gradient-to-b from-[#111927] to-[#080d14] rounded-2xl p-5 space-y-3 relative overflow-hidden h-full flex flex-col justify-between border-t border-t-white/20">
                 <div className="absolute top-0 inset-x-0 h-16 bg-gradient-to-b from-amber-400/10 via-transparent to-transparent pointer-events-none" />
 
-                <div className="flex items-center justify-between relative z-10">
-                  <div className="w-14 h-14 sm:w-16 sm:h-16 relative shrink-0 group-hover:scale-110 transition-transform duration-300">
-                    <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow-[0_0_16px_rgba(245,158,11,0.65)]">
-                      <defs>
-                        <radialGradient id="stat3dKioskGrad" cx="35%" cy="30%" r="70%">
-                          <stop offset="0%" stopColor="#fef3c7" />
-                          <stop offset="35%" stopColor="#fbbf24" />
-                          <stop offset="75%" stopColor="#d97706" />
-                          <stop offset="100%" stopColor="#451a03" />
-                        </radialGradient>
-                        <linearGradient id="stat3dKioskRings" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#fde68a" />
-                          <stop offset="50%" stopColor="#f59e0b" />
-                          <stop offset="100%" stopColor="#ea580c" />
-                        </linearGradient>
-                        <linearGradient id="stat3dPlane3" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#fbbf24" stopOpacity="0.8" />
-                          <stop offset="100%" stopColor="#78350f" stopOpacity="0.2" />
-                        </linearGradient>
-                      </defs>
-                      <polygon points="50,80 86,65 50,53 14,65" fill="url(#stat3dPlane3)" stroke="#fbbf24" strokeWidth="1" opacity="0.6" />
-                      <polygon points="50,86 86,71 86,65 50,80 14,65 14,71" fill="#78350f" opacity="0.8" />
-                      <ellipse cx="50" cy="46" rx="44" ry="18" fill="none" stroke="url(#stat3dKioskRings)" strokeWidth="1.6" strokeDasharray="3 2" transform="rotate(-22 50 46)" />
-                      <ellipse cx="50" cy="46" rx="42" ry="16" fill="none" stroke="url(#stat3dKioskRings)" strokeWidth="1.4" transform="rotate(35 50 46)" />
-                      <polygon points="50,14 80,30 50,48 20,30" fill="url(#stat3dKioskGrad)" filter="drop-shadow(0 0 10px rgba(245,158,11,0.7))" />
-                      <polygon points="20,30 50,48 50,68 20,50" fill="#92400e" />
-                      <polygon points="80,30 50,48 50,68 80,50" fill="#78350f" />
-                      <polygon points="50,18 72,30 50,42 28,30" fill="#ffffff" opacity="0.35" />
-                      <circle cx="50" cy="34" r="7" fill="#fef3c7" filter="drop-shadow(0 0 8px rgba(254,243,199,0.9))" />
-                      <rect x="47" y="31" width="6" height="6" rx="1.5" fill="#b45309" />
-                      <circle cx="50" cy="8" r="4.5" fill="#fde68a" filter="drop-shadow(0 0 6px #f59e0b)" />
-                      <line x1="50" y1="8" x2="50" y2="14" stroke="#fcd34d" strokeWidth="2" />
-                      <circle cx="76" cy="60" r="2.5" fill="#fde68a" />
-                      <circle cx="24" cy="60" r="2.5" fill="#f59e0b" />
-                    </svg>
-                  </div>
+                <div className="landing-feature-art flex items-center justify-between relative z-10">
+                  <span className="landing-feature-glyph" aria-hidden="true">₹</span>
 
 
                 </div>
@@ -7307,44 +7108,12 @@ export default function App() {
             </div>
 
             {/* Card 4: Connected Members */}
-            <div className="relative p-[1.5px] rounded-2xl bg-gradient-to-b from-purple-300/50 via-purple-500/20 to-black/80 shadow-[0_16px_32px_-8px_rgba(0,0,0,0.9),0_4px_12px_rgba(168,85,247,0.2)] hover:shadow-[0_22px_40px_-6px_rgba(168,85,247,0.35),0_8px_16px_rgba(0,0,0,0.8)] transition-all duration-300 group hover:-translate-y-1.5 border-b-[3px] border-b-purple-950/80">
+            <div className="landing-feature-card landing-feature-secure relative p-[1.5px] rounded-2xl bg-gradient-to-b from-purple-300/50 via-purple-500/20 to-black/80 shadow-[0_16px_32px_-8px_rgba(0,0,0,0.9),0_4px_12px_rgba(168,85,247,0.2)] hover:shadow-[0_22px_40px_-6px_rgba(168,85,247,0.35),0_8px_16px_rgba(0,0,0,0.8)] transition-all duration-300 group hover:-translate-y-1.5 border-b-[3px] border-b-purple-950/80">
               <div className="bg-gradient-to-b from-[#111927] to-[#080d14] rounded-2xl p-5 space-y-3 relative overflow-hidden h-full flex flex-col justify-between border-t border-t-white/20">
                 <div className="absolute top-0 inset-x-0 h-16 bg-gradient-to-b from-purple-400/10 via-transparent to-transparent pointer-events-none" />
 
-                <div className="flex items-center justify-between relative z-10">
-                  <div className="w-14 h-14 sm:w-16 sm:h-16 relative shrink-0 group-hover:scale-110 transition-transform duration-300">
-                    <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow-[0_0_16px_rgba(168,85,247,0.65)]">
-                      <defs>
-                        <radialGradient id="stat3dMemberGrad" cx="35%" cy="30%" r="70%">
-                          <stop offset="0%" stopColor="#f3e8ff" />
-                          <stop offset="35%" stopColor="#c084fc" />
-                          <stop offset="70%" stopColor="#7e22ce" />
-                          <stop offset="100%" stopColor="#2e1065" />
-                        </radialGradient>
-                        <linearGradient id="stat3dMemberRings" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#d8b4fe" />
-                          <stop offset="50%" stopColor="#a855f7" />
-                          <stop offset="100%" stopColor="#6366f1" />
-                        </linearGradient>
-                        <linearGradient id="stat3dPlane4" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#c084fc" stopOpacity="0.8" />
-                          <stop offset="100%" stopColor="#3b0764" stopOpacity="0.2" />
-                        </linearGradient>
-                      </defs>
-                      <polygon points="50,82 86,66 50,54 14,66" fill="url(#stat3dPlane4)" stroke="#a855f7" strokeWidth="1" opacity="0.6" />
-                      <polygon points="50,88 86,72 86,66 50,82 14,66 14,72" fill="#3b0764" opacity="0.8" />
-                      <ellipse cx="50" cy="46" rx="44" ry="18" fill="none" stroke="url(#stat3dMemberRings)" strokeWidth="1.6" strokeDasharray="3 2" transform="rotate(-25 50 46)" />
-                      <ellipse cx="50" cy="46" rx="42" ry="16" fill="none" stroke="url(#stat3dMemberRings)" strokeWidth="1.4" transform="rotate(35 50 46)" />
-                      <polygon points="50,14 80,36 50,56 20,36" fill="url(#stat3dMemberGrad)" filter="drop-shadow(0 0 10px rgba(168,85,247,0.7))" />
-                      <polygon points="20,36 50,56 50,72 20,52" fill="#581c87" />
-                      <polygon points="80,36 50,56 50,72 80,52" fill="#3b0764" />
-                      <polygon points="50,18 72,36 50,48 28,36" fill="#ffffff" opacity="0.35" />
-                      <circle cx="50" cy="36" r="7.5" fill="#f3e8ff" filter="drop-shadow(0 0 8px rgba(233,213,255,0.9))" />
-                      <path d="M50 31 L51.5 34.5 L55 35 L52.5 37.5 L53 41 L50 39 L47 41 L47.5 37.5 L45 35 L48.5 34.5 Z" fill="#7e22ce" />
-                      <circle cx="78" cy="62" r="2.5" fill="#e9d5ff" />
-                      <circle cx="22" cy="62" r="2.5" fill="#c084fc" />
-                    </svg>
-                  </div>
+                <div className="landing-feature-art flex items-center justify-between relative z-10">
+                  <span className="landing-feature-glyph" aria-hidden="true">✓</span>
 
 
                 </div>
@@ -7361,14 +7130,14 @@ export default function App() {
           </div>
 
           {/* PHOTO & PDF TOOLS CARD (9 tools, lazy-loaded on click, no login, no upload) */}
-          <div id="photo-pdf-tools" className="mx-auto w-full max-w-4xl scroll-mt-24 text-left">
+          <div id="photo-pdf-tools" className="landing-tools mx-auto w-full max-w-4xl scroll-mt-24 text-left">
             <button
               type="button"
               onClick={() => setIsToolsHubOpen(value => !value)}
               aria-expanded={isToolsHubOpen}
-              className="group relative w-full overflow-hidden rounded-2xl border border-fuchsia-400/30 bg-gradient-to-r from-fuchsia-500/10 via-purple-500/5 to-slate-900/80 p-[1.5px] shadow-[0_14px_34px_-18px_rgba(217,70,239,0.55)] transition-all hover:-translate-y-0.5 hover:border-fuchsia-300/60"
+              className="landing-tools-button group relative w-full overflow-hidden rounded-2xl border border-fuchsia-400/30 bg-gradient-to-r from-fuchsia-500/10 via-purple-500/5 to-slate-900/80 p-[1.5px] shadow-[0_14px_34px_-18px_rgba(217,70,239,0.55)] transition-all hover:-translate-y-0.5 hover:border-fuchsia-300/60"
             >
-              <span className="flex w-full flex-col items-start gap-3 rounded-2xl bg-[#0A0D16]/95 p-4 sm:flex-row sm:items-center sm:p-5">
+              <span className="landing-tools-content flex w-full flex-col items-start gap-3 rounded-2xl bg-[#0A0D16]/95 p-4 sm:flex-row sm:items-center sm:p-5">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-fuchsia-400/30 bg-fuchsia-500/15 text-fuchsia-300">
                   <Sparkles className="h-5 w-5" />
                 </span>
@@ -7413,330 +7182,16 @@ export default function App() {
           {/* ========================================================================= */}
           {/* 3 LARGE ULTRA-PREMIUM PORTAL ACCESS CARDS (CUTTING-EDGE UI/UX)            */}
           {/* ========================================================================= */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-left">
+          <div className="landing-portals grid grid-cols-1 md:grid-cols-3 gap-8 text-left">
             
             {/* PORTAL 1: Citizen / Client Portal */}
-            <div className="relative p-[2px] rounded-3xl bg-gradient-to-b from-cyan-400/80 via-blue-500/40 to-indigo-600/60 hover:from-cyan-300 hover:via-sky-400 hover:to-indigo-400 shadow-[0_20px_50px_-10px_rgba(6,182,212,0.25)] hover:shadow-[0_25px_60px_-10px_rgba(6,182,212,0.45)] transition-all duration-500 group hover:-translate-y-2.5 flex flex-col justify-between">
+            <div className="landing-portal-card landing-portal-citizen relative p-[2px] rounded-3xl bg-gradient-to-b from-cyan-400/80 via-blue-500/40 to-indigo-600/60 hover:from-cyan-300 hover:via-sky-400 hover:to-indigo-400 shadow-[0_20px_50px_-10px_rgba(6,182,212,0.25)] hover:shadow-[0_25px_60px_-10px_rgba(6,182,212,0.45)] transition-all duration-500 group hover:-translate-y-2.5 flex flex-col justify-between">
               
-              {/* 1. DEDICATED 3D SVG IMAGE SHOWCASE (CHILD 1 OF PORTAL 1) */}
-              <div 
-                className="relative w-full rounded-t-[22px] bg-gradient-to-b from-[#0c1628]/98 via-[#08101d]/98 to-[#040812]/98 backdrop-blur-2xl p-6 sm:p-7 flex flex-col items-center justify-center overflow-hidden border-t-2 border-t-cyan-300/80 border-b border-b-cyan-500/20 shadow-[inset_0_2px_4px_rgba(255,255,255,0.3),inset_0_-10px_20px_rgba(0,0,0,0.8),0_20px_40px_-10px_rgba(6,182,212,0.35)] [perspective:1200px]"
-                style={{ transformStyle: 'preserve-3d' }}
-              >
-                {/* 3D Top Chamfer Specular Edge Highlight */}
-                <div className="absolute top-0 left-6 right-6 h-[2px] bg-gradient-to-r from-transparent via-cyan-200 to-transparent blur-[0.5px] pointer-events-none z-30" />
-
-                {/* 3D Isometric Cyber Grid Floor in Background */}
-                <div className="absolute inset-0 pointer-events-none overflow-hidden opacity-30">
-                  <div 
-                    className="absolute -bottom-10 -left-20 -right-20 h-64 origin-bottom"
-                    style={{
-                      transform: 'perspective(400px) rotateX(62deg)',
-                      backgroundImage: `
-                        linear-gradient(to right, rgba(34,211,238,0.25) 1px, transparent 1px),
-                        linear-gradient(to bottom, rgba(34,211,238,0.25) 1px, transparent 1px)
-                      `,
-                      backgroundSize: '24px 24px',
-                      maskImage: 'linear-gradient(to top, rgba(0,0,0,1) 30%, transparent 95%)',
-                      WebkitMaskImage: 'linear-gradient(to top, rgba(0,0,0,1) 30%, transparent 95%)'
-                    }}
-                  />
-                </div>
-
-                {/* Ambient 3D Volumetric Depth Aura Glows */}
-                <div className="absolute -top-20 -left-20 w-56 h-56 bg-cyan-500/30 rounded-full blur-3xl pointer-events-none group-hover:scale-130 transition-transform duration-700" />
-                <div className="absolute -bottom-16 -right-16 w-52 h-52 bg-blue-600/25 rounded-full blur-3xl pointer-events-none group-hover:scale-120 transition-transform duration-700" />
-                <div className="absolute top-0 inset-x-0 h-40 bg-gradient-to-b from-cyan-400/20 via-blue-500/5 to-transparent pointer-events-none" />
-
-
-
-                {/* ULTRA-HD 3D HOLOGRAPHIC STAGE (INTERACTIVE 3D PERSPECTIVE TILT) */}
-                <div 
-                  className="w-full py-2 flex items-center justify-center relative transition-transform duration-500 ease-out group-hover:[transform:rotateX(8deg)_rotateY(-6deg)_scale(1.05)]"
-                  style={{ transformStyle: 'preserve-3d' }}
-                >
-                  <div className="w-44 h-44 sm:w-48 sm:h-48 relative flex items-center justify-center">
-                    {/* Multi-layered 3D Volumetric Aura Glow */}
-                    <div className="absolute inset-0 bg-gradient-to-tr from-cyan-400/50 via-sky-500/35 to-indigo-600/50 rounded-full blur-2xl pointer-events-none group-hover:blur-3xl transition-all" />
-                    <div className="absolute inset-2 bg-gradient-to-b from-cyan-300/30 to-blue-600/30 rounded-full blur-xl pointer-events-none animate-pulse" />
-
-
-
-
-
-                    {/* MASTER 3D SVG PHOTO / ISOMETRIC SMART ID CARD SHOWCASE */}
-                    <svg viewBox="0 0 220 200" className="w-full h-full relative z-20 drop-shadow-[0_20px_45px_rgba(6,182,212,0.9)]">
-                      <defs>
-                        {/* 3D Glow Filter */}
-                        <filter id="cit3dGlow" x="-30%" y="-30%" width="160%" height="160%">
-                          <feGaussianBlur stdDeviation="2.5" result="blur" />
-                          <feMerge>
-                            <feMergeNode in="blur" />
-                            <feMergeNode in="SourceGraphic" />
-                          </feMerge>
-                        </filter>
-
-                        {/* Ground Depth Shadow Filter */}
-                        <filter id="cit3dFloorBlur" x="-30%" y="-30%" width="160%" height="160%">
-                          <feGaussianBlur stdDeviation="5" />
-                        </filter>
-
-                        {/* Volumetric Hologram Light Cone */}
-                        <linearGradient id="cit3dHoloCone" x1="50%" y1="100%" x2="50%" y2="0%">
-                          <stop offset="0%" stopColor="#22d3ee" stopOpacity="0.6" />
-                          <stop offset="40%" stopColor="#0ea5e9" stopOpacity="0.25" />
-                          <stop offset="80%" stopColor="#6366f1" stopOpacity="0.1" />
-                          <stop offset="100%" stopColor="#a855f7" stopOpacity="0" />
-                        </linearGradient>
-
-                        {/* 3D Pedestal Stage Gradients */}
-                        <linearGradient id="citPedRim" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#67e8f9" />
-                          <stop offset="25%" stopColor="#0284c7" />
-                          <stop offset="70%" stopColor="#033d6b" />
-                          <stop offset="100%" stopColor="#011424" />
-                        </linearGradient>
-                        <radialGradient id="citPedStage" cx="50%" cy="35%" r="65%">
-                          <stop offset="0%" stopColor="#2563eb" />
-                          <stop offset="35%" stopColor="#0e3a6c" />
-                          <stop offset="75%" stopColor="#051a30" />
-                          <stop offset="100%" stopColor="#020812" />
-                        </radialGradient>
-
-                        {/* 3D Smart Card Isometric Face */}
-                        <linearGradient id="citCardGlassFace" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#38bdf8" />
-                          <stop offset="18%" stopColor="#0284c7" />
-                          <stop offset="55%" stopColor="#0f2b48" />
-                          <stop offset="100%" stopColor="#041220" />
-                        </linearGradient>
-
-                        {/* 3D Extruded Slab Walls (Physical Depth) */}
-                        <linearGradient id="citCardWallRight" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#0369a1" />
-                          <stop offset="50%" stopColor="#082f49" />
-                          <stop offset="100%" stopColor="#020d1c" />
-                        </linearGradient>
-                        <linearGradient id="citCardWallBottom" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#0c4a6e" />
-                          <stop offset="60%" stopColor="#031f38" />
-                          <stop offset="100%" stopColor="#010914" />
-                        </linearGradient>
-
-                        {/* 3D Gold Contact Microchip */}
-                        <linearGradient id="citGoldChip3D" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#fef08a" />
-                          <stop offset="30%" stopColor="#facc15" />
-                          <stop offset="70%" stopColor="#ca8a04" />
-                          <stop offset="100%" stopColor="#713f12" />
-                        </linearGradient>
-
-                        {/* Floating Certificate Parchment */}
-                        <linearGradient id="citPaperFace" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#ffffff" />
-                          <stop offset="35%" stopColor="#bae6fd" />
-                          <stop offset="85%" stopColor="#38bdf8" />
-                          <stop offset="100%" stopColor="#0369a1" />
-                        </linearGradient>
-                        <linearGradient id="citGoldWaxSeal" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#fef08a" />
-                          <stop offset="45%" stopColor="#eab308" />
-                          <stop offset="80%" stopColor="#a16207" />
-                          <stop offset="100%" stopColor="#713f12" />
-                        </linearGradient>
-
-                        {/* Diamond Escrow Shield 3D Facets */}
-                        <linearGradient id="citShieldFacetTop" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#ffffff" />
-                          <stop offset="45%" stopColor="#67e8f9" />
-                          <stop offset="100%" stopColor="#0284c7" />
-                        </linearGradient>
-                        <linearGradient id="citShieldFacetLeft" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#38bdf8" />
-                          <stop offset="70%" stopColor="#0369a1" />
-                          <stop offset="100%" stopColor="#082f49" />
-                        </linearGradient>
-                        <linearGradient id="citShieldFacetRight" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#a5f3fc" />
-                          <stop offset="60%" stopColor="#0284c7" />
-                          <stop offset="100%" stopColor="#0c4a6e" />
-                        </linearGradient>
-                        <linearGradient id="citShieldFacetBottom" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#0284c7" />
-                          <stop offset="60%" stopColor="#082f49" />
-                          <stop offset="100%" stopColor="#021424" />
-                        </linearGradient>
-
-                        {/* Gyro Orbits */}
-                        <linearGradient id="citOrbitGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#22d3ee" />
-                          <stop offset="50%" stopColor="#818cf8" />
-                          <stop offset="100%" stopColor="#38bdf8" />
-                        </linearGradient>
-                        <linearGradient id="citOrbitGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#a5f3fc" />
-                          <stop offset="50%" stopColor="#38bdf8" />
-                          <stop offset="100%" stopColor="#6366f1" />
-                        </linearGradient>
-
-                        {/* Chrome Specular Spheres */}
-                        <radialGradient id="citChromeSat1" cx="35%" cy="30%" r="70%">
-                          <stop offset="0%" stopColor="#ffffff" />
-                          <stop offset="35%" stopColor="#38bdf8" />
-                          <stop offset="75%" stopColor="#0284c7" />
-                          <stop offset="100%" stopColor="#082f49" />
-                        </radialGradient>
-                        <radialGradient id="citChromeSat2" cx="35%" cy="30%" r="70%">
-                          <stop offset="0%" stopColor="#f3e8ff" />
-                          <stop offset="40%" stopColor="#c084fc" />
-                          <stop offset="80%" stopColor="#7e22ce" />
-                          <stop offset="100%" stopColor="#2e1065" />
-                        </radialGradient>
-                      </defs>
-
-                      {/* 1. 3D CYBER PEDESTAL & VOLUMETRIC STAGE */}
-                      {/* Ground Floor Deep Shadow */}
-                      <ellipse cx="110" cy="180" rx="84" ry="17" fill="#000000" opacity="0.85" filter="url(#cit3dFloorBlur)" />
-
-                      {/* Pedestal Extrusion Wall (Thickness) */}
-                      <path d="M40 164 C40 178 180 178 180 164 L180 172 C180 186 40 186 40 172 Z" fill="url(#citPedRim)" />
-
-                      {/* Pedestal Top Disc */}
-                      <ellipse cx="110" cy="164" rx="70" ry="14" fill="url(#citPedStage)" stroke="#38bdf8" strokeWidth="1.6" />
-                      <ellipse cx="110" cy="164" rx="60" ry="11" fill="none" stroke="#22d3ee" strokeWidth="1.2" strokeDasharray="5 3" />
-                      <ellipse cx="110" cy="164" rx="44" ry="8" fill="none" stroke="#67e8f9" strokeWidth="0.9" opacity="0.75" />
-
-                      {/* Volumetric Hologram Projection Light Cone */}
-                      <polygon points="62,164 158,164 195,35 25,35" fill="url(#cit3dHoloCone)" />
-
-                      {/* Gyroscopic Orbit Ring 1 (Back segment) */}
-                      <ellipse cx="110" cy="100" rx="92" ry="35" fill="none" stroke="url(#citOrbitGrad1)" strokeWidth="1.8" strokeDasharray="6 3" transform="rotate(-24 110 100)" />
-
-                      {/* 2. FLOATING 3D GOVERNMENT CERTIFICATE (BACKGROUND SLAB) */}
-                      <g opacity="0.95">
-                        {/* Certificate Shadow */}
-                        <polygon points="52,42 128,26 116,104 40,120" fill="#000000" opacity="0.45" filter="url(#cit3dFloorBlur)" />
-                        {/* Certificate Extruded Wall */}
-                        <polygon points="128,26 133,29 121,107 116,104" fill="#0369a1" />
-                        <polygon points="40,120 45,123 121,107 116,104" fill="#082f49" />
-                        {/* Certificate Face */}
-                        <polygon points="52,42 128,26 116,104 40,120" fill="url(#citPaperFace)" stroke="#e0f2fe" strokeWidth="1.4" />
-                        {/* Folded 3D Corner at Top Right */}
-                        <polygon points="118,28 128,26 119,38" fill="#0369a1" />
-                        <polygon points="118,28 119,38 108,36" fill="#e0f2fe" stroke="#38bdf8" strokeWidth="0.8" />
-                        {/* Header Banner */}
-                        <polygon points="54,48 110,36 108,46 52,58" fill="#ffffff" opacity="0.7" />
-                        {/* Content lines */}
-                        <line x1="54" y1="64" x2="105" y2="53" stroke="#e0f2fe" strokeWidth="1.6" strokeLinecap="round" />
-                        <line x1="52" y1="72" x2="100" y2="62" stroke="#bae6fd" strokeWidth="1.4" strokeLinecap="round" />
-                        <line x1="50" y1="80" x2="92" y2="71" stroke="#7dd3fc" strokeWidth="1.3" strokeLinecap="round" />
-                        {/* Removed Verified Stamp Ribbon & Seal as requested */}
-
-                      </g>
-
-                      {/* 3. HERO 3D ISOMETRIC CITIZEN SMART ID CARD (CENTERPIECE) */}
-                      <g>
-                        {/* Card Cast Shadow on Pedestal */}
-                        <polygon points="76,160 158,168 136,177 54,168" fill="#000000" opacity="0.65" filter="url(#cit3dFloorBlur)" />
-
-                        {/* Extruded 3D Slab Thickness: Right Edge Bevel */}
-                        <polygon points="160,56 169,61 149,143 140,138" fill="url(#citCardWallRight)" stroke="#0284c7" strokeWidth="0.9" />
-                        {/* Extruded 3D Slab Thickness: Bottom Edge Bevel */}
-                        <polygon points="76,120 85,125 149,143 140,138" fill="url(#citCardWallBottom)" stroke="#0c4a6e" strokeWidth="0.9" />
-
-                        {/* Card Front Isometric Face */}
-                        <polygon points="96,38 160,56 140,138 76,120" fill="url(#citCardGlassFace)" stroke="#38bdf8" strokeWidth="2" />
-
-                        {/* Chamfer Specular Edge Highlight Reflections */}
-                        <line x1="96" y1="38" x2="160" y2="56" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" />
-                        <line x1="96" y1="38" x2="76" y2="120" stroke="#a5f3fc" strokeWidth="2" strokeLinecap="round" />
-
-                        {/* Diagonal Glossy Glass Sheen Streak */}
-                        <polygon points="112,42 142,50 115,131 85,123" fill="#ffffff" opacity="0.28" />
-
-                        {/* National Indian Tricolor Accent Ribbon (Top Header) */}
-                        <polygon points="102,44 112,46.8 110.5,50.8 100.5,48" fill="#f97316" />
-                        <polygon points="111.5,46.7 121.5,49.5 120,53.5 110,50.7" fill="#ffffff" />
-                        <polygon points="121,49.4 131,52.2 129.5,56.2 119.5,53.4" fill="#22c55e" />
-                        {/* Navy Chakra Dot */}
-                        <circle cx="115.5" cy="50" r="1.4" fill="#1e3a8a" />
-
-                        {/* 3D Gold Contact Microchip with Etched Bus Traces */}
-                        <polygon points="94,62 114,68 108,84 88,78" fill="url(#citGoldChip3D)" stroke="#fef08a" strokeWidth="1.2" filter="drop-shadow(0 2px 5px rgba(0,0,0,0.6))" />
-                        <polygon points="114,68 117,70.5 111,86.5 108,84" fill="#854d0e" />
-                        {/* Chip internal bus cuts */}
-                        <line x1="97" y1="65" x2="97" y2="81" stroke="#713f12" strokeWidth="0.9" />
-                        <line x1="105" y1="67.5" x2="105" y2="83.5" stroke="#713f12" strokeWidth="0.9" />
-                        <line x1="90" y1="73" x2="112" y2="79" stroke="#713f12" strokeWidth="0.9" />
-
-                        {/* Biometric Hologram Radar & Laser Scanner Window */}
-                        <polygon points="122,76 148,84 142,108 116,100" fill="#03162b" stroke="#22d3ee" strokeWidth="1.3" />
-                        {/* Biometric Radar Rings */}
-                        <circle cx="132" cy="92" r="7.8" fill="none" stroke="#38bdf8" strokeWidth="1.1" strokeDasharray="3 1.5" />
-                        <circle cx="132" cy="92" r="4.5" fill="none" stroke="#22d3ee" strokeWidth="1.2" />
-                        <circle cx="132" cy="92" r="2" fill="#a5f3fc" />
-                        {/* Glowing Laser Scan Bar */}
-                        <line x1="118" y1="92" x2="146" y2="99" stroke="#67e8f9" strokeWidth="2" strokeLinecap="round" filter="url(#cit3dGlow)" />
-
-                        {/* Embossed Smart Card Typography Tracks */}
-                        <line x1="90" y1="94" x2="112" y2="100" stroke="#f0f9ff" strokeWidth="2.2" strokeLinecap="round" />
-                        <line x1="88" y1="102" x2="108" y2="107.5" stroke="#93c5fd" strokeWidth="1.8" strokeLinecap="round" />
-                        <line x1="86" y1="110" x2="128" y2="121" stroke="#38bdf8" strokeWidth="1.3" strokeDasharray="3.5 2" opacity="0.9" />
-
-                        {/* Contactless RFID / NFC Glowing Waves */}
-                        <path d="M138,62 C141,63.5 143,66.5 143,70" fill="none" stroke="#67e8f9" strokeWidth="1.6" strokeLinecap="round" />
-                        <path d="M142,59 C146,61 148,65 148,70" fill="none" stroke="#38bdf8" strokeWidth="1.5" strokeLinecap="round" opacity="0.85" />
-                      </g>
-
-                      {/* 4. FOREGROUND 3D FACETED DIAMOND ESCROW SECURITY CREST */}
-                      <g>
-                        {/* Crest Cast Shadow */}
-                        <polygon points="46,70 76,70 66,114 36,114" fill="#000000" opacity="0.4" filter="url(#cit3dFloorBlur)" />
-
-                        {/* Top Facet (Specular Bright) */}
-                        <polygon points="56,52 32,68 56,86 56,52" fill="url(#citShieldFacetTop)" stroke="#ffffff" strokeWidth="1.1" />
-                        {/* Left Facet */}
-                        <polygon points="32,68 36,92 56,110 56,86 32,68" fill="url(#citShieldFacetLeft)" stroke="#38bdf8" strokeWidth="1.1" />
-                        {/* Right Facet */}
-                        <polygon points="56,52 80,68 56,86 56,52" fill="url(#citShieldFacetRight)" stroke="#38bdf8" strokeWidth="1.1" />
-                        {/* Bottom-Right Facet (Deep Shade) */}
-                        <polygon points="80,68 76,92 56,110 56,86 80,68" fill="url(#citShieldFacetBottom)" stroke="#0284c7" strokeWidth="1.1" />
-
-                        {/* Center Facet Ridge Specular Highlight */}
-                        <line x1="56" y1="52" x2="56" y2="110" stroke="#ffffff" strokeWidth="2" opacity="0.95" />
-
-                        {/* Glowing Security Checkmark Hub */}
-                        <circle cx="56" cy="82" r="14.5" fill="#061c36" opacity="0.85" />
-                        <path d="M47 82 L53 88 L67 74" fill="none" stroke="#22d3ee" strokeWidth="3.8" strokeLinecap="round" strokeLinejoin="round" filter="url(#cit3dGlow)" />
-                        <path d="M47 82 L53 88 L67 74" fill="none" stroke="#ffffff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-                      </g>
-
-                      {/* Gyroscopic Orbit Ring 2 (Front segment) */}
-                      <ellipse cx="110" cy="100" rx="86" ry="29" fill="none" stroke="url(#citOrbitGrad2)" strokeWidth="1.6" strokeDasharray="3 2" transform="rotate(32 110 100)" />
-
-                      {/* 5. FLOATING 3D METALLIC CHROME SATELLITE NODES */}
-                      {/* Top Right Orb */}
-                      <circle cx="168" cy="38" r="7" fill="url(#citChromeSat1)" filter="drop-shadow(0 0 12px #22d3ee)" />
-                      <circle cx="166" cy="36" r="2.4" fill="#ffffff" />
-                      {/* Left Mid-air Orb */}
-                      <circle cx="24" cy="98" r="5.5" fill="url(#citChromeSat1)" filter="drop-shadow(0 0 10px #0284c7)" />
-                      <circle cx="22.5" cy="96.5" r="2" fill="#ffffff" />
-                      {/* Bottom Right Purple Accent Orb */}
-                      <circle cx="192" cy="116" r="5.5" fill="url(#citChromeSat2)" filter="drop-shadow(0 0 10px #a855f7)" />
-                      <circle cx="190.5" cy="114.5" r="1.8" fill="#ffffff" />
-
-                      {/* Sparkle Glints */}
-                      <circle cx="48" cy="148" r="2.8" fill="#22d3ee" filter="url(#cit3dGlow)" />
-                      <circle cx="178" cy="78" r="2.4" fill="#a5f3fc" />
-                      <circle cx="76" cy="30" r="2.2" fill="#38bdf8" />
-                      <circle cx="144" cy="160" r="3" fill="#67e8f9" filter="drop-shadow(0 0 8px #06b6d4)" />
-                    </svg>
-                  </div>
-                </div>
-              </div>
+              {/* 1. Citizen portal icon */}
+              <div className="landing-portal-art landing-portal-art-citizen"><span className="landing-portal-glyph" aria-hidden="true">▤</span></div>
 
               {/* 2. CITIZEN PORTAL CARD CONTENT (CHILD 2 OF PORTAL 1) */}
-              <div className="bg-[#080D17]/95 backdrop-blur-2xl rounded-b-[22px] p-7 sm:p-8 pt-5 flex flex-col justify-between flex-1 relative overflow-hidden border border-white/[0.08] border-t-0 shadow-[inset_0_-2px_4px_rgba(0,0,0,0.8)] space-y-6">
+              <div className="landing-portal-body bg-[#080D17]/95 backdrop-blur-2xl rounded-b-[22px] p-7 sm:p-8 pt-5 flex flex-col justify-between flex-1 relative overflow-hidden border border-white/[0.08] border-t-0 shadow-[inset_0_-2px_4px_rgba(0,0,0,0.8)] space-y-6">
                 <div>
                   <h3 className="text-2xl sm:text-3xl font-black text-white tracking-tight group-hover:text-cyan-300 transition-colors">
                     {t('Citizen & Client', 'नागरिक एवं क्लाइंट')}
@@ -7780,7 +7235,7 @@ export default function App() {
                 <div className="pt-2 relative z-10">
                   <button
                     onClick={() => openPortalOrLogin('client')}
-                    className="w-full py-4 rounded-2xl bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 hover:from-cyan-400 hover:via-blue-500 hover:to-indigo-500 text-white font-black text-sm shadow-xl shadow-cyan-500/25 flex items-center justify-center gap-2.5 transition-all duration-300 active:scale-[0.98] group/btn cursor-pointer"
+                    className="landing-portal-cta w-full py-4 rounded-2xl bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 hover:from-cyan-400 hover:via-blue-500 hover:to-indigo-500 text-white font-black text-sm shadow-xl shadow-cyan-500/25 flex items-center justify-center gap-2.5 transition-all duration-300 active:scale-[0.98] group/btn cursor-pointer"
                   >
                     <span>{t('Open Citizen Dashboard', 'नागरिक डैशबोर्ड खोलें')}</span>
                     <ArrowRight className="w-4 h-4 text-white group-hover/btn:translate-x-1 transition-transform" />
@@ -7794,268 +7249,13 @@ export default function App() {
             </div>
 
             {/* PORTAL 2: Jan Seva Kendra (VLE) */}
-            <div className="relative p-[2px] rounded-3xl bg-gradient-to-b from-violet-400/80 via-purple-500/40 to-indigo-600/60 hover:from-violet-300 hover:via-purple-400 hover:to-indigo-400 shadow-[0_20px_50px_-10px_rgba(168,85,247,0.25)] hover:shadow-[0_25px_60px_-10px_rgba(168,85,247,0.45)] transition-all duration-500 group hover:-translate-y-2.5 flex flex-col justify-between">
+            <div className="landing-portal-card landing-portal-kendra relative p-[2px] rounded-3xl bg-gradient-to-b from-violet-400/80 via-purple-500/40 to-indigo-600/60 hover:from-violet-300 hover:via-purple-400 hover:to-indigo-400 shadow-[0_20px_50px_-10px_rgba(168,85,247,0.25)] hover:shadow-[0_25px_60px_-10px_rgba(168,85,247,0.45)] transition-all duration-500 group hover:-translate-y-2.5 flex flex-col justify-between">
               
-              {/* 1. DEDICATED 3D SVG IMAGE SHOWCASE (CHILD 1 OF PORTAL 2) */}
-              <div className="relative w-full rounded-t-[22px] bg-gradient-to-b from-[#100B1A]/95 via-[#0C0816]/95 to-[#080510]/95 backdrop-blur-2xl p-6 sm:p-7 flex flex-col items-center justify-center overflow-hidden border-b border-white/[0.08] shadow-[inset_0_1px_1px_rgba(255,255,255,0.2)]">
-                {/* Top 3D Specular Highlight Edge */}
-                <div className="absolute top-0 left-8 right-8 h-[1.5px] bg-gradient-to-r from-transparent via-purple-200/90 to-transparent blur-[0.5px] pointer-events-none z-20" />
-
-                {/* Ambient 3D Volumetric Aura Glows */}
-                <div className="absolute -top-16 -left-16 w-48 h-48 bg-purple-500/25 rounded-full blur-3xl pointer-events-none group-hover:scale-125 transition-transform duration-700" />
-                <div className="absolute -bottom-14 -right-14 w-44 h-44 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none group-hover:scale-120 transition-transform duration-700" />
-                <div className="absolute top-0 inset-x-0 h-36 bg-gradient-to-b from-purple-500/15 via-violet-500/5 to-transparent pointer-events-none" />
-
-
-
-                {/* 3D SVG IMAGE (CSC KIOSK WORKSTATION, BIOMETRIC SCANNER & TELEMETRY ENGINE) */}
-                <div className="w-full py-2 flex items-center justify-center relative group-hover:scale-110 group-hover:-translate-y-1.5 transition-all duration-500">
-                  <div className="w-36 h-36 sm:w-40 sm:h-40 relative flex items-center justify-center">
-                    {/* Multi-layered 3D Volumetric Aura Glow */}
-                    <div className="absolute inset-0 bg-gradient-to-tr from-purple-500/40 via-violet-500/25 to-indigo-600/40 rounded-full blur-2xl pointer-events-none group-hover:blur-3xl transition-all" />
-                    <div className="absolute inset-2 bg-gradient-to-b from-purple-300/20 to-indigo-600/20 rounded-full blur-xl pointer-events-none animate-pulse" />
-
-                    <svg viewBox="0 0 140 140" className="w-full h-full relative z-10 drop-shadow-[0_12px_36px_rgba(168,85,247,0.75)]">
-                      <defs>
-                        {/* 3D Glow Filter */}
-                        <filter id="opGlowFilter" x="-20%" y="-20%" width="140%" height="140%">
-                          <feGaussianBlur stdDeviation="1.8" result="blur" />
-                          <feMerge>
-                            <feMergeNode in="blur" />
-                            <feMergeNode in="SourceGraphic" />
-                          </feMerge>
-                        </filter>
-
-                        {/* Ground Shadow Filter */}
-                        <filter id="op3dShadow" x="-30%" y="-30%" width="160%" height="160%">
-                          <feGaussianBlur stdDeviation="3.5" />
-                        </filter>
-
-                        {/* Holographic Projection Beam Gradient */}
-                        <linearGradient id="op3dHoloBeam" x1="50%" y1="100%" x2="50%" y2="0%">
-                          <stop offset="0%" stopColor="#c084fc" stopOpacity="0.45" />
-                          <stop offset="35%" stopColor="#a855f7" stopOpacity="0.18" />
-                          <stop offset="75%" stopColor="#6366f1" stopOpacity="0.08" />
-                          <stop offset="100%" stopColor="#818cf8" stopOpacity="0" />
-                        </linearGradient>
-
-                        {/* 3D Pedestal Base Gradients */}
-                        <linearGradient id="op3dPedestalRim" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#c084fc" />
-                          <stop offset="30%" stopColor="#9333ea" />
-                          <stop offset="70%" stopColor="#581c87" />
-                          <stop offset="100%" stopColor="#1e0b36" />
-                        </linearGradient>
-                        <radialGradient id="op3dPedestalStage" cx="50%" cy="40%" r="60%">
-                          <stop offset="0%" stopColor="#3b0764" />
-                          <stop offset="60%" stopColor="#1e0b36" />
-                          <stop offset="100%" stopColor="#0a0314" />
-                        </radialGradient>
-
-                        {/* 3D Desk Gradients */}
-                        <linearGradient id="op3dDeskTop" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#4c1d95" />
-                          <stop offset="50%" stopColor="#2e1065" />
-                          <stop offset="100%" stopColor="#17062e" />
-                        </linearGradient>
-                        <linearGradient id="op3dDeskWallLeft" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#3b0764" />
-                          <stop offset="100%" stopColor="#100320" />
-                        </linearGradient>
-                        <linearGradient id="op3dDeskWallRight" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#2e1065" />
-                          <stop offset="100%" stopColor="#080112" />
-                        </linearGradient>
-
-                        {/* 3D Curved Hologram Screen Glass */}
-                        <linearGradient id="op3dScreenGlass" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#c084fc" />
-                          <stop offset="35%" stopColor="#7e22ce" />
-                          <stop offset="75%" stopColor="#3b0764" />
-                          <stop offset="100%" stopColor="#140224" />
-                        </linearGradient>
-
-                        {/* Biometric Scanner */}
-                        <linearGradient id="op3dBiometricPad" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#22c55e" />
-                          <stop offset="50%" stopColor="#15803d" />
-                          <stop offset="100%" stopColor="#052e16" />
-                        </linearGradient>
-                        <linearGradient id="opLaserBeam" x1="50%" y1="100%" x2="50%" y2="0%">
-                          <stop offset="0%" stopColor="#4ade80" stopOpacity="0.8" />
-                          <stop offset="100%" stopColor="#22c55e" stopOpacity="0.1" />
-                        </linearGradient>
-
-                        {/* Thermal Receipt Paper */}
-                        <linearGradient id="op3dReceiptPaper" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#faf5ff" />
-                          <stop offset="60%" stopColor="#e9d5ff" />
-                          <stop offset="100%" stopColor="#d8b4fe" />
-                        </linearGradient>
-
-                        {/* 3D Camera Lens */}
-                        <radialGradient id="op3dCameraBody" cx="40%" cy="35%" r="60%">
-                          <stop offset="0%" stopColor="#e9d5ff" />
-                          <stop offset="40%" stopColor="#a855f7" />
-                          <stop offset="85%" stopColor="#3b0764" />
-                          <stop offset="100%" stopColor="#1e0b36" />
-                        </radialGradient>
-                        <radialGradient id="op3dLensGlass" cx="35%" cy="30%" r="65%">
-                          <stop offset="0%" stopColor="#38bdf8" />
-                          <stop offset="45%" stopColor="#1d4ed8" />
-                          <stop offset="85%" stopColor="#0f172a" />
-                          <stop offset="100%" stopColor="#020617" />
-                        </radialGradient>
-
-                        {/* Gold Medallion */}
-                        <linearGradient id="op3dGoldMedal" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#fef08a" />
-                          <stop offset="35%" stopColor="#eab308" />
-                          <stop offset="75%" stopColor="#ca8a04" />
-                          <stop offset="100%" stopColor="#713f12" />
-                        </linearGradient>
-
-                        {/* Orbital Rings Gradients */}
-                        <linearGradient id="opOrbitGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#f3e8ff" />
-                          <stop offset="50%" stopColor="#c084fc" stopOpacity="0.9" />
-                          <stop offset="100%" stopColor="#6366f1" stopOpacity="0.2" />
-                        </linearGradient>
-                        <linearGradient id="opOrbitGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.9" />
-                          <stop offset="50%" stopColor="#a855f7" stopOpacity="0.6" />
-                          <stop offset="100%" stopColor="#d946ef" stopOpacity="0.1" />
-                        </linearGradient>
-
-                        {/* Satellites */}
-                        <radialGradient id="op3dSat1" cx="35%" cy="30%" r="70%">
-                          <stop offset="0%" stopColor="#ffffff" />
-                          <stop offset="40%" stopColor="#c084fc" />
-                          <stop offset="80%" stopColor="#7e22ce" />
-                          <stop offset="100%" stopColor="#3b0764" />
-                        </radialGradient>
-                        <radialGradient id="op3dSat2" cx="35%" cy="30%" r="70%">
-                          <stop offset="0%" stopColor="#e0e7ff" />
-                          <stop offset="45%" stopColor="#818cf8" />
-                          <stop offset="85%" stopColor="#4338ca" />
-                          <stop offset="100%" stopColor="#1e1b4b" />
-                        </radialGradient>
-                      </defs>
-
-                      {/* Ambient Shadow under Pedestal */}
-                      <ellipse cx="70" cy="118" rx="54" ry="14" fill="#000000" opacity="0.65" filter="url(#op3dShadow)" />
-
-                      {/* 3D Pedestal Cylinder Rim Depth Wall */}
-                      <path d="M26 106 C26 116 114 116 114 106 L114 112 C114 122 26 122 26 112 Z" fill="url(#op3dPedestalRim)" />
-
-                      {/* Pedestal Top Disc */}
-                      <ellipse cx="70" cy="106" rx="44" ry="12" fill="url(#op3dPedestalStage)" stroke="#a855f7" strokeWidth="1" />
-                      {/* Neon Laser Ring */}
-                      <ellipse cx="70" cy="106" rx="39" ry="9.5" fill="none" stroke="#d8b4fe" strokeWidth="1.2" strokeDasharray="3 3" />
-                      <ellipse cx="70" cy="106" rx="32" ry="7.5" fill="none" stroke="#a855f7" strokeWidth="0.8" opacity="0.6" />
-
-                      {/* Volumetric Hologram Projection Beam */}
-                      <polygon points="46,106 94,106 108,30 32,30" fill="url(#op3dHoloBeam)" />
-
-                      {/* Gyroscopic Cyber Orbit 1 */}
-                      <ellipse cx="70" cy="58" rx="58" ry="24" fill="none" stroke="url(#opOrbitGrad)" strokeWidth="1.3" strokeDasharray="4 2" transform="rotate(-22 70 58)" />
-
-                      {/* 3D Isometric CSC Workstation Desk (Center) */}
-                      {/* Left Extrusion Wall */}
-                      <polygon points="38,54 70,72 70,86 38,68" fill="url(#op3dDeskWallLeft)" stroke="#3b0764" strokeWidth="0.6" />
-                      {/* Right Extrusion Wall */}
-                      <polygon points="70,72 102,54 102,68 70,86" fill="url(#op3dDeskWallRight)" stroke="#2e1065" strokeWidth="0.6" />
-                      {/* Top Surface */}
-                      <polygon points="70,72 102,54 70,36 38,54" fill="url(#op3dDeskTop)" stroke="#c084fc" strokeWidth="0.9" />
-
-                      {/* Specular Front Edge Line of Desk */}
-                      <line x1="38" y1="54" x2="70" y2="72" stroke="#e9d5ff" strokeWidth="1" opacity="0.8" />
-                      <line x1="70" y1="72" x2="102" y2="54" stroke="#a855f7" strokeWidth="0.8" opacity="0.6" />
-
-                      {/* 3D Curved Operator Terminal Monitor */}
-                      {/* Stand */}
-                      <polygon points="68,52 72,52 72,40 68,40" fill="#2e1065" stroke="#581c87" strokeWidth="0.5" />
-                      <ellipse cx="70" cy="52" rx="4" ry="1.5" fill="#581c87" />
-                      {/* Monitor Back / Left Bevel Depth */}
-                      <polygon points="36,25 34,26 34,56 36,55" fill="#1e0b36" />
-                      <polygon points="34,26 82,19 84,20 36,25" fill="#3b0764" />
-                      {/* Curved Screen Frame */}
-                      <polygon points="36,25 84,20 84,50 36,55" fill="#0c0217" stroke="#a855f7" strokeWidth="1" />
-                      {/* Screen Glass Face with Holographic UI */}
-                      <polygon points="37,26 83,21 83,49 37,54" fill="url(#op3dScreenGlass)" />
-
-                      {/* UI Display: Header Bar */}
-                      <polygon points="39,28 81,22.5 81,25 39,30.5" fill="#ffffff" opacity="0.3" />
-                      {/* Telemetry Applicant Queue Bars */}
-                      <line x1="41" y1="33" x2="57" y2="31" stroke="#38bdf8" strokeWidth="1.8" strokeLinecap="round" />
-                      <line x1="41" y1="37" x2="68" y2="33.5" stroke="#c084fc" strokeWidth="1.8" strokeLinecap="round" />
-                      <line x1="41" y1="41" x2="52" y2="39.5" stroke="#34d399" strokeWidth="1.8" strokeLinecap="round" />
-                      {/* Real-time Heartbeat / Dispatch Line */}
-                      <path d="M41 47 L48 44 L53 49 L60 43 L67 47 L75 42 L80 43" fill="none" stroke="#f472b6" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
-                      {/* Green Live Indicator */}
-                      <circle cx="78" cy="26" r="1.5" fill="#4ade80" filter="url(#opGlowFilter)" />
-
-                      {/* 3D Biometric Fingerprint Scanner Terminal (Left on Desk) */}
-                      <polygon points="44,58 54,52 60,56 50,62" fill="url(#op3dBiometricPad)" stroke="#4ade80" strokeWidth="0.8" />
-                      <ellipse cx="52" cy="56" rx="4.5" ry="2.2" fill="#4ade80" opacity="0.85" filter="url(#opGlowFilter)" />
-                      <path d="M50 56 Q52 54 54 56 M49 57 Q52 55 55 57" stroke="#ffffff" strokeWidth="0.8" fill="none" />
-                      {/* Upward Laser Scanner Beam */}
-                      <polygon points="48,56 56,56 54,44 50,44" fill="url(#opLaserBeam)" />
-                      <line x1="47" y1="56" x2="57" y2="56" stroke="#86efac" strokeWidth="1" filter="url(#opGlowFilter)" />
-
-                      {/* 3D Thermal Receipt Printer & Floating Slip (Right on Desk) */}
-                      <polygon points="76,60 88,53 96,58 84,65" fill="#334155" stroke="#64748b" strokeWidth="0.7" />
-                      <polygon points="84,65 96,58 96,64 84,71" fill="#0f172a" />
-                      <polygon points="76,60 84,65 84,71 76,66" fill="#1e293b" />
-                      <line x1="80" y1="58" x2="90" y2="52" stroke="#020617" strokeWidth="1.5" />
-                      {/* Floating Real-Time Receipt Paper Slip */}
-                      <polygon points="82,53 92,47 94,34 84,40" fill="url(#op3dReceiptPaper)" stroke="#ffffff" strokeWidth="0.7" filter="drop-shadow(0 2px 6px rgba(0,0,0,0.4))" />
-                      {/* Barcode & Text on Receipt */}
-                      <line x1="85" y1="45" x2="91" y2="41.5" stroke="#7e22ce" strokeWidth="1" strokeDasharray="1 0.8" />
-                      <line x1="85" y1="42" x2="91" y2="38.5" stroke="#9333ea" strokeWidth="0.8" />
-                      <circle cx="89" cy="37" r="1.3" fill="#22c55e" />
-
-                      {/* 3D Floating Camera Proof Upload Lens (Upper Right) */}
-                      <ellipse cx="106" cy="36" rx="13" ry="13" fill="url(#op3dCameraBody)" stroke="#c084fc" strokeWidth="1" filter="drop-shadow(0 4px 10px rgba(0,0,0,0.5))" />
-                      <ellipse cx="106" cy="36" rx="8.5" ry="8.5" fill="url(#op3dLensGlass)" stroke="#38bdf8" strokeWidth="0.8" />
-                      <ellipse cx="106" cy="36" rx="5" ry="5" fill="#020617" />
-                      {/* Lens Specular Reflection */}
-                      <path d="M100 32 A6 6 0 0 1 110 30 A8 8 0 0 0 100 32 Z" fill="#ffffff" opacity="0.8" />
-                      {/* Camera Flash Node */}
-                      <circle cx="115" cy="27" r="2.2" fill="#facc15" filter="url(#opGlowFilter)" />
-
-                      {/* 3D Golden Ashoka / CSC Operator Authorization Crest (Floating Upper Left) */}
-                      <ellipse cx="30" cy="36" rx="9" ry="9" fill="url(#op3dGoldMedal)" stroke="#fef08a" strokeWidth="1" filter="drop-shadow(0 4px 10px rgba(234,179,8,0.4))" />
-                      {/* Inner Relief Star Emblem */}
-                      <path d="M30 30 L32 34 L36 34 L33 36.5 L34 41 L30 38.5 L26 41 L27 36.5 L24 34 L28 34 Z" fill="#713f12" />
-                      <circle cx="30" cy="36" r="1.8" fill="#fef9c3" />
-
-                      {/* Gyroscopic Cyber Orbit 2 */}
-                      <ellipse cx="70" cy="58" rx="54" ry="20" fill="none" stroke="url(#opOrbitGrad2)" strokeWidth="1.1" transform="rotate(32 70 58)" />
-
-                      {/* Floating 3D Metallic Satellites with Specular Glints */}
-                      {/* Satellite 1 (Right) */}
-                      <circle cx="120" cy="74" r="4.5" fill="url(#op3dSat1)" filter="drop-shadow(0 0 6px #c084fc)" />
-                      <circle cx="118.5" cy="72.5" r="1.3" fill="#ffffff" />
-                      {/* Satellite 2 (Left) */}
-                      <circle cx="22" cy="72" r="3.5" fill="url(#op3dSat2)" filter="drop-shadow(0 0 5px #818cf8)" />
-                      <circle cx="21" cy="71" r="1" fill="#ffffff" />
-                      {/* Satellite 3 (Top Apex) */}
-                      <circle cx="70" cy="14" r="3.2" fill="#e9d5ff" filter="drop-shadow(0 0 5px #c084fc)" />
-                      <circle cx="69" cy="13" r="1" fill="#ffffff" />
-
-                      {/* Ambient Sparkles */}
-                      <circle cx="88" cy="20" r="1" fill="#e9d5ff" opacity="0.8" />
-                      <circle cx="48" cy="18" r="1" fill="#c084fc" opacity="0.8" />
-                      <circle cx="100" cy="88" r="1.2" fill="#f472b6" opacity="0.7" />
-                      <circle cx="36" cy="94" r="1" fill="#818cf8" opacity="0.7" />
-                    </svg>
-                  </div>
-                </div>
-              </div>
+              {/* 1. Jan Seva portal icon */}
+              <div className="landing-portal-art landing-portal-art-kendra"><span className="landing-portal-glyph" aria-hidden="true">⌂</span></div>
 
               {/* 2. JAN SEVA KENDRA CARD CONTENT (CHILD 2 OF PORTAL 2) */}
-              <div className="bg-[#090612]/95 backdrop-blur-2xl rounded-b-[22px] p-7 sm:p-8 pt-5 flex flex-col justify-between flex-1 relative overflow-hidden border border-white/[0.08] border-t-0 shadow-[inset_0_-2px_4px_rgba(0,0,0,0.8)] space-y-6">
+              <div className="landing-portal-body bg-[#090612]/95 backdrop-blur-2xl rounded-b-[22px] p-7 sm:p-8 pt-5 flex flex-col justify-between flex-1 relative overflow-hidden border border-white/[0.08] border-t-0 shadow-[inset_0_-2px_4px_rgba(0,0,0,0.8)] space-y-6">
                 <div>
                   <h3 className="text-2xl sm:text-3xl font-black text-white tracking-tight group-hover:text-purple-300 transition-colors">
                     {t('Jan Seva Kendra Operator', 'जन सेवा केंद्र ऑपरेटर (CSC VLE)')}
@@ -8099,7 +7299,7 @@ export default function App() {
                 <div className="pt-2 relative z-10">
                   <button
                     onClick={() => openPortalOrLogin('vle')}
-                    className="w-full py-4 rounded-2xl bg-gradient-to-r from-violet-600 via-purple-600 to-indigo-600 hover:from-violet-500 hover:via-purple-500 hover:to-indigo-500 text-white font-black text-sm shadow-xl shadow-purple-500/25 flex items-center justify-center gap-2.5 transition-all duration-300 active:scale-[0.98] group/btn cursor-pointer"
+                    className="landing-portal-cta w-full py-4 rounded-2xl bg-gradient-to-r from-violet-600 via-purple-600 to-indigo-600 hover:from-violet-500 hover:via-purple-500 hover:to-indigo-500 text-white font-black text-sm shadow-xl shadow-purple-500/25 flex items-center justify-center gap-2.5 transition-all duration-300 active:scale-[0.98] group/btn cursor-pointer"
                   >
                     <Lock className="w-4 h-4 text-purple-200" />
                     <span>{t('Login / Register as Jan Seva Operator', 'जन सेवा ऑपरेटर के रूप में लॉगिन / रजिस्टर करें')}</span>
@@ -8111,273 +7311,16 @@ export default function App() {
             </div>
 
             {/* PORTAL 3: Form Filler Expert */}
-            <div className="relative p-[2px] rounded-3xl bg-gradient-to-b from-emerald-400/80 via-teal-500/40 to-cyan-600/60 hover:from-emerald-300 hover:via-teal-400 hover:to-cyan-400 shadow-[0_20px_50px_-10px_rgba(16,185,129,0.25)] hover:shadow-[0_25px_60px_-10px_rgba(16,185,129,0.45)] transition-all duration-500 group hover:-translate-y-2.5 flex flex-col justify-between">
+            <div className="landing-portal-card landing-portal-expert relative p-[2px] rounded-3xl bg-gradient-to-b from-emerald-400/80 via-teal-500/40 to-cyan-600/60 hover:from-emerald-300 hover:via-teal-400 hover:to-cyan-400 shadow-[0_20px_50px_-10px_rgba(16,185,129,0.25)] hover:shadow-[0_25px_60px_-10px_rgba(16,185,129,0.45)] transition-all duration-500 group hover:-translate-y-2.5 flex flex-col justify-between">
               
-              {/* 1. DEDICATED 3D SVG IMAGE SHOWCASE (CHILD 1 OF PORTAL 3) */}
-              <div className="relative w-full rounded-t-[22px] bg-gradient-to-b from-[#05130F]/95 via-[#030E0B]/95 to-[#020907]/95 backdrop-blur-2xl p-6 sm:p-7 flex flex-col items-center justify-center overflow-hidden border-b border-white/[0.08] shadow-[inset_0_1px_1px_rgba(255,255,255,0.2)]">
-                {/* Top 3D Specular Highlight Edge */}
-                <div className="absolute top-0 left-8 right-8 h-[1.5px] bg-gradient-to-r from-transparent via-emerald-200/90 to-transparent blur-[0.5px] pointer-events-none z-20" />
-
-                {/* Ambient 3D Volumetric Aura Glows */}
-                <div className="absolute -top-16 -left-16 w-48 h-48 bg-emerald-500/25 rounded-full blur-3xl pointer-events-none group-hover:scale-125 transition-transform duration-700" />
-                <div className="absolute -bottom-14 -right-14 w-44 h-44 bg-teal-600/20 rounded-full blur-3xl pointer-events-none group-hover:scale-120 transition-transform duration-700" />
-                <div className="absolute top-0 inset-x-0 h-36 bg-gradient-to-b from-emerald-500/15 via-teal-500/5 to-transparent pointer-events-none" />
-
-
-
-                {/* 3D SVG IMAGE (FLOATING EXAM FORM MATRIX, LASER STYLUS & ESCROW VAULT) */}
-                <div className="w-full py-2 flex items-center justify-center relative group-hover:scale-110 group-hover:-translate-y-1.5 transition-all duration-500">
-                  <div className="w-36 h-36 sm:w-40 sm:h-40 relative flex items-center justify-center">
-                    {/* Multi-layered 3D Volumetric Aura Glow */}
-                    <div className="absolute inset-0 bg-gradient-to-tr from-emerald-500/40 via-teal-500/25 to-cyan-600/40 rounded-full blur-2xl pointer-events-none group-hover:blur-3xl transition-all" />
-                    <div className="absolute inset-2 bg-gradient-to-b from-emerald-300/20 to-teal-600/20 rounded-full blur-xl pointer-events-none animate-pulse" />
-
-                    <svg viewBox="0 0 140 140" className="w-full h-full relative z-10 drop-shadow-[0_12px_36px_rgba(16,185,129,0.75)]">
-                      <defs>
-                        {/* 3D Glow Filter */}
-                        <filter id="ffGlowFilter" x="-20%" y="-20%" width="140%" height="140%">
-                          <feGaussianBlur stdDeviation="1.8" result="blur" />
-                          <feMerge>
-                            <feMergeNode in="blur" />
-                            <feMergeNode in="SourceGraphic" />
-                          </feMerge>
-                        </filter>
-
-                        {/* Ground Shadow Filter */}
-                        <filter id="ff3dShadow" x="-30%" y="-30%" width="160%" height="160%">
-                          <feGaussianBlur stdDeviation="3.5" />
-                        </filter>
-
-                        {/* Holographic Projection Beam Gradient */}
-                        <linearGradient id="ff3dHoloBeam" x1="50%" y1="100%" x2="50%" y2="0%">
-                          <stop offset="0%" stopColor="#34d399" stopOpacity="0.45" />
-                          <stop offset="35%" stopColor="#10b981" stopOpacity="0.18" />
-                          <stop offset="75%" stopColor="#06b6d4" stopOpacity="0.08" />
-                          <stop offset="100%" stopColor="#38bdf8" stopOpacity="0" />
-                        </linearGradient>
-
-                        {/* 3D Pedestal Base Gradients */}
-                        <linearGradient id="ff3dPedestalRim" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#34d399" />
-                          <stop offset="30%" stopColor="#059669" />
-                          <stop offset="70%" stopColor="#047857" />
-                          <stop offset="100%" stopColor="#022c22" />
-                        </linearGradient>
-                        <radialGradient id="ff3dPedestalStage" cx="50%" cy="40%" r="60%">
-                          <stop offset="0%" stopColor="#065f46" />
-                          <stop offset="60%" stopColor="#022c22" />
-                          <stop offset="100%" stopColor="#011611" />
-                        </radialGradient>
-
-                        {/* 3D Document Sheets */}
-                        <linearGradient id="ff3dDocMid" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#059669" />
-                          <stop offset="50%" stopColor="#047857" />
-                          <stop offset="100%" stopColor="#022c22" />
-                        </linearGradient>
-                        <linearGradient id="ff3dDocFace" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#a7f3d0" />
-                          <stop offset="30%" stopColor="#34d399" />
-                          <stop offset="70%" stopColor="#059669" />
-                          <stop offset="100%" stopColor="#024433" />
-                        </linearGradient>
-                        <linearGradient id="ff3dHeaderBanner" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#ecfdf5" />
-                          <stop offset="100%" stopColor="#6ee7b7" />
-                        </linearGradient>
-
-                        {/* 3D Laser Stylus */}
-                        <linearGradient id="ff3dStylusShaft" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#e0e7ff" />
-                          <stop offset="40%" stopColor="#6ee7b7" />
-                          <stop offset="80%" stopColor="#0d9488" />
-                          <stop offset="100%" stopColor="#042f2e" />
-                        </linearGradient>
-                        <linearGradient id="ff3dStylusGrip" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#ffffff" />
-                          <stop offset="50%" stopColor="#cbd5e1" />
-                          <stop offset="100%" stopColor="#475569" />
-                        </linearGradient>
-
-                        {/* Gold Wax Seal */}
-                        <linearGradient id="ff3dGoldSeal" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#fef08a" />
-                          <stop offset="40%" stopColor="#eab308" />
-                          <stop offset="75%" stopColor="#ca8a04" />
-                          <stop offset="100%" stopColor="#713f12" />
-                        </linearGradient>
-
-                        {/* 3D Vault Box */}
-                        <linearGradient id="ff3dVaultTop" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#10b981" />
-                          <stop offset="50%" stopColor="#047857" />
-                          <stop offset="100%" stopColor="#064e3b" />
-                        </linearGradient>
-                        <linearGradient id="ff3dVaultLeft" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#059669" />
-                          <stop offset="100%" stopColor="#022c22" />
-                        </linearGradient>
-                        <linearGradient id="ff3dVaultRight" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#047857" />
-                          <stop offset="100%" stopColor="#011913" />
-                        </linearGradient>
-                        <linearGradient id="ff3dGoldDial" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#fef08a" />
-                          <stop offset="50%" stopColor="#eab308" />
-                          <stop offset="100%" stopColor="#a16207" />
-                        </linearGradient>
-                        <linearGradient id="ff3dEscrowShield" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#6ee7b7" />
-                          <stop offset="50%" stopColor="#059669" />
-                          <stop offset="100%" stopColor="#022c22" />
-                        </linearGradient>
-
-                        {/* Mini Photo Badge */}
-                        <linearGradient id="ff3dMiniCard" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#f0fdf4" />
-                          <stop offset="50%" stopColor="#86efac" />
-                          <stop offset="100%" stopColor="#22c55e" />
-                        </linearGradient>
-
-                        {/* Orbital Rings Gradients */}
-                        <linearGradient id="ffOrbitGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#f0fdf4" />
-                          <stop offset="50%" stopColor="#34d399" stopOpacity="0.9" />
-                          <stop offset="100%" stopColor="#06b6d4" stopOpacity="0.2" />
-                        </linearGradient>
-                        <linearGradient id="ffOrbitGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#22d3ee" stopOpacity="0.9" />
-                          <stop offset="50%" stopColor="#10b981" stopOpacity="0.6" />
-                          <stop offset="100%" stopColor="#059669" stopOpacity="0.1" />
-                        </linearGradient>
-
-                        {/* Satellites */}
-                        <radialGradient id="ff3dSat1" cx="35%" cy="30%" r="70%">
-                          <stop offset="0%" stopColor="#ffffff" />
-                          <stop offset="40%" stopColor="#34d399" />
-                          <stop offset="80%" stopColor="#059669" />
-                          <stop offset="100%" stopColor="#022c22" />
-                        </radialGradient>
-                        <radialGradient id="ff3dSat2" cx="35%" cy="30%" r="70%">
-                          <stop offset="0%" stopColor="#e0f2fe" />
-                          <stop offset="45%" stopColor="#38bdf8" />
-                          <stop offset="85%" stopColor="#0284c7" />
-                          <stop offset="100%" stopColor="#082f49" />
-                        </radialGradient>
-                      </defs>
-
-                      {/* Ambient Shadow under Pedestal */}
-                      <ellipse cx="70" cy="118" rx="54" ry="14" fill="#000000" opacity="0.65" filter="url(#ff3dShadow)" />
-
-                      {/* 3D Pedestal Cylinder Rim Depth Wall */}
-                      <path d="M26 106 C26 116 114 116 114 106 L114 112 C114 122 26 122 26 112 Z" fill="url(#ff3dPedestalRim)" />
-
-                      {/* Pedestal Top Disc */}
-                      <ellipse cx="70" cy="106" rx="44" ry="12" fill="url(#ff3dPedestalStage)" stroke="#10b981" strokeWidth="1" />
-                      {/* Neon Laser Ring */}
-                      <ellipse cx="70" cy="106" rx="39" ry="9.5" fill="none" stroke="#6ee7b7" strokeWidth="1.2" strokeDasharray="3 3" />
-                      <ellipse cx="70" cy="106" rx="32" ry="7.5" fill="none" stroke="#10b981" strokeWidth="0.8" opacity="0.6" />
-
-                      {/* Volumetric Hologram Projection Beam */}
-                      <polygon points="46,106 94,106 108,30 32,30" fill="url(#ff3dHoloBeam)" />
-
-                      {/* Gyroscopic Cyber Orbit 1 */}
-                      <ellipse cx="70" cy="58" rx="58" ry="24" fill="none" stroke="url(#ffOrbitGrad)" strokeWidth="1.3" strokeDasharray="4 2" transform="rotate(-20 70 58)" />
-
-                      {/* Multi-Layered Floating Exam Document Parchment Stack */}
-                      {/* Bottom Layer Shadow Sheet */}
-                      <polygon points="44,56 86,34 104,64 62,86" fill="#022c22" stroke="#047857" strokeWidth="0.8" opacity="0.6" />
-                      {/* Middle Sheet */}
-                      <polygon points="40,50 82,28 100,58 58,80" fill="url(#ff3dDocMid)" stroke="#10b981" strokeWidth="0.9" opacity="0.85" />
-
-                      {/* Primary Top 3D Extruded Document Slab */}
-                      {/* Left Extrusion Wall */}
-                      <polygon points="36,44 54,74 54,77 36,47" fill="#044e3b" stroke="#065f46" strokeWidth="0.5" />
-                      {/* Bottom Extrusion Wall */}
-                      <polygon points="54,74 96,52 96,55 54,77" fill="#022c22" stroke="#044e3b" strokeWidth="0.5" />
-                      {/* Top Isometric Face */}
-                      <polygon points="36,44 78,22 96,52 54,74" fill="url(#ff3dDocFace)" stroke="#a7f3d0" strokeWidth="1" filter="drop-shadow(0 4px 12px rgba(0,0,0,0.5))" />
-
-                      {/* Folded 3D Corner at Top-Right */}
-                      <polygon points="90,49 96,52 92,58" fill="#024433" />
-                      <polygon points="90,49 88,55 92,58" fill="#a7f3d0" stroke="#34d399" strokeWidth="0.6" />
-
-                      {/* Document Top Header Banner */}
-                      <polygon points="39,43 56,34 62,43 45,52" fill="url(#ff3dHeaderBanner)" opacity="0.9" />
-                      {/* Form Fill Lines & Official Text Tracks */}
-                      <line x1="48" y1="49" x2="68" y2="39" stroke="#ffffff" strokeWidth="1.6" strokeLinecap="round" />
-                      <line x1="50" y1="54" x2="78" y2="40" stroke="#a7f3d0" strokeWidth="1.3" strokeLinecap="round" />
-                      <line x1="52" y1="58" x2="82" y2="43" stroke="#6ee7b7" strokeWidth="1.3" strokeLinecap="round" />
-                      <line x1="54" y1="62" x2="76" y2="51" stroke="#34d399" strokeWidth="1.1" strokeLinecap="round" />
-                      {/* Mini Checkbox Fields */}
-                      <rect x="42" y="55" width="2.5" height="2.5" fill="#10b981" transform="rotate(-25 42 55)" />
-                      <rect x="45" y="60" width="2.5" height="2.5" fill="#10b981" transform="rotate(-25 45 60)" />
-
-                      {/* Removed Official Examination Board Verified Stamp as requested */}
-
-
-                      {/* 3D Holographic Laser Drafting Stylus / Quill */}
-                      <polygon points="98,18 106,14 116,34 108,38" fill="url(#ff3dStylusShaft)" stroke="#6ee7b7" strokeWidth="0.8" filter="drop-shadow(0 4px 8px rgba(0,0,0,0.5))" />
-                      <polygon points="94,26 102,22 105,28 97,32" fill="url(#ff3dStylusGrip)" />
-                      <polygon points="92,30 96,28 88,44" fill="#a7f3d0" />
-                      {/* Glowing Laser Nib & Emission Beam */}
-                      <circle cx="88" cy="44" r="2.2" fill="#ffffff" filter="url(#ffGlowFilter)" />
-                      <line x1="88" y1="44" x2="72" y2="52" stroke="#67e8f9" strokeWidth="1.8" strokeDasharray="3 1.5" strokeLinecap="round" filter="url(#ffGlowFilter)" />
-
-                      {/* 3D Golden Wax Seal / Rosette (Floating Lower Left) */}
-                      <polygon points="32,74 26,86 34,82" fill="#713f12" />
-                      <polygon points="34,74 36,86 42,82" fill="#a16207" />
-                      <circle cx="34" cy="74" r="9" fill="url(#ff3dGoldSeal)" stroke="#fef08a" strokeWidth="1" filter="drop-shadow(0 4px 8px rgba(234,179,8,0.5))" />
-                      <circle cx="34" cy="74" r="6" fill="#ca8a04" />
-                      <path d="M31 74 L33 71 L37 71 L34 74 L36 77 L31 77 Z" fill="#fef9c3" />
-
-                      {/* 3D Escrow Safe Vault Box (Floating Lower Right) */}
-                      <polygon points="102,76 116,68 106,62 92,70" fill="url(#ff3dVaultTop)" stroke="#34d399" strokeWidth="0.8" />
-                      <polygon points="92,70 102,76 102,88 92,82" fill="url(#ff3dVaultLeft)" stroke="#059669" strokeWidth="0.5" />
-                      <polygon points="102,76 116,68 116,80 102,88" fill="url(#ff3dVaultRight)" stroke="#047857" strokeWidth="0.5" />
-                      {/* Golden Dial */}
-                      <ellipse cx="109" cy="74" rx="3.5" ry="4.5" fill="url(#ff3dGoldDial)" stroke="#fef08a" strokeWidth="0.8" />
-                      <circle cx="109" cy="74" r="1.5" fill="#fef9c3" />
-                      {/* Floating Mini Escrow Shield over Vault */}
-                      <path d="M104 58 L110 55 L116 58 L116 64 C116 68 110 71 110 71 C110 71 104 68 104 64 Z" fill="url(#ff3dEscrowShield)" stroke="#6ee7b7" strokeWidth="0.8" filter="url(#ffGlowFilter)" />
-                      <path d="M107 63 L109 65 L113 60" fill="none" stroke="#ffffff" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
-
-                      {/* 3D Floating Biometric ID Photo Card (Floating Upper Left) */}
-                      <polygon points="20,38 38,28 46,42 28,52" fill="url(#ff3dMiniCard)" stroke="#34d399" strokeWidth="0.8" filter="drop-shadow(0 3px 8px rgba(0,0,0,0.5))" />
-                      <polygon points="23,39 31,34 33,40 25,45" fill="#047857" stroke="#6ee7b7" strokeWidth="0.5" />
-                      <circle cx="28" cy="38" r="1.6" fill="#d1fae5" />
-                      {/* Removed Verified Check Badge as requested */}
-
-
-                      {/* Gyroscopic Cyber Orbit 2 */}
-                      <ellipse cx="70" cy="58" rx="54" ry="20" fill="none" stroke="url(#ffOrbitGrad2)" strokeWidth="1.1" transform="rotate(35 70 58)" />
-
-                      {/* Floating 3D Metallic Satellites */}
-                      {/* Satellite 1 (Right) */}
-                      <circle cx="120" cy="72" r="4.5" fill="url(#ff3dSat1)" filter="drop-shadow(0 0 6px #34d399)" />
-                      <circle cx="118.5" cy="70.5" r="1.3" fill="#ffffff" />
-                      {/* Satellite 2 (Left) */}
-                      <circle cx="20" cy="68" r="3.5" fill="url(#ff3dSat2)" filter="drop-shadow(0 0 5px #38bdf8)" />
-                      <circle cx="19" cy="67" r="1" fill="#ffffff" />
-                      {/* Satellite 3 (Top Apex) */}
-                      <circle cx="68" cy="14" r="3.2" fill="#a7f3d0" filter="drop-shadow(0 0 5px #34d399)" />
-                      <circle cx="67" cy="13" r="1" fill="#ffffff" />
-
-                      {/* Ambient Sparkles */}
-                      <circle cx="86" cy="18" r="1" fill="#a7f3d0" opacity="0.8" />
-                      <circle cx="50" cy="18" r="1" fill="#34d399" opacity="0.8" />
-                      <circle cx="98" cy="88" r="1.2" fill="#6ee7b7" opacity="0.7" />
-                      <circle cx="38" cy="94" r="1" fill="#22d3ee" opacity="0.7" />
-                    </svg>
-                  </div>
-                </div>
-              </div>
+              {/* 1. Form expert portal icon */}
+              <div className="landing-portal-art landing-portal-art-expert"><span className="landing-portal-glyph" aria-hidden="true">✎</span></div>
 
               {/* 2. FORM FILLER EXPERT CARD CONTENT (CHILD 2 OF PORTAL 3) */}
-              <div className="bg-[#030C09]/95 backdrop-blur-2xl rounded-b-[22px] p-7 sm:p-8 pt-5 flex flex-col justify-between flex-1 relative overflow-hidden border border-white/[0.08] border-t-0 shadow-[inset_0_-2px_4px_rgba(0,0,0,0.8)] space-y-6">
+              <div className="landing-portal-body bg-[#030C09]/95 backdrop-blur-2xl rounded-b-[22px] p-7 sm:p-8 pt-5 flex flex-col justify-between flex-1 relative overflow-hidden border border-white/[0.08] border-t-0 shadow-[inset_0_-2px_4px_rgba(0,0,0,0.8)] space-y-6">
                 <div>
                   <h3 className="text-2xl sm:text-3xl font-black text-white tracking-tight group-hover:text-emerald-300 transition-colors">
-                    {t('Form Filler Expert / College Students', 'फॉर्म फिलर एक्सपर्ट / कॉलेज स्टूडेंट्स')}
+                    {t('Form Filler Expert', 'फॉर्म फिलर एक्सपर्ट')}
                   </h3>
                   <p className="text-xs text-zinc-400 mt-1">
                     {t('Competitive exam & government job application bidding', 'प्रतियोगी परीक्षा एवं सरकारी भर्ती फॉर्म आवेदन')}
@@ -8418,7 +7361,7 @@ export default function App() {
                 <div className="pt-2 relative z-10">
                   <button
                     onClick={() => openPortalOrLogin('form_filler')}
-                    className="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-700 hover:from-emerald-500 hover:via-teal-500 hover:to-cyan-600 text-white font-black text-sm shadow-xl shadow-emerald-500/25 flex items-center justify-center gap-2.5 transition-all duration-300 active:scale-[0.98] group/btn cursor-pointer"
+                    className="landing-portal-cta w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-700 hover:from-emerald-500 hover:via-teal-500 hover:to-cyan-600 text-white font-black text-sm shadow-xl shadow-emerald-500/25 flex items-center justify-center gap-2.5 transition-all duration-300 active:scale-[0.98] group/btn cursor-pointer"
                   >
                     <FileText className="w-4 h-4 text-emerald-200" />
                     <span>{t('Login / Register as Form Filler Expert', 'फॉर्म फिलर एक्सपर्ट के रूप में लॉगिन / रजिस्टर करें')}</span>
