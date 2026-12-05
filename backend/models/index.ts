@@ -243,6 +243,35 @@ ToolReviewSchema.index({ toolSlug: 1, status: 1, createdAt: -1 });
 // Spam checks: last review from an IP hash.
 ToolReviewSchema.index({ ipHash: 1, createdAt: -1 });
 
+const GovernmentNoticeSchema = new Schema({
+  id: { type: String, required: true, unique: true, index: true },
+  slug: { type: String, required: true, unique: true, index: true },
+  sourceKey: { type: String, required: true, unique: true, index: true },
+  title: { type: String, required: true },
+  description: { type: String, default: '' },
+  category: { type: String, enum: ['job', 'exam', 'admission', 'scholarship'], required: true, index: true },
+  state: { type: String, required: true, index: true },
+  sourceName: { type: String, required: true },
+  sourceUrl: { type: String, required: true },
+  applyUrl: { type: String, required: true },
+  syllabusUrl: String,
+  publishedAt: Date,
+  lastDate: { type: Date, index: true },
+  status: { type: String, enum: ['published', 'expired'], default: 'published', index: true }
+}, { timestamps: true, strict: true });
+
+const GovernmentNoticeSourceSchema = new Schema({
+  id: { type: String, required: true, unique: true, index: true },
+  name: { type: String, required: true },
+  feedUrl: { type: String, required: true, unique: true },
+  category: { type: String, enum: ['job', 'exam', 'admission', 'scholarship'], required: true },
+  state: { type: String, required: true },
+  active: { type: Boolean, default: true, index: true },
+  lastSyncedAt: Date,
+  lastSyncError: String,
+  lastItemCount: { type: Number, default: 0 }
+}, { timestamps: true, strict: true });
+
 export const UserAccountModel = mongoose.models.UserAccount || model('UserAccount', UserAccountSchema);
 export const VleOperatorModel = mongoose.models.VleOperator || model('VleOperator', VleOperatorSchema);
 export const FillerExpertModel = mongoose.models.FillerExpert || model('FillerExpert', FillerExpertSchema);
@@ -256,3 +285,9 @@ export const AdminUpiSettingModel = mongoose.models.AdminUpiSetting || model('Ad
 export const OrderArchiveModel = mongoose.models.OrderArchive || model('OrderArchive', OrderArchiveSchema);
 export const ChatMessageModel = mongoose.models.ChatMessage || model('ChatMessage', ChatMessageSchema);
 export const ToolReviewModel = mongoose.models.ToolReview || model('ToolReview', ToolReviewSchema);
+export const GovernmentNoticeModel: mongoose.Model<Record<string, any>> =
+  (mongoose.models.GovernmentNotice as mongoose.Model<Record<string, any>> | undefined) ||
+  model<Record<string, any>>('GovernmentNotice', GovernmentNoticeSchema);
+export const GovernmentNoticeSourceModel: mongoose.Model<Record<string, any>> =
+  (mongoose.models.GovernmentNoticeSource as mongoose.Model<Record<string, any>> | undefined) ||
+  model<Record<string, any>>('GovernmentNoticeSource', GovernmentNoticeSourceSchema);

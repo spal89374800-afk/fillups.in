@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ShieldAlert, ShieldCheck, Ban, RefreshCw, Globe2, Server, Activity, Lock, Unlock, CreditCard, Save, Trash2, BookOpen, CheckCircle, XCircle, Users, UserX, UserCheck, Search, Clock, Bell, MapPin } from 'lucide-react';
 import { API_FALLBACK_ORIGIN, fetchWithRetry, parseJsonResponse } from '../services/apiClient';
 import { LocalizedTree, type AppLanguage } from '../localization';
+import { GovernmentNoticeSourcesAdmin } from './GovernmentNoticeSourcesAdmin';
 
 // ========================================================
 // 🛡️ ADMIN SECURITY CONSOLE
@@ -672,6 +673,8 @@ export const AdminSecurityPanel: React.FC<AdminSecurityPanelProps> = ({ onBack, 
             </p>
           )}
         </div>
+
+        <GovernmentNoticeSourcesAdmin token={token} />
 
         <section className="rounded-2xl border border-amber-400/20 bg-[#0A1020]/80 p-4 space-y-3" aria-live="polite">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

@@ -10,6 +10,7 @@ import { createExpressApp } from './app.ts';
 import { isAllowedCorsOrigin } from './services/corsOriginService.ts';
 import { getIceServers, setRealtimeServer } from './services/realtimeService.ts';
 import { startDocumentRetentionScheduler } from './services/documentRetentionService.ts';
+import { startGovernmentNoticeScheduler } from './services/governmentNoticeService.ts';
 import { createSeoRouter } from './routes/seoRoutes.ts';
 import { connectDB } from './config/db.ts';
 
@@ -121,6 +122,7 @@ async function startServer() {
   setRealtimeServer(socketServer);
   // 🔒 Zero Data Retention: documents 24 ghante baad apne aap delete.
   startDocumentRetentionScheduler();
+  startGovernmentNoticeScheduler();
   httpServer.listen(PORT, '0.0.0.0', () => {
     console.log(`Server running on http://localhost:${PORT}`);
   });

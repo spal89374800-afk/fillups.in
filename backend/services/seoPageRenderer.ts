@@ -1,4 +1,5 @@
 import type { PublicService } from './publicCatalogService.ts';
+import type { GovernmentNoticePublic } from './governmentNoticeService.ts';
 
 /**
  * Server-side SEO shell for /services/:slug.
@@ -479,5 +480,165 @@ export function renderServiceNotFoundHtml(baseHtml: string, lang: Lang, siteUrl:
     hiUrl: `${siteUrl}/hi/services`,
     jsonLd: { '@context': 'https://schema.org', '@type': 'WebPage', name: title }
   });
+  return injectHtml(baseHtml, `${baseStyles()}\n    ${head}`, body);
+}
+
+function noticeCategoryLabel(category: GovernmentNoticePublic['category']): string {
+  return ({
+    job: 'Government job',
+    exam: 'Exam',
+    admission: 'Admission',
+    scholarship: 'Scholarship'
+  } as const)[category];
+}
+
+function formatNoticeDate(value?: string): string {
+  if (!value) return 'Check the official notice';
+  return new Date(value).toLocaleDateString('en-IN', {
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'Asia/Kolkata'
+  });
+}
+
+export function renderGovernmentNoticesIndexHtml(
+  baseHtml: string,
+  notices: GovernmentNoticePublic[],
+  states: string[],
+  siteUrl: string
+): string {
+  const title = 'Latest Government Jobs, Exams, Admissions & Scholarships';
+  const description = 'Browse current government job, exam, admission, and scholarship notices from configured official sources. Check the original notice for complete dates and eligibility.';
+  const canonical = `${siteUrl}/updates`;
+  const body = `
+  <div class="seo-page">
+    <header class="seo-header">
+      <a class="seo-brand" href="/"><img src="/favicon.svg" alt="fillupo.in logo" width="34" height="34" /><span class="seo-brand-name">fillupo<span>.in</span></span></a>
+      <nav><a href="/">Home</a></nav>
+    </header>
+    <main class="seo-main">
+      <section class="seo-hero">
+        <p class="seo-kicker">Official-source updates</p>
+        <h1>${escapeHtml(title)}</h1>
+        <p class="seo-lead">${escapeHtml(description)}</p>
+        <p class="seo-note">Coverage depends on configured official RSS, Atom, or JSON feeds. Always confirm eligibility and dates on the issuing authority's website.</p>
+      </section>
+      <section class="seo-card"><h2>Browse by state</h2><p>${states.map(state => `<span class="seo-badge">${escapeHtml(state)}</span>`).join(' ') || 'No states with active notices yet.'}</p></section>
+      <section class="seo-service-grid">
+        ${notices.map(notice => `
+          <a class="seo-service-link" href="/updates/${encodeURIComponent(notice.slug)}">
+            <span class="icon">📢</span>
+            <span>
+              <strong>${escapeHtml(notice.title)}</strong>
+              <span>${escapeHtml(noticeCategoryLabel(notice.category))} · ${escapeHtml(notice.state)} · Last date: ${escapeHtml(formatNoticeDate(notice.lastDate))}</span>
+            </span>
+          </a>`).join('') || '<p class="seo-muted">No current notices are published yet.</p>'}
+      </section>
+    </main>
+    <footer class="seo-footer"><span>© ${new Date().getFullYear()} fillupo.in</span><span>Check every notice on its official source.</span></footer>
+  </div>`;
+  const head = headTags({
+    title,
+    description,
+    canonical,
+    enUrl: canonical,
+    hiUrl: canonical,
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: title,
+      description,
+      url: canonical,
+      mainEntity: {
+        '@type': 'ItemList',
+        itemListElement: notices.slice(0, 50).map((notice, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          url: `${siteUrl}/updates/${encodeURIComponent(notice.slug)}`,
+          name: notice.title
+        }))
+      }
+    }
+  });
+  return injectHtml(baseHtml, `${baseStyles()}\n    ${head}`, body);
+}
+
+export function renderGovernmentNoticePageHtml(
+  baseHtml: string,
+  notice: GovernmentNoticePublic,
+  siteUrl: string
+): string {
+  const title = `${notice.title} — ${noticeCategoryLabel(notice.category)}`;
+  const description = notice.description || `${noticeCategoryLabel(notice.category)} notice for ${notice.state}. Check the official source for eligibility, application details, and dates.`;
+  const canonical = `${siteUrl}/updates/${encodeURIComponent(notice.slug)}`;
+  const body = `
+  <div class="seo-page">
+    <header class="seo-header">
+      <a class="seo-brand" href="/"><img src="/favicon.svg" alt="fillupo.in logo" width="34" height="34" /><span class="seo-brand-name">fillupo<span>.in</span></span></a>
+      <nav><a href="/updates">All updates</a><a href="${escapeHtml(notice.sourceUrl)}" rel="noopener noreferrer">Official source</a></nav>
+    </header>
+    <main class="seo-main">
+      <nav class="seo-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span>›</span><a href="/updates">Updates</a><span>›</span><span>${escapeHtml(notice.title)}</span></nav>
+      <section class="seo-hero">
+        <p class="seo-kicker">${escapeHtml(noticeCategoryLabel(notice.category))} · ${escapeHtml(notice.state)}</p>
+        <h1>${escapeHtml(notice.title)}</h1>
+        <p class="seo-lead">${escapeHtml(description)}</p>
+        <div class="seo-actions"><a class="seo-button" href="${escapeHtml(notice.applyUrl)}" target="_blank" rel="noopener noreferrer">Open official notice</a></div>
+        <p class="seo-note">Official source: <a href="${escapeHtml(notice.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(notice.sourceName)}</a></p>
+      </section>
+      <section class="seo-card">
+        <h2>Important details</h2>
+        <p><strong>Category:</strong> ${escapeHtml(noticeCategoryLabel(notice.category))}</p>
+        <p><strong>Location:</strong> ${escapeHtml(notice.state)}</p>
+        <p><strong>Last date:</strong> ${escapeHtml(formatNoticeDate(notice.lastDate))}</p>
+        ${notice.syllabusUrl ? `<p><a href="${escapeHtml(notice.syllabusUrl)}" rel="noopener noreferrer">Open official syllabus / guidelines</a></p>` : ''}
+        <p class="seo-muted">The official notice is the authority for eligibility, syllabus, application steps, and corrections. Fillupo does not replace the issuing authority's notification.</p>
+      </section>
+    </main>
+    <footer class="seo-footer"><span>© ${new Date().getFullYear()} fillupo.in</span><span><a href="/updates">Browse current updates</a></span></footer>
+  </div>`;
+  const head = headTags({
+    title,
+    description,
+    canonical,
+    enUrl: canonical,
+    hiUrl: canonical,
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'Article',
+      headline: notice.title,
+      description,
+      datePublished: notice.publishedAt,
+      dateModified: notice.updatedAt || notice.publishedAt,
+      mainEntityOfPage: canonical,
+      author: { '@type': 'Organization', name: notice.sourceName, url: notice.sourceUrl },
+      publisher: { '@type': 'Organization', name: 'fillupo.in', url: siteUrl }
+    }
+  });
+  return injectHtml(baseHtml, `${baseStyles()}\n    ${head}`, body);
+}
+
+export function renderExpiredGovernmentNoticeHtml(baseHtml: string, siteUrl: string): string {
+  const title = 'This government notice has expired';
+  const body = `
+  <div class="seo-page">
+    <main class="seo-main">
+      <section class="seo-hero">
+        <h1>${escapeHtml(title)}</h1>
+        <p class="seo-lead">This notice is no longer available because its application deadline has passed.</p>
+        <div class="seo-actions"><a class="seo-button" href="/updates">Browse current updates</a></div>
+      </section>
+    </main>
+  </div>`;
+  const canonical = `${siteUrl}/updates`;
+  const head = headTags({
+    title,
+    description: title,
+    canonical,
+    enUrl: canonical,
+    hiUrl: canonical,
+    jsonLd: { '@context': 'https://schema.org', '@type': 'WebPage', name: title }
+  }).replace('index, follow, max-image-preview:large', 'noindex, nofollow');
   return injectHtml(baseHtml, `${baseStyles()}\n    ${head}`, body);
 }

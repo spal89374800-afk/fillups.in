@@ -8,6 +8,7 @@ const CATALOG_TTL_MS = 60_000;
 const EDGE_TTL_SECONDS = 300;
 
 let catalogCache: { at: number; services: any[] } | null = null;
+let noticeCache: { at: number; notices: any[] } | null = null;
 
 function escapeHtml(value: unknown): string {
   return String(value ?? '')
@@ -41,6 +42,24 @@ async function getServices(): Promise<any[]> {
     return services;
   } catch {
     return catalogCache?.services || [];
+  }
+}
+
+async function getNotices(): Promise<any[]> {
+  const now = Date.now();
+  if (noticeCache && now - noticeCache.at < CATALOG_TTL_MS) return noticeCache.notices;
+  try {
+    const res = await fetch(`${ORIGIN}/api/public/notices?limit=1000`, {
+      headers: { 'user-agent': 'Mozilla/5.0 (compatible; fillupo.in SEO worker)' }
+    });
+    if (!res.ok) throw new Error(`notices ${res.status}`);
+    const data = await res.json();
+    const notices = Array.isArray(data?.notices) ? data.notices : [];
+    noticeCache = { at: now, notices };
+    return notices;
+  } catch (error) {
+    console.error('[worker] Government notice sitemap fetch failed:', error);
+    return noticeCache?.notices || [];
   }
 }
 
@@ -129,7 +148,7 @@ function robots(): Response {
 }
 
 async function sitemap(): Promise<Response> {
-  const services = await getServices();
+  const [services, notices] = await Promise.all([getServices(), getNotices()]);
   const now = new Date().toISOString();
   const urls = [
     { loc: `${SITE_URL}/`, lastmod: now },
@@ -138,7 +157,11 @@ async function sitemap(): Promise<Response> {
     ...services.flatMap(s => [
       { loc: `${SITE_URL}/services/${s.slug}`, lastmod: s.updatedAt || now },
       { loc: `${SITE_URL}/hi/services/${s.slug}`, lastmod: s.updatedAt || now }
-    ])
+    ]),
+    ...notices.map(notice => ({
+      loc: `${SITE_URL}/updates/${encodeURIComponent(notice.slug)}`,
+      lastmod: notice.updatedAt || notice.publishedAt || now
+    }))
   ];
   const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${escapeXml(u.loc)}</loc><lastmod>${escapeXml(u.lastmod)}</lastmod><changefreq>weekly</changefreq></url>`).join('\n')}\n</urlset>`;
   return new Response(body, {

@@ -39,6 +39,23 @@ Do not open `index.html` directly as a `file://` URL. This app uses React/TypeSc
    `npm run dev`
 5. Open `http://localhost:3000` in your browser.
 
+## Government Updates
+
+The homepage and `/updates` page show notices imported from configured official RSS, Atom, or JSON feeds. Each notice gets a stable `/updates/<slug>` page; active notices are included in the origin sitemap and the Cloudflare Worker sitemap. When a known application deadline passes, the notice is removed from active lists and sitemaps and its detail page returns HTTP 410. Search engines decide when to recrawl; removal from search results is not immediate or guaranteed.
+
+This is not a universal all-India government jobs API. No source feeds are assumed or fabricated: state and department coverage depends on official feeds configured by an administrator. The importer does not scrape arbitrary websites, infer syllabus/eligibility, or invent missing dates. Notices with no parseable deadline stay active with a prompt to verify the official notice. A connected MongoDB database is required; the service reports unavailable when persistence is not configured rather than presenting a successful empty result.
+
+To configure sources, set `ADMIN_TOKEN` on the backend, open the existing localhost-only **Platform Admin • Security Console**, enter the token, and add each official feed with its category and state/All India label. The source must be HTTPS on a `.gov.in`, `.nic.in`, `.gov`, or `.ac.in` domain. Feeds sync on server startup and every six hours; expired notices are swept hourly. The admin panel also provides manual sync and source error status.
+
+API endpoints:
+
+- `GET /api/public/notices` — list currently active notices; optional `state`, `category`, `q`, and `limit` filters.
+- `GET /api/public/notices/:slug` — notice details; returns `410 Gone` after a known deadline.
+- `GET /api/admin/government-updates/sources` — list configured sources (`x-admin-token` required).
+- `POST /api/admin/government-updates/sources` — add a source (`name`, `feedUrl`, `category`, `state`; `x-admin-token` required).
+- `DELETE /api/admin/government-updates/sources/:id` — stop monitoring a source without deleting its already published notices (`x-admin-token` required).
+- `POST /api/admin/government-updates/sync` — manually sync configured sources (`x-admin-token` required).
+
 ## Live Chat and Client Camera
 
 Live order chat is delivered over Socket.IO and remains stored on the order for reconnects. When an operator requests a live photo, an online client receives the request in the app; the camera is opened only after the client taps **Allow Camera & Start Live Preview** and grants browser permission. WebRTC streams the client camera preview to the operator, and the client separately captures and submits the requested photo. Camera access requires HTTPS outside localhost. If the client is offline, the operator can share the secure WhatsApp request link.

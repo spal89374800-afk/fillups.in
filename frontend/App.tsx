@@ -20,6 +20,7 @@ import { fetchPublicServices } from './services/publicCatalogApi';
 import type { BlinkEngine } from './services/blinkLiveness';
 import { PORTAL_VIDEOS } from './portalVideos';
 import { getViewerKey, rotateSlice } from './services/operatorRotation';
+import { GovernmentNoticesSection, GovernmentUpdatesRoute } from './components/GovernmentNotices';
 
 const AdminSecurityPanel = lazy(() =>
   import('./components/AdminSecurityPanel').then(module => ({ default: module.AdminSecurityPanel }))
@@ -408,7 +409,7 @@ const CANCEL_REASON_OPTIONS = [
   { code: 'other', en: 'Other', hi: 'अन्य' }
 ] as const;
 
-export default function App() {
+function AppShell() {
   const [legalAccepted, setLegalAccepted] = useState(() => {
     try {
       return localStorage.getItem(LEGAL_ACCEPTED_KEY) === 'true';
@@ -7035,6 +7036,8 @@ export default function App() {
               </div>
             </div>
           </div>
+
+          <GovernmentNoticesSection />
 
           <div className="landing-section-heading">
             <h2>{t('Why Join', 'क्यों जुड़ें')}</h2>
@@ -16058,4 +16061,11 @@ export default function App() {
     </div>
     </LocalizedTree>
   );
+}
+
+export default function App() {
+  if (typeof window !== 'undefined' && /^\/(?:en\/)?updates(?:\/|$)/.test(window.location.pathname)) {
+    return <GovernmentUpdatesRoute />;
+  }
+  return <AppShell />;
 }

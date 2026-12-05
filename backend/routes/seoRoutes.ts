@@ -8,11 +8,19 @@ import {
   listPublicServices
 } from '../services/publicCatalogService.ts';
 import {
+  renderExpiredGovernmentNoticeHtml,
+  renderGovernmentNoticePageHtml,
+  renderGovernmentNoticesIndexHtml,
   renderServiceNotFoundHtml,
   renderServicePageHtml,
   renderServicesIndexHtml
 } from '../services/seoPageRenderer.ts';
 import { getToolReviewSummary } from '../services/toolReviewService.ts';
+import {
+  getGovernmentNoticeBySlug,
+  listGovernmentNotices
+} from '../services/governmentNoticeService.ts';
+import { isMongoConnected } from '../config/db.ts';
 
 type Lang = 'en' | 'hi';
 
@@ -114,7 +122,7 @@ export function createSeoRouter(options: { distPath: string; isProduction: boole
     ].join('\n'));
   });
 
-  router.get('/sitemap.xml', (_req, res) => {
+  router.get('/sitemap.xml', async (_req, res) => {
     const services = listPublicServices();
     const now = new Date().toISOString();
     const staticUrls = [
@@ -133,9 +141,22 @@ export function createSeoRouter(options: { distPath: string; isProduction: boole
         `${siteUrl}/hi/services/${service.slug}`
       ].map(url => ({ url, lastmod }));
     });
+    let noticeUrls: Array<{ url: string; lastmod: string }> = [];
+    if (isMongoConnected()) {
+      try {
+        const { notices } = await listGovernmentNotices({ limit: 1000 });
+        noticeUrls = notices.map(notice => ({
+          url: `${siteUrl}/updates/${encodeURIComponent(notice.slug)}`,
+          lastmod: notice.updatedAt || notice.publishedAt || now
+        }));
+      } catch (error) {
+        console.error('[SEO] Government notice sitemap lookup failed:', error);
+      }
+    }
     const urls = [
       ...staticUrls.map(url => ({ url, lastmod: now })),
-      ...serviceUrls
+      ...serviceUrls,
+      ...noticeUrls
     ];
     const body = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -148,6 +169,50 @@ ${urls.map(item => `  <url>
 </urlset>`;
     res.type('application/xml').setHeader('cache-control', 'public, max-age=300, s-maxage=600');
     res.send(body);
+  });
+
+  router.get(['/updates', '/en/updates'], async (_req, res, next) => {
+    if (!options.isProduction) return next();
+    const baseHtml = readBaseHtml();
+    if (!baseHtml) return next();
+    if (!isMongoConnected()) {
+      return res.status(503).type('text').setHeader('cache-control', 'no-store').send('Government updates are temporarily unavailable.');
+    }
+    try {
+      const { notices, states } = await listGovernmentNotices({ limit: 1000 });
+      const html = renderGovernmentNoticesIndexHtml(baseHtml, notices, states, siteUrl);
+      res.status(200).type('html').setHeader('cache-control', 'public, max-age=60, s-maxage=120');
+      res.send(html);
+    } catch (error) {
+      console.error('[SEO] Government notice index render failed:', error);
+      res.status(500).type('text').setHeader('cache-control', 'no-store').send('Could not load government updates.');
+    }
+  });
+
+  router.get(['/updates/:slug', '/en/updates/:slug'], async (req, res, next) => {
+    if (!options.isProduction) return next();
+    const baseHtml = readBaseHtml();
+    if (!baseHtml) return next();
+    if (!isMongoConnected()) {
+      return res.status(503).type('text').setHeader('cache-control', 'no-store').send('Government updates are temporarily unavailable.');
+    }
+    try {
+      const slug = normalizeSlugParam(req.params.slug);
+      const result = await getGovernmentNoticeBySlug(slug);
+      if (result.expired) {
+        res.status(410).type('html').setHeader('cache-control', 'no-store');
+        return res.send(renderExpiredGovernmentNoticeHtml(baseHtml, siteUrl));
+      }
+      if (!result.notice) {
+        return res.status(404).type('text').setHeader('cache-control', 'no-store')
+          .send('Government notice not found.');
+      }
+      res.status(200).type('html').setHeader('cache-control', 'no-store');
+      res.send(renderGovernmentNoticePageHtml(baseHtml, result.notice, siteUrl));
+    } catch (error) {
+      console.error('[SEO] Government notice detail render failed:', error);
+      res.status(500).type('text').setHeader('cache-control', 'no-store').send('Could not load this government notice.');
+    }
   });
 
   const handleHtml = (
