@@ -8,6 +8,39 @@ import { isMongoConnected, onMongoReady } from '../config/db.ts';
 export const GOVERNMENT_NOTICE_CATEGORIES = ['job', 'exam', 'admission', 'scholarship'] as const;
 export type GovernmentNoticeCategory = typeof GOVERNMENT_NOTICE_CATEGORIES[number];
 
+export type GovernmentNoticeSourceFormat = 'feed' | 'nta-notice-board' | 'ssc-notice-board';
+
+export interface BuiltInGovernmentNoticeSource {
+  id: string;
+  name: string;
+  feedUrl: string;
+  category: GovernmentNoticeCategory;
+  state: string;
+  format?: GovernmentNoticeSourceFormat;
+}
+
+const NTA_NOTICE_BOARD_URL = 'https://nta.ac.in/NoticeBoardArchive';
+const SSC_NOTICE_BOARD_URL = 'https://ssc.gov.in/api/general-website/portal/notice-boards';
+
+export const BUILT_IN_GOVERNMENT_NOTICE_SOURCES: readonly BuiltInGovernmentNoticeSource[] = [
+  {
+    id: 'nta-notice-board',
+    name: 'National Testing Agency (NTA)',
+    feedUrl: NTA_NOTICE_BOARD_URL,
+    category: 'exam',
+    state: 'All India',
+    format: 'nta-notice-board'
+  },
+  {
+    id: 'ssc-notice-board',
+    name: 'Staff Selection Commission (SSC)',
+    feedUrl: SSC_NOTICE_BOARD_URL,
+    category: 'exam',
+    state: 'All India',
+    format: 'ssc-notice-board'
+  }
+];
+
 export interface GovernmentNoticePublic {
   id: string;
   slug: string;
@@ -34,7 +67,10 @@ interface FeedItem {
 }
 
 const MAX_FEED_BYTES = 1_000_000;
+const MAX_HTML_SOURCE_BYTES = 5_000_000;
 const MAX_FEED_ITEMS = 100;
+const SSC_NOTICE_PAGE_SIZE = 10;
+const MAX_SSC_NOTICE_PAGES = MAX_FEED_ITEMS / SSC_NOTICE_PAGE_SIZE;
 const SYNC_INTERVAL_MS = 6 * 60 * 60 * 1000;
 const EXPIRY_INTERVAL_MS = 60 * 60 * 1000;
 const ALLOWED_OFFICIAL_SUFFIXES = ['.gov.in', '.nic.in', '.gov', '.ac.in'];
@@ -64,6 +100,14 @@ function cleanText(value: unknown, maxLength: number): string {
     .replace(/&gt;/gi, '>')
     .replace(/&quot;/gi, '"')
     .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&#(x[\da-f]+|\d+);/gi, (_, code: string) => {
+      const point = code[0].toLowerCase() === 'x'
+        ? Number.parseInt(code.slice(1), 16)
+        : Number.parseInt(code, 10);
+      return point > 0 && point <= 0x10ffff && !(point >= 0xd800 && point <= 0xdfff)
+        ? String.fromCodePoint(point)
+        : ' ';
+    })
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, maxLength);
@@ -143,9 +187,84 @@ export function parseGovernmentFeed(body: string, contentType = ''): FeedItem[] 
     : parseXmlFeed(body);
 }
 
-async function readBoundedBody(response: Response): Promise<string> {
+export function parseNtaNoticeBoardHtml(body: string): FeedItem[] {
+  const rows = [...body.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)].slice(1, MAX_FEED_ITEMS + 1);
+  const items = rows.flatMap(([, row]) => {
+    const cells = [...row.matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi)];
+    if (cells.length < 3) return [];
+    const title = cleanText(cells[1][1], 240);
+    const href = cells[2][1].match(/<a\b[^>]*href=["']([^"']+)["']/i)?.[1];
+    if (!title || !href) return [];
+    let link: string;
+    try {
+      link = new URL(cleanText(href, 2000), NTA_NOTICE_BOARD_URL).toString();
+    } catch {
+      return [];
+    }
+    if (!isOfficialGovernmentUrl(link)) return [];
+    return [{
+      title,
+      link,
+      description: 'Open the official NTA notice for details, eligibility, and applicable dates.',
+      lastDate: findLastDate(title)
+    }];
+  });
+  if (!items.length) throw new Error('No linked notices were found in the official NTA notice board.');
+  return items;
+}
+
+export function parseSscNoticeBoardPage(json: string): { items: FeedItem[]; recordCount: number } {
+  const response = JSON.parse(json) as { data?: unknown[] };
+  if (!Array.isArray(response.data)) {
+    throw new Error('SSC notice API response must contain a data array.');
+  }
+  const items = response.data.slice(0, SSC_NOTICE_PAGE_SIZE).flatMap(raw => {
+    if (!raw || typeof raw !== 'object') return [];
+    const record = raw as Record<string, unknown>;
+    const title = cleanText(record.headline, 240);
+    if (!title) return [];
+
+    const redirectUrl = typeof record.redirectUrl === 'string' ? record.redirectUrl.trim() : '';
+    const attachments = Array.isArray(record.attachments) ? record.attachments : [];
+    const attachmentPath = attachments
+      .filter((attachment): attachment is Record<string, unknown> => Boolean(attachment && typeof attachment === 'object'))
+      .map(attachment => typeof attachment.path === 'string' ? attachment.path.trim() : '')
+      .find(Boolean);
+    const candidates = [
+      redirectUrl,
+      attachmentPath
+        ? `/api/attachment/${attachmentPath.replace(/\\/g, '/').replace(/\/+/g, '/').replace(/^\/+/, '')}`
+        : ''
+    ];
+    let link: string | undefined;
+    for (const candidate of candidates) {
+      if (!candidate) continue;
+      try {
+        const resolved = new URL(candidate, 'https://ssc.gov.in');
+        if (isOfficialGovernmentUrl(resolved.toString())) {
+          link = resolved.toString();
+          break;
+        }
+      } catch {
+        continue;
+      }
+    }
+    if (!link) return [];
+
+    return [{
+      title,
+      link,
+      description: 'Open the official SSC notice for complete details, eligibility, and applicable dates.',
+      publishedAt: parseDate(record.createdAt),
+      lastDate: findLastDate(title)
+    }];
+  });
+  return { items, recordCount: response.data.length };
+}
+
+async function readBoundedBody(response: Response, maxBytes: number): Promise<string> {
   const contentLength = Number(response.headers.get('content-length') || 0);
-  if (contentLength > MAX_FEED_BYTES) throw new Error('Feed exceeds the 1 MB size limit.');
+  if (contentLength > maxBytes) throw new Error(`Source exceeds the ${Math.floor(maxBytes / 1_000_000)} MB size limit.`);
   if (!response.body) return '';
   const reader = response.body.getReader();
   const chunks: Uint8Array[] = [];
@@ -154,21 +273,57 @@ async function readBoundedBody(response: Response): Promise<string> {
     const { done, value } = await reader.read();
     if (done) break;
     total += value.byteLength;
-    if (total > MAX_FEED_BYTES) {
+    if (total > maxBytes) {
       await reader.cancel();
-      throw new Error('Feed exceeds the 1 MB size limit.');
+      throw new Error(`Source exceeds the ${Math.floor(maxBytes / 1_000_000)} MB size limit.`);
     }
     chunks.push(value);
   }
   return new TextDecoder().decode(Buffer.concat(chunks));
 }
 
-async function fetchOfficialFeed(feedUrl: string): Promise<{ body: string; contentType: string }> {
-  let url = feedUrl;
+async function fetchOfficialSource(
+  feedUrl: string,
+  format: GovernmentNoticeSourceFormat,
+  sscPage = 1
+): Promise<{ body: string; contentType: string }> {
+  if (format === 'nta-notice-board' && feedUrl !== NTA_NOTICE_BOARD_URL) {
+    throw new Error('The NTA notice-board adapter only supports its verified official listing URL.');
+  }
+  if (format === 'ssc-notice-board' && feedUrl !== SSC_NOTICE_BOARD_URL) {
+    throw new Error('The SSC notice-board adapter only supports its verified official API URL.');
+  }
+  if (format !== 'feed' && format !== 'nta-notice-board' && format !== 'ssc-notice-board') {
+    throw new Error('Unsupported government notice source format.');
+  }
+  const requestUrl = new URL(feedUrl);
+  if (format === 'ssc-notice-board') {
+    requestUrl.search = new URLSearchParams({
+      page: String(sscPage),
+      limit: String(SSC_NOTICE_PAGE_SIZE),
+      contentType: 'notice-boards',
+      key: 'createdAt',
+      order: 'DESC',
+      isAttachment: 'true',
+      language: 'english',
+      attributes: 'id,headline,examId,contentType,redirectUrl,startDate,endDate,language,createdAt'
+    }).toString();
+  }
+  let url = requestUrl.toString();
   for (let redirectCount = 0; redirectCount <= 3; redirectCount++) {
     if (!isOfficialGovernmentUrl(url)) throw new Error('Feed URL or redirect is not an allowed official HTTPS domain.');
+    if (format === 'nta-notice-board' && new URL(url).hostname !== 'nta.ac.in') {
+      throw new Error('The NTA notice-board adapter cannot follow redirects outside nta.ac.in.');
+    }
+    if (format === 'ssc-notice-board' && new URL(url).hostname !== 'ssc.gov.in') {
+      throw new Error('The SSC notice-board adapter cannot follow redirects outside ssc.gov.in.');
+    }
     const response = await fetch(url, {
-      headers: { accept: 'application/atom+xml, application/rss+xml, application/xml, text/xml, application/json' },
+      headers: {
+        accept: format === 'nta-notice-board'
+          ? 'text/html, application/atom+xml, application/rss+xml, application/xml, text/xml, application/json'
+          : 'application/atom+xml, application/rss+xml, application/xml, text/xml, application/json'
+      },
       redirect: 'manual',
       signal: AbortSignal.timeout(10_000)
     });
@@ -178,12 +333,14 @@ async function fetchOfficialFeed(feedUrl: string): Promise<{ body: string; conte
       url = new URL(location, url).toString();
       continue;
     }
-    if (!response.ok) throw new Error(`Official feed responded with HTTP ${response.status}.`);
+    if (!response.ok) throw new Error(`Official source responded with HTTP ${response.status}.`);
     const contentType = response.headers.get('content-type') || '';
-    if (!/xml|rss|atom|json|text\/plain/i.test(contentType)) {
-      throw new Error('Source did not return an RSS, Atom, or JSON feed.');
+    const isHtmlSource = format === 'nta-notice-board' && /text\/html/i.test(contentType);
+    if (!isHtmlSource && !/xml|rss|atom|json|text\/plain/i.test(contentType)) {
+      throw new Error('Source returned an unsupported content type.');
     }
-    return { body: await readBoundedBody(response), contentType };
+    const maxBytes = isHtmlSource ? MAX_HTML_SOURCE_BYTES : MAX_FEED_BYTES;
+    return { body: await readBoundedBody(response, maxBytes), contentType };
   }
   throw new Error('Official feed redirect limit exceeded.');
 }
@@ -270,6 +427,20 @@ export async function expireGovernmentNotices(): Promise<number> {
   return Number(result.modifiedCount || 0);
 }
 
+export async function ensureBuiltInGovernmentNoticeSources(): Promise<void> {
+  if (!isMongoConnected()) throw new Error('Automatic source setup requires a connected MongoDB database.');
+  for (const source of BUILT_IN_GOVERNMENT_NOTICE_SOURCES) {
+    if (!isOfficialGovernmentUrl(source.feedUrl)) {
+      throw new Error(`Built-in source is not an allowed official HTTPS URL: ${source.id}`);
+    }
+    await GovernmentNoticeSourceModel.updateOne(
+      { id: source.id },
+      { $set: { ...source, isBuiltIn: true, active: true } },
+      { upsert: true }
+    );
+  }
+}
+
 export async function syncGovernmentNoticeSources(): Promise<{
   sources: number;
   notices: number;
@@ -283,8 +454,23 @@ export async function syncGovernmentNoticeSources(): Promise<{
     let imported = 0;
     for (const source of sources) {
       try {
-        const { body, contentType } = await fetchOfficialFeed(String(source.feedUrl));
-        const items = parseGovernmentFeed(body, contentType);
+        const format = (source.format || 'feed') as GovernmentNoticeSourceFormat;
+        let items: FeedItem[];
+        if (format === 'nta-notice-board') {
+          const { body } = await fetchOfficialSource(String(source.feedUrl), format);
+          items = parseNtaNoticeBoardHtml(body);
+        } else if (format === 'ssc-notice-board') {
+          items = [];
+          for (let page = 1; page <= MAX_SSC_NOTICE_PAGES; page++) {
+            const { body } = await fetchOfficialSource(String(source.feedUrl), format, page);
+            const result = parseSscNoticeBoardPage(body);
+            items.push(...result.items);
+            if (result.recordCount < SSC_NOTICE_PAGE_SIZE) break;
+          }
+        } else {
+          const { body, contentType } = await fetchOfficialSource(String(source.feedUrl), format);
+          items = parseGovernmentFeed(body, contentType);
+        }
         for (const item of items) {
           let applyUrl: string;
           try {
@@ -319,7 +505,7 @@ export async function syncGovernmentNoticeSources(): Promise<{
                 sourceUrl: String(source.feedUrl),
                 applyUrl,
                 ...(syllabusUrl ? { syllabusUrl } : {}),
-                publishedAt: item.publishedAt || new Date(),
+                ...(item.publishedAt ? { publishedAt: item.publishedAt } : {}),
                 ...(item.lastDate ? { lastDate: item.lastDate } : {}),
                 status
               },
@@ -368,10 +554,14 @@ export function startGovernmentNoticeScheduler(): void {
   }, EXPIRY_INTERVAL_MS);
   syncTimer.unref();
   expiryTimer.unref();
-  onMongoReady(async () => {
+  const setupAndSync = async () => {
+    await ensureBuiltInGovernmentNoticeSources();
     await syncGovernmentNoticeSources();
+  };
+  onMongoReady(async () => {
+    await setupAndSync();
   });
-  void syncGovernmentNoticeSources().catch(error => {
+  void setupAndSync().catch(error => {
     console.error('[government-notices] Initial sync skipped:', error instanceof Error ? error.message : error);
   });
 }

@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  BUILT_IN_GOVERNMENT_NOTICE_SOURCES,
   isOfficialGovernmentUrl,
-  parseGovernmentFeed
+  parseGovernmentFeed,
+  parseNtaNoticeBoardHtml,
+  parseSscNoticeBoardPage
 } from '../services/governmentNoticeService.ts';
 
 test('parses RSS entries and labeled application deadlines', () => {
@@ -46,4 +49,48 @@ test('only accepts official HTTPS feed domains', () => {
   assert.equal(isOfficialGovernmentUrl('http://ssc.gov.in/feeds/notices.xml'), false);
   assert.equal(isOfficialGovernmentUrl('https://example.com/feed.xml'), false);
   assert.equal(isOfficialGovernmentUrl('https://user:pass@ssc.gov.in/feed.xml'), false);
+});
+
+test('parses NTA notice-board rows and links only to official NTA notices', () => {
+  const items = parseNtaNoticeBoardHtml(`
+    <table>
+      <tr><th>#</th><th>Notice Title</th><th>Attachment</th></tr>
+      <tr><td>1</td><td>Application update &#8211; last date to apply: 30/06/2026</td>
+        <td><a href="/Download/Notice/update.pdf">Read More</a></td></tr>
+      <tr><td>2</td><td>External link</td><td><a href="https://example.com/notice">Read More</a></td></tr>
+    </table>`);
+
+  assert.equal(items.length, 1);
+  assert.equal(items[0].title, 'Application update – last date to apply: 30/06/2026');
+  assert.equal(items[0].link, 'https://nta.ac.in/Download/Notice/update.pdf');
+  assert.equal(items[0].lastDate?.toISOString(), '2026-06-30T18:29:59.999Z');
+  assert.equal(BUILT_IN_GOVERNMENT_NOTICE_SOURCES[0].id, 'nta-notice-board');
+  assert.equal(BUILT_IN_GOVERNMENT_NOTICE_SOURCES[0].format, 'nta-notice-board');
+  assert.equal(isOfficialGovernmentUrl(BUILT_IN_GOVERNMENT_NOTICE_SOURCES[0].feedUrl), true);
+  assert.throws(() => parseNtaNoticeBoardHtml('<html><body>Changed page</body></html>'), /No linked notices/);
+});
+
+test('parses SSC notice API records and rejects non-official notice links', () => {
+  const { items, recordCount } = parseSscNoticeBoardPage(JSON.stringify({
+    data: [
+      {
+        headline: 'SSC recruitment notice',
+        redirectUrl: 'https://external.example/notice',
+        createdAt: '2026-12-04T11:59:34.503Z',
+        attachments: [{ path: 'uploads\\\\masterData\\\\NoticeBoards\\\\notice.pdf' }]
+      },
+      {
+        headline: 'External-only notice',
+        redirectUrl: 'https://external.example/notice',
+        attachments: []
+      }
+    ]
+  }));
+
+  assert.equal(recordCount, 2);
+  assert.equal(items.length, 1);
+  assert.equal(items[0].title, 'SSC recruitment notice');
+  assert.equal(items[0].link, 'https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/notice.pdf');
+  assert.equal(items[0].publishedAt?.toISOString(), '2026-12-04T11:59:34.503Z');
+  assert.equal(BUILT_IN_GOVERNMENT_NOTICE_SOURCES[1].id, 'ssc-notice-board');
 });

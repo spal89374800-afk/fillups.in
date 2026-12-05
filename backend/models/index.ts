@@ -266,6 +266,8 @@ const GovernmentNoticeSourceSchema = new Schema({
   feedUrl: { type: String, required: true, unique: true },
   category: { type: String, enum: ['job', 'exam', 'admission', 'scholarship'], required: true },
   state: { type: String, required: true },
+  format: { type: String, enum: ['feed', 'nta-notice-board', 'ssc-notice-board'], default: 'feed' },
+  isBuiltIn: { type: Boolean, default: false, index: true },
   active: { type: Boolean, default: true, index: true },
   lastSyncedAt: Date,
   lastSyncError: String,
