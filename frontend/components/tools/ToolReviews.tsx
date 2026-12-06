@@ -179,6 +179,7 @@ export default function ToolReviews({ slug, language, onSummary }: Props) {
         comment: cleanComment,
         language: language === 'HI' ? 'hi' : 'en',
         startedAt,
+        elapsedMs: Math.max(0, Date.now() - startedAt),
         website
       });
       setSummary(result.summary);
@@ -190,6 +191,22 @@ export default function ToolReviews({ slug, language, onSummary }: Props) {
       setStartedAt(Date.now());
       setSuccess(tr('Thank you! Your review has been added.', 'धन्यवाद! आपकी समीक्षा जोड़ दी गई है।'));
       onSummary?.(result.summary);
+      // Re-read from the server so the new review is confirmed as saved for
+      // everyone, not just shown optimistically in this browser.
+      try {
+        const fresh = await fetchToolReviews(slug, {
+          limit: Math.min(20, Math.max(PAGE_SIZE, reviews.length + 2)),
+          offset: 0
+        });
+        setSummary(fresh.summary);
+        setReviews(fresh.reviews);
+        setTotal(fresh.total);
+        setHasMore(fresh.hasMore);
+        onSummary?.(fresh.summary);
+      } catch {
+        // The POST already succeeded; a refresh failure must not hide the
+        // success message or the review that was just added.
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : tr('Could not submit review.', 'समीक्षा सबमिट नहीं हो सकी।'));
     } finally {
@@ -308,8 +325,9 @@ export default function ToolReviews({ slug, language, onSummary }: Props) {
 
                 <input
                   type="text"
+                  name="company_website"
                   tabIndex={-1}
-                  autoComplete="off"
+                  autoComplete="new-password"
                   value={website}
                   onChange={event => setWebsite(event.target.value)}
                   className="hidden"

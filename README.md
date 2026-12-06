@@ -53,8 +53,15 @@ To configure additional sources, set `ADMIN_TOKEN` on the backend, open the exis
 
 The canonical site uses a Cloudflare Worker for `/updates` pages and the sitemap. The `Deploy Cloudflare Worker` GitHub Actions workflow publishes Worker changes after pushes to `main`; repository Actions secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` must be configured for deployment.
 
+## Tool Reviews
+
+Free tools show real public reviews and ratings under each tool page. A review is stored in MongoDB Atlas, so it is visible to every visitor and nothing is kept in the reviewer's browser storage. The API confirms the review is saved before reporting success, and review reads are never cached, so a new review appears immediately. Spam protection uses a hashed IP (never the raw address), an exact-duplicate check, a generous shared-network hourly limit, and a soft timing check based on elapsed form time so a wrong phone clock cannot block a genuine review.
+
 API endpoints:
 
+- `GET /api/tool-reviews/summaries` — rating summary for every tool.
+- `GET /api/tool-reviews/:slug` — public reviews for one tool (`limit`, `offset`).
+- `POST /api/tool-reviews/:slug` — submit a review (`rating`, `comment`, optional `name`, `language`, `elapsedMs`).
 - `GET /api/public/notices` — list currently active notices; optional `state`, `category`, `samvida=1`, `q`, and `limit` filters.
 - `GET /api/public/notices/:slug` — notice details; returns `410 Gone` after a known deadline.
 - `GET /api/admin/government-updates/sources` — list configured sources (`x-admin-token` required).

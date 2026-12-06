@@ -29,7 +29,7 @@ export type ToolReviewSummariesResponse = {
 };
 
 export async function fetchToolReviewSummaries(): Promise<Record<string, ToolReviewSummary>> {
-  const response = await fetchWithRetry('/api/tool-reviews/summaries');
+  const response = await fetchWithRetry('/api/tool-reviews/summaries', { cache: 'no-store' });
   const data = await parseJsonResponse(response) as ToolReviewSummariesResponse & { error?: string };
   if (!response.ok || !data.success || !data.summaries) {
     throw new Error(data.error || 'Could not load ratings.');
@@ -44,7 +44,8 @@ export async function fetchToolReviews(
   const limit = Math.max(1, Math.min(20, Math.floor(options.limit ?? 6)));
   const offset = Math.max(0, Math.floor(options.offset ?? 0));
   const response = await fetchWithRetry(
-    `/api/tool-reviews/${encodeURIComponent(slug)}?limit=${limit}&offset=${offset}`
+    `/api/tool-reviews/${encodeURIComponent(slug)}?limit=${limit}&offset=${offset}`,
+    { cache: 'no-store' }
   );
   const data = await parseJsonResponse(response) as ToolReviewListResponse & { error?: string };
   if (!response.ok || !data.success || !data.summary) {
@@ -61,7 +62,11 @@ export async function submitToolReview(
     comment: string;
     language: 'en' | 'hi';
     startedAt: number;
+    // Client-measured time spent on the form. Unlike a timestamp, this cannot
+    // be broken by a phone whose clock is wrong.
+    elapsedMs: number;
     website?: string;
+    contactWebsite?: string;
   }
 ): Promise<{ review: ToolReview; summary: ToolReviewSummary }> {
   const response = await fetchWithRetry(`/api/tool-reviews/${encodeURIComponent(slug)}`, {

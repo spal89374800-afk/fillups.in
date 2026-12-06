@@ -51,7 +51,9 @@ export type PublicToolReview = {
 const SUMMARY_TTL_MS = 30_000;
 const MAX_MEMORY_REVIEWS = 1000;
 const MAX_PENDING_WRITES = 1000;
-const HOURLY_REVIEW_LIMIT = 5;
+// Shared mobile networks (CGNAT) can put many genuine users behind one IP, so
+// the cap is generous. Exact duplicate comments are still blocked separately.
+const HOURLY_REVIEW_LIMIT = 15;
 
 // In-memory mirror so reviews still work while MongoDB is connecting (Render
 // cold start). Pending writes are flushed as soon as Mongo becomes ready.
@@ -119,6 +121,26 @@ export function normalizeReviewName(value: unknown): string {
 export function hashReviewIp(ip: string): string {
   const salt = process.env.TOOL_REVIEW_IP_SALT || 'fillupo-tool-reviews';
   return createHash('sha256').update(`${salt}:${ip}`).digest('hex').slice(0, 32);
+}
+
+/**
+ * Soft anti-bot timing check. Uses the client-reported duration when present.
+ * A raw `startedAt` timestamp must never block a user whose phone clock is
+ * wrong; only a small positive elapsed time (submission was instant) counts.
+ */
+export function isReviewSubmissionTooFast(
+  body: { elapsedMs?: unknown; startedAt?: unknown },
+  now = Date.now()
+): boolean {
+  const hasElapsed = body.elapsedMs !== undefined && body.elapsedMs !== null && body.elapsedMs !== '';
+  const elapsed = Number(body.elapsedMs);
+  if (hasElapsed && Number.isFinite(elapsed)) {
+    return elapsed >= 0 && elapsed < 1500;
+  }
+  const startedAt = Number(body.startedAt);
+  if (!Number.isFinite(startedAt) || startedAt <= 0) return false;
+  const diff = now - startedAt;
+  return diff >= 0 && diff < 1500;
 }
 
 function cleanReviewDoc(doc: any): ToolReviewRecord | null {
@@ -252,22 +274,36 @@ export async function getToolReviews(
   };
 }
 
-export async function canSubmitReview(toolSlug: string, ipHash: string): Promise<{ ok: boolean; error?: string }> {
+export async function canSubmitReview(
+  toolSlug: string,
+  ipHash: string,
+  comment = ''
+): Promise<{ ok: boolean; error?: string }> {
   const now = Date.now();
   const dayAgo = new Date(now - 24 * 60 * 60 * 1000);
   const hourAgo = new Date(now - 60 * 60 * 1000);
+  const cleanComment = normalizeReviewComment(comment);
 
   if (isMongoConnected()) {
     try {
+      // Only an exact duplicate (same tool, same IP, same text) is blocked.
+      // Different people on a shared mobile network must still be able to
+      // review the same tool.
+      const duplicateFilter: Record<string, unknown> = {
+        toolSlug,
+        ipHash,
+        createdAt: { $gte: dayAgo }
+      };
+      if (cleanComment) duplicateFilter.comment = cleanComment;
       const duplicate = await (ToolReviewModel as any)
-        .findOne({ toolSlug, ipHash, createdAt: { $gte: dayAgo } })
+        .findOne(duplicateFilter)
         .select({ id: 1 })
         .lean()
         .exec();
       if (duplicate) {
         return {
           ok: false,
-          error: 'You have already reviewed this tool today. Please try again after 24 hours.'
+          error: 'This review was already submitted today. You can write a different review.'
         };
       }
       const hourlyCount = await (ToolReviewModel as any)
@@ -286,12 +322,13 @@ export async function canSubmitReview(toolSlug: string, ipHash: string): Promise
     review =>
       review.toolSlug === toolSlug &&
       review.ipHash === ipHash &&
+      (!cleanComment || review.comment === cleanComment) &&
       new Date(review.createdAt).getTime() >= dayAgo.getTime()
   );
   if (duplicate) {
     return {
       ok: false,
-      error: 'You have already reviewed this tool today. Please try again after 24 hours.'
+      error: 'This review was already submitted today. You can write a different review.'
     };
   }
   const hourlyCount = memoryReviews.filter(
