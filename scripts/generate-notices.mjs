@@ -48,6 +48,30 @@ function categoryByKey(key) {
   return NOTICE_CATEGORIES.find(item => item.key === key) || NOTICE_CATEGORIES[0];
 }
 
+function isBuiltInNoticesSource(notice) {
+  return /nta\.ac\.in|ssc\.gov\.in|national testing agency|staff selection commission/i
+    .test(`${notice.sourceUrl || ''} ${notice.sourceName || ''}`);
+}
+
+function categorizeText(text, fallback = 'exam') {
+  const value = String(text || '').toLowerCase();
+  if (!value) return fallback;
+  if (/\b(result|results|merit list|final answer key|answer key|score ?card|cut ?off|marks)\b/.test(value)) return 'result';
+  if (/\b(admit card|admission certificate|hall ticket|exam city|city of examination|intimation slip|exam centre|exam center)\b/.test(value)) return 'admit-card';
+  if (/\b(recruitment|recruitments|vacanc(?:y|ies)|bharti|posts?|online application|apply online)\b/.test(value)) return 'job';
+  if (/\b(scholarship|scholarships|fellowship)\b/.test(value)) return 'scholarship';
+  if (/\b(admission|admissions|counseling|counselling|entrance)\b/.test(value)) return 'admission';
+  return fallback;
+}
+
+// The backend also groups NTA/SSC notices; doing it here keeps the static
+// pages and home cards correct even while a backend deploy is still rolling out.
+function noticeCategory(notice) {
+  const stored = NOTICE_CATEGORIES.some(item => item.key === notice.category) ? notice.category : 'exam';
+  if (!isBuiltInNoticesSource(notice)) return stored;
+  return categorizeText(`${notice.title || ''} ${notice.description || ''}`, stored);
+}
+
 function formatDate(value) {
   if (!value) return 'Check the official notice';
   const date = new Date(value);
@@ -61,7 +85,7 @@ function formatDate(value) {
 }
 
 function detailPath(notice) {
-  return `/jobs/${categoryByKey(notice.category).slug}/${slugify(notice.state)}/${encodeURIComponent(notice.slug)}`;
+  return `/jobs/${categoryByKey(noticeCategory(notice)).slug}/${slugify(notice.state)}/${encodeURIComponent(notice.slug)}`;
 }
 
 function detailUrl(notice) {
@@ -87,9 +111,7 @@ export async function loadNotices(api = process.env.SEO_NOTICES_URL || DEFAULT_N
     const data = await response.json();
     const notices = Array.isArray(data?.notices) ? data.notices : [];
     return notices.filter(notice =>
-      notice &&
-      /^[a-z0-9-]+$/.test(String(notice.slug || '')) &&
-      NOTICE_CATEGORIES.some(item => item.key === notice.category)
+      notice && /^[a-z0-9-]+$/.test(String(notice.slug || ''))
     );
   } finally {
     clearTimeout(timer);
@@ -161,7 +183,7 @@ ${body}
 }
 
 function noticeCard(notice) {
-  const meta = categoryByKey(notice.category);
+  const meta = categoryByKey(noticeCategory(notice));
   return `<article class="card">
     <div><span class="tag">${esc(meta.short)}</span></div>
     <h3><a href="${esc(detailPath(notice))}">${esc(notice.title)}</a></h3>
@@ -212,13 +234,13 @@ function listingBody(notices, { title, lead, canonical, breadcrumb, activeCatego
 }
 
 function detailPage(notice) {
-  const meta = categoryByKey(notice.category);
+  const meta = categoryByKey(noticeCategory(notice));
   const canonical = detailUrl(notice);
   const title = `${notice.title} — ${meta.title}`;
   const description = notice.description
     ? String(notice.description).slice(0, 300)
     : `${meta.title} notice for ${notice.state}. Last date, eligibility aur official link check karein.`;
-  const jobPosting = notice.category === 'job'
+  const jobPosting = noticeCategory(notice) === 'job'
     ? {
         '@context': 'https://schema.org',
         '@type': 'JobPosting',
@@ -330,7 +352,7 @@ export async function generateNoticePages({ publicDir, noticesApi } = {}) {
 
   // One page per category (always present so the home cards never 404).
   for (const meta of NOTICE_CATEGORIES) {
-    const items = notices.filter(notice => notice.category === meta.key);
+    const items = notices.filter(notice => noticeCategory(notice) === meta.key);
     const url = `${SITE}/jobs/${meta.slug}`;
     addPage(`jobs/${meta.slug}`, pageHtml({
       title: `${meta.title} 2026`,
@@ -368,7 +390,7 @@ export async function generateNoticePages({ publicDir, noticesApi } = {}) {
     }), stateUrl, new Date().toISOString());
 
     for (const meta of NOTICE_CATEGORIES) {
-      const items = stateItems.filter(notice => notice.category === meta.key);
+      const items = stateItems.filter(notice => noticeCategory(notice) === meta.key);
       if (!items.length) continue;
       const url = `${SITE}/jobs/${meta.slug}/${stateSlug}`;
       addPage(`jobs/${meta.slug}/${stateSlug}`, pageHtml({
@@ -390,7 +412,7 @@ export async function generateNoticePages({ publicDir, noticesApi } = {}) {
 
   // Detail pages use a keyword-rich, state + category + job-name URL.
   for (const notice of notices) {
-    const meta = categoryByKey(notice.category);
+    const meta = categoryByKey(noticeCategory(notice));
     const relative = `jobs/${meta.slug}/${slugify(notice.state)}/${notice.slug}`;
     write(path.join(targetDir, ...relative.split('/'), 'index.html'), detailPage(notice));
     keep.add(relative);

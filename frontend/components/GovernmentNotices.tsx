@@ -65,8 +65,32 @@ export function slugifyPath(value: string): string {
     .replace(/^-+|-+$/g, '') || 'india';
 }
 
-export function noticeDetailPath(notice: Pick<GovernmentNotice, 'category' | 'state' | 'slug'>): string {
-  return `/jobs/${categoryMeta(notice.category).slug}/${slugifyPath(notice.state)}/${encodeURIComponent(notice.slug)}`;
+function isBuiltInNoticesSource(notice: GovernmentNotice): boolean {
+  return /nta\.ac\.in|ssc\.gov\.in|national testing agency|staff selection commission/i
+    .test(`${notice.sourceUrl || ''} ${notice.sourceName || ''}`);
+}
+
+function categorizeText(text: string, fallback: NoticeCategory): NoticeCategory {
+  const value = text.toLowerCase();
+  if (!value) return fallback;
+  if (/\b(result|results|merit list|final answer key|answer key|score ?card|cut ?off|marks)\b/.test(value)) return 'result';
+  if (/\b(admit card|admission certificate|hall ticket|exam city|city of examination|intimation slip|exam centre|exam center)\b/.test(value)) return 'admit-card';
+  if (/\b(recruitment|recruitments|vacanc(?:y|ies)|bharti|posts?|online application|apply online)\b/.test(value)) return 'job';
+  if (/\b(scholarship|scholarships|fellowship)\b/.test(value)) return 'scholarship';
+  if (/\b(admission|admissions|counseling|counselling|entrance)\b/.test(value)) return 'admission';
+  return fallback;
+}
+
+// NTA/SSC boards publish jobs, results and admit cards under one feed, so the
+// card category is read from the notice wording. Other sources keep the
+// category their administrator chose.
+function displayCategory(notice: GovernmentNotice): NoticeCategory {
+  if (!isBuiltInNoticesSource(notice)) return notice.category;
+  return categorizeText(`${notice.title || ''} ${notice.description || ''}`, notice.category);
+}
+
+export function noticeDetailPath(notice: GovernmentNotice): string {
+  return `/jobs/${categoryMeta(displayCategory(notice)).slug}/${slugifyPath(notice.state)}/${encodeURIComponent(notice.slug)}`;
 }
 
 function formatDate(value?: string): string {
@@ -104,11 +128,12 @@ async function requestNoticeList(query: URLSearchParams): Promise<NoticeListResp
 
 function NoticeCard({ notice }: { notice: GovernmentNotice }) {
   const left = daysLeft(notice.lastDate);
+  const category = displayCategory(notice);
   return (
     <article className="flex h-full flex-col rounded-2xl border border-cyan-400/15 bg-slate-950/70 p-4 shadow-lg shadow-black/20">
       <div className="mb-3 flex flex-wrap items-center gap-2 text-[10px] font-bold uppercase tracking-wide">
         <span className="rounded-full border border-cyan-300/20 bg-cyan-300/10 px-2.5 py-1 text-cyan-200">
-          {categoryLabels[notice.category]}
+          {categoryLabels[category]}
         </span>
         <span className="inline-flex items-center gap-1 text-slate-400">
           <MapPin className="h-3 w-3" aria-hidden="true" /> {notice.state}
@@ -116,7 +141,7 @@ function NoticeCard({ notice }: { notice: GovernmentNotice }) {
       </div>
       <h3 className="text-sm font-extrabold leading-snug text-white">{notice.title}</h3>
       <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-slate-400">
-        {notice.description || `Read the official ${categoryLabels[notice.category].toLowerCase()} notice for complete details.`}
+        {notice.description || `Read the official ${categoryLabels[category].toLowerCase()} notice for complete details.`}
       </p>
       <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[11px] font-semibold">
         {notice.vacancyCount ? <span className="text-emerald-200">Total posts: {notice.vacancyCount.toLocaleString('en-IN')}</span> : null}
@@ -209,7 +234,8 @@ export function GovernmentNoticesSection() {
   const latestByCategory = useMemo(() => {
     const map = new Map<NoticeCategory, GovernmentNotice>();
     for (const notice of notices) {
-      if (!map.has(notice.category)) map.set(notice.category, notice);
+      const category = displayCategory(notice);
+      if (!map.has(category)) map.set(category, notice);
     }
     return map;
   }, [notices]);
@@ -247,7 +273,7 @@ export function GovernmentNoticesSection() {
 
 function filterByPath(notices: GovernmentNotice[], categorySlug: string, stateSlug: string): GovernmentNotice[] {
   return notices.filter(notice => {
-    if (categorySlug && categoryMeta(notice.category).slug !== categorySlug) return false;
+    if (categorySlug && categoryMeta(displayCategory(notice)).slug !== categorySlug) return false;
     if (stateSlug && slugifyPath(notice.state) !== stateSlug) return false;
     return true;
   });
@@ -392,9 +418,9 @@ function GovernmentNoticeDetail({ slug }: { slug: string }) {
   return (
     <main className="min-h-screen bg-[#050914] px-4 py-8 text-white sm:py-12">
       <article className="mx-auto max-w-3xl space-y-5">
-        <a href={`/jobs/${categoryMeta(notice.category).slug}`} className="text-xs font-bold text-cyan-300 hover:text-white">← All {categoryMeta(notice.category).short}</a>
+        <a href={`/jobs/${categoryMeta(displayCategory(notice)).slug}`} className="text-xs font-bold text-cyan-300 hover:text-white">← All {categoryMeta(displayCategory(notice)).short}</a>
         <header className="rounded-3xl border border-cyan-400/20 bg-gradient-to-br from-slate-900 to-slate-950 p-5 sm:p-8">
-          <p className="text-xs font-black uppercase tracking-wide text-cyan-300">{categoryLabels[notice.category]} · {notice.state}</p>
+          <p className="text-xs font-black uppercase tracking-wide text-cyan-300">{categoryLabels[displayCategory(notice)]} · {notice.state}</p>
           <h1 className="mt-3 text-2xl font-black leading-tight sm:text-4xl">{notice.title}</h1>
           {notice.description && <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-slate-300">{notice.description}</p>}
         </header>
