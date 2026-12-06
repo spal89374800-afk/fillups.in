@@ -16064,7 +16064,7 @@ function AppShell() {
 }
 
 export default function App() {
-  if (typeof window !== 'undefined' && /^\/(?:en\/)?updates(?:\/|$)/.test(window.location.pathname)) {
+  if (typeof window !== 'undefined' && /^\/(?:en\/)?(?:updates|jobs)(?:\/|$)/.test(window.location.pathname)) {
     return <GovernmentUpdatesRoute />;
   }
   return <AppShell />;

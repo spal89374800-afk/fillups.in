@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, CalendarDays, ExternalLink, MapPin, RefreshCw } from 'lucide-react';
 import { fetchWithRetry, parseJsonResponse } from '../services/apiClient';
 
-type NoticeCategory = 'job' | 'exam' | 'admission' | 'scholarship';
+type NoticeCategory = 'job' | 'result' | 'admit-card' | 'exam' | 'admission' | 'scholarship';
 
 interface GovernmentNotice {
   id: string;
@@ -15,6 +15,7 @@ interface GovernmentNotice {
   sourceUrl: string;
   applyUrl: string;
   syllabusUrl?: string;
+  vacancyCount?: number;
   publishedAt?: string;
   lastDate?: string;
 }
@@ -24,12 +25,49 @@ interface NoticeListResponse {
   states: string[];
 }
 
+interface CategoryMeta {
+  key: NoticeCategory;
+  slug: string;
+  title: string;
+  short: string;
+  blurb: string;
+}
+
+// One home-screen card per category. The order here is the order on the page.
+const CATEGORY_META: CategoryMeta[] = [
+  { key: 'job', slug: 'vacancy', title: 'Vacancy / Sarkari Naukri', short: 'Vacancy', blurb: 'Latest government job openings' },
+  { key: 'result', slug: 'result', title: 'Sarkari Result', short: 'Result', blurb: 'Latest government exam results' },
+  { key: 'admit-card', slug: 'admit-card', title: 'Admit Card', short: 'Admit Card', blurb: 'Download exam admit cards' },
+  { key: 'exam', slug: 'exam', title: 'Exam', short: 'Exam', blurb: 'Exam notifications and updates' },
+  { key: 'admission', slug: 'admission', title: 'Admission', short: 'Admission', blurb: 'Admission notifications' },
+  { key: 'scholarship', slug: 'scholarship', title: 'Scholarship', short: 'Scholarship', blurb: 'Scholarship and fellowship updates' }
+];
+
 const categoryLabels: Record<NoticeCategory, string> = {
   job: 'Government job',
+  result: 'Sarkari result',
+  'admit-card': 'Admit card',
   exam: 'Exam',
   admission: 'Admission',
   scholarship: 'Scholarship'
 };
+
+function categoryMeta(category: NoticeCategory): CategoryMeta {
+  return CATEGORY_META.find(item => item.key === category) || CATEGORY_META[0];
+}
+
+export function slugifyPath(value: string): string {
+  return String(value || '')
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '') || 'india';
+}
+
+export function noticeDetailPath(notice: Pick<GovernmentNotice, 'category' | 'state' | 'slug'>): string {
+  return `/jobs/${categoryMeta(notice.category).slug}/${slugifyPath(notice.state)}/${encodeURIComponent(notice.slug)}`;
+}
 
 function formatDate(value?: string): string {
   if (!value) return 'Check official notice';
@@ -39,6 +77,16 @@ function formatDate(value?: string): string {
     year: 'numeric',
     timeZone: 'Asia/Kolkata'
   });
+}
+
+function daysLeft(value?: string): string {
+  if (!value) return '';
+  const end = new Date(value).getTime();
+  if (Number.isNaN(end)) return '';
+  const days = Math.ceil((end - Date.now()) / 86_400_000);
+  if (days < 0) return 'Expired';
+  if (days === 0) return 'Last day today';
+  return `${days} day${days === 1 ? '' : 's'} left`;
 }
 
 async function requestNoticeList(query: URLSearchParams): Promise<NoticeListResponse> {
@@ -55,6 +103,7 @@ async function requestNoticeList(query: URLSearchParams): Promise<NoticeListResp
 }
 
 function NoticeCard({ notice }: { notice: GovernmentNotice }) {
+  const left = daysLeft(notice.lastDate);
   return (
     <article className="flex h-full flex-col rounded-2xl border border-cyan-400/15 bg-slate-950/70 p-4 shadow-lg shadow-black/20">
       <div className="mb-3 flex flex-wrap items-center gap-2 text-[10px] font-bold uppercase tracking-wide">
@@ -69,22 +118,24 @@ function NoticeCard({ notice }: { notice: GovernmentNotice }) {
       <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-slate-400">
         {notice.description || `Read the official ${categoryLabels[notice.category].toLowerCase()} notice for complete details.`}
       </p>
-      <p className="mt-4 flex items-center gap-1.5 text-[11px] font-semibold text-amber-200">
-        <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
-        Last date: {formatDate(notice.lastDate)}
-      </p>
+      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[11px] font-semibold">
+        {notice.vacancyCount ? <span className="text-emerald-200">Total posts: {notice.vacancyCount.toLocaleString('en-IN')}</span> : null}
+        <span className="flex items-center gap-1.5 text-amber-200">
+          <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
+          Last date: {formatDate(notice.lastDate)}
+        </span>
+        {left && <span className="text-slate-400">{left}</span>}
+      </div>
       <p className="mt-1 text-[10px] text-slate-500">Source: {notice.sourceName}</p>
       <div className="mt-auto flex flex-wrap gap-2 pt-4">
         <a
-          href={`/updates/${encodeURIComponent(notice.slug)}`}
+          href={noticeDetailPath(notice)}
           className="inline-flex items-center gap-1 rounded-lg bg-cyan-500/15 px-3 py-2 text-[11px] font-bold text-cyan-100 hover:bg-cyan-500/25"
         >
           View details <ArrowRight className="h-3 w-3" aria-hidden="true" />
         </a>
         <a
           href={notice.applyUrl}
-          target="_blank"
-          rel="noopener noreferrer"
           className="inline-flex items-center gap-1 rounded-lg border border-white/10 px-3 py-2 text-[11px] font-bold text-slate-300 hover:bg-white/5"
         >
           Official notice <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -92,8 +143,6 @@ function NoticeCard({ notice }: { notice: GovernmentNotice }) {
         {notice.syllabusUrl && (
           <a
             href={notice.syllabusUrl}
-            target="_blank"
-            rel="noopener noreferrer"
             className="inline-flex items-center gap-1 rounded-lg border border-white/10 px-3 py-2 text-[11px] font-bold text-slate-300 hover:bg-white/5"
           >
             Official syllabus <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -104,6 +153,37 @@ function NoticeCard({ notice }: { notice: GovernmentNotice }) {
   );
 }
 
+function CategoryHomeCard({ meta, notice }: { meta: CategoryMeta; notice?: GovernmentNotice }) {
+  return (
+    <a
+      href={`/jobs/${meta.slug}`}
+      className="group flex h-full flex-col rounded-2xl border border-cyan-400/15 bg-slate-950/70 p-4 shadow-lg shadow-black/20 transition hover:border-cyan-300/40 hover:bg-slate-900"
+    >
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <span className="text-[10px] font-black uppercase tracking-[0.16em] text-cyan-300">{meta.short}</span>
+        <ArrowRight className="h-4 w-4 text-slate-500 transition group-hover:text-cyan-300" aria-hidden="true" />
+      </div>
+      <h3 className="text-sm font-extrabold leading-snug text-white">
+        {notice ? notice.title : 'Abhi koi naya update nahi'}
+      </h3>
+      {notice ? (
+        <>
+          <p className="mt-2 text-[11px] text-slate-400">
+            <MapPin className="mr-1 inline h-3 w-3" aria-hidden="true" />{notice.state}
+          </p>
+          <div className="mt-1 flex flex-wrap gap-x-3 text-[11px] font-semibold">
+            {notice.vacancyCount ? <span className="text-emerald-200">{notice.vacancyCount.toLocaleString('en-IN')} posts</span> : null}
+            <span className="text-amber-200">Last date: {formatDate(notice.lastDate)}</span>
+          </div>
+        </>
+      ) : (
+        <p className="mt-2 text-[11px] text-slate-500">{meta.blurb}</p>
+      )}
+      <span className="mt-auto pt-3 text-[11px] font-bold text-cyan-200">View all {meta.short.toLowerCase()} →</span>
+    </a>
+  );
+}
+
 export function GovernmentNoticesSection() {
   const [notices, setNotices] = useState<GovernmentNotice[]>([]);
   const [error, setError] = useState('');
@@ -111,7 +191,7 @@ export function GovernmentNoticesSection() {
 
   useEffect(() => {
     let active = true;
-    requestNoticeList(new URLSearchParams({ limit: '6' }))
+    requestNoticeList(new URLSearchParams({ limit: '300' }))
       .then(result => {
         if (active) setNotices(result.notices);
       })
@@ -125,18 +205,27 @@ export function GovernmentNoticesSection() {
     return () => { active = false; };
   }, []);
 
+  // Latest active notice for each of the six categories.
+  const latestByCategory = useMemo(() => {
+    const map = new Map<NoticeCategory, GovernmentNotice>();
+    for (const notice of notices) {
+      if (!map.has(notice.category)) map.set(notice.category, notice);
+    }
+    return map;
+  }, [notices]);
+
   return (
     <section className="my-8 rounded-3xl border border-cyan-400/20 bg-gradient-to-br from-slate-900 via-[#0b1524] to-slate-950 p-4 shadow-2xl sm:p-6">
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-[10px] font-black uppercase tracking-[0.18em] text-cyan-300">Official-source updates</p>
-          <h2 className="mt-1 text-xl font-black text-white sm:text-2xl">Jobs, exams, admissions & scholarships</h2>
+          <h2 className="mt-1 text-xl font-black text-white sm:text-2xl">Government Jobs, Result &amp; Admit Card</h2>
           <p className="mt-1 max-w-2xl text-xs leading-relaxed text-slate-400">
-            Current notices from configured official feeds. Confirm details and deadlines with the issuing authority.
+            Vacancy, result, admit card, exam, admission aur scholarship — sab ek jagah. Har notice ka link official source par jata hai.
           </p>
         </div>
-        <a href="/updates" className="inline-flex shrink-0 items-center gap-2 self-start rounded-xl border border-cyan-300/20 bg-cyan-300/10 px-4 py-2.5 text-xs font-bold text-cyan-100 hover:bg-cyan-300/20 sm:self-auto">
-          Browse all updates <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+        <a href="/jobs" className="inline-flex shrink-0 items-center gap-2 self-start rounded-xl border border-cyan-300/20 bg-cyan-300/10 px-4 py-2.5 text-xs font-bold text-cyan-100 hover:bg-cyan-300/20 sm:self-auto">
+          All Updates <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
         </a>
       </div>
       {loading ? (
@@ -145,24 +234,28 @@ export function GovernmentNoticesSection() {
         </p>
       ) : error ? (
         <p role="alert" className="rounded-xl border border-rose-400/20 bg-rose-400/5 p-4 text-xs text-rose-200">{error}</p>
-      ) : notices.length ? (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {notices.map(notice => <NoticeCard key={notice.id} notice={notice} />)}
-        </div>
       ) : (
-        <p className="rounded-xl border border-white/5 bg-black/20 p-4 text-xs text-slate-400">
-          No current notices are published yet. Official source feeds must be configured by the administrator.
-        </p>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {CATEGORY_META.map(meta => (
+            <CategoryHomeCard key={meta.key} meta={meta} notice={latestByCategory.get(meta.key)} />
+          ))}
+        </div>
       )}
     </section>
   );
 }
 
-function GovernmentUpdatesListing() {
-  const [notices, setNotices] = useState<GovernmentNotice[]>([]);
+function filterByPath(notices: GovernmentNotice[], categorySlug: string, stateSlug: string): GovernmentNotice[] {
+  return notices.filter(notice => {
+    if (categorySlug && categoryMeta(notice.category).slug !== categorySlug) return false;
+    if (stateSlug && slugifyPath(notice.state) !== stateSlug) return false;
+    return true;
+  });
+}
+
+function GovernmentUpdatesListing({ categorySlug = '', stateSlug = '' }: { categorySlug?: string; stateSlug?: string }) {
+  const [allNotices, setAllNotices] = useState<GovernmentNotice[]>([]);
   const [states, setStates] = useState<string[]>([]);
-  const [state, setState] = useState('');
-  const [category, setCategory] = useState('');
   const [query, setQuery] = useState('');
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
@@ -170,16 +263,12 @@ function GovernmentUpdatesListing() {
 
   useEffect(() => {
     let active = true;
-    const params = new URLSearchParams({ limit: '100' });
-    if (state) params.set('state', state);
-    if (category) params.set('category', category);
-    if (search) params.set('q', search);
     setLoading(true);
     setError('');
-    requestNoticeList(params)
+    requestNoticeList(new URLSearchParams({ limit: '1000' }))
       .then(result => {
         if (!active) return;
-        setNotices(result.notices);
+        setAllNotices(result.notices);
         setStates(result.states);
       })
       .catch(cause => {
@@ -190,7 +279,21 @@ function GovernmentUpdatesListing() {
         if (active) setLoading(false);
       });
     return () => { active = false; };
-  }, [state, category, search]);
+  }, []);
+
+  const notices = useMemo(() => {
+    const filtered = filterByPath(allNotices, categorySlug, stateSlug)
+      .filter(notice => !search || notice.title.toLowerCase().includes(search.toLowerCase()));
+    return filtered;
+  }, [allNotices, categorySlug, stateSlug, search]);
+
+  const activeMeta = CATEGORY_META.find(meta => meta.slug === categorySlug);
+  const activeState = states.find(state => slugifyPath(state) === stateSlug);
+  const heading = activeMeta
+    ? `${activeMeta.title}${activeState ? ` – ${activeState}` : ''}`
+    : activeState
+      ? `${activeState} Government Jobs, Result & Admit Card`
+      : 'Government Jobs, Result & Admit Card';
 
   return (
     <main className="min-h-screen bg-[#050914] px-4 py-8 text-white sm:py-12">
@@ -198,11 +301,23 @@ function GovernmentUpdatesListing() {
         <a href="/" className="text-xs font-bold text-cyan-300 hover:text-white">← Back to Fillupo</a>
         <header className="rounded-3xl border border-cyan-400/20 bg-gradient-to-br from-slate-900 to-slate-950 p-5 sm:p-8">
           <p className="text-[10px] font-black uppercase tracking-[0.18em] text-cyan-300">Official-source updates</p>
-          <h1 className="mt-2 text-2xl font-black sm:text-4xl">Government jobs, exams, admissions & scholarships</h1>
+          <h1 className="mt-2 text-2xl font-black sm:text-4xl">{heading}</h1>
           <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-400">
-            Filter current notices by category and state. Dates, eligibility, syllabus, and application links must be confirmed on each official notice.
+            Vacancy, result, admit card, exam, admission aur scholarship ki latest updates. Dates, eligibility aur apply link official notice par confirm karein.
           </p>
         </header>
+        <nav className="flex flex-wrap gap-2">
+          <a href="/jobs" className={`rounded-full border px-3 py-1.5 text-xs font-bold ${!categorySlug ? 'border-cyan-300/40 bg-cyan-300/10 text-cyan-100' : 'border-white/10 text-slate-300'}`}>All</a>
+          {CATEGORY_META.map(meta => (
+            <a
+              key={meta.key}
+              href={`/jobs/${meta.slug}${stateSlug ? `/${stateSlug}` : ''}`}
+              className={`rounded-full border px-3 py-1.5 text-xs font-bold ${categorySlug === meta.slug ? 'border-cyan-300/40 bg-cyan-300/10 text-cyan-100' : 'border-white/10 text-slate-300'}`}
+            >
+              {meta.short}
+            </a>
+          ))}
+        </nav>
         <form
           className="grid gap-3 rounded-2xl border border-white/10 bg-slate-900/70 p-4 sm:grid-cols-[1fr_1fr_2fr_auto]"
           onSubmit={event => {
@@ -210,16 +325,23 @@ function GovernmentUpdatesListing() {
             setSearch(query.trim());
           }}
         >
-          <select aria-label="Filter by category" value={category} onChange={event => setCategory(event.target.value)} className="h-11 rounded-xl border border-white/10 bg-slate-950 px-3 text-xs text-white">
+          <select
+            aria-label="Filter by category"
+            value={categorySlug}
+            onChange={event => { window.location.href = `/jobs${event.target.value ? `/${event.target.value}` : ''}${stateSlug ? `/${stateSlug}` : ''}`; }}
+            className="h-11 rounded-xl border border-white/10 bg-slate-950 px-3 text-xs text-white"
+          >
             <option value="">All categories</option>
-            <option value="job">Government jobs</option>
-            <option value="exam">Exams</option>
-            <option value="admission">Admissions</option>
-            <option value="scholarship">Scholarships</option>
+            {CATEGORY_META.map(meta => <option key={meta.key} value={meta.slug}>{meta.title}</option>)}
           </select>
-          <select aria-label="Filter by state" value={state} onChange={event => setState(event.target.value)} className="h-11 rounded-xl border border-white/10 bg-slate-950 px-3 text-xs text-white">
+          <select
+            aria-label="Filter by state"
+            value={stateSlug}
+            onChange={event => { window.location.href = `/jobs${categorySlug ? `/${categorySlug}` : ''}${event.target.value ? `/${event.target.value}` : ''}`; }}
+            className="h-11 rounded-xl border border-white/10 bg-slate-950 px-3 text-xs text-white"
+          >
             <option value="">All states / India</option>
-            {states.map(item => <option key={item} value={item}>{item}</option>)}
+            {states.map(item => <option key={item} value={slugifyPath(item)}>{item}</option>)}
           </select>
           <input aria-label="Search notices" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search title…" className="h-11 rounded-xl border border-white/10 bg-slate-950 px-3 text-xs text-white outline-none focus:border-cyan-400/60" />
           <button type="submit" className="h-11 rounded-xl bg-cyan-600 px-5 text-xs font-bold hover:bg-cyan-500">Search</button>
@@ -227,8 +349,8 @@ function GovernmentUpdatesListing() {
         {loading ? <p role="status" className="text-sm text-slate-400">Loading notices…</p>
           : error ? <p role="alert" className="rounded-xl border border-rose-400/20 bg-rose-400/5 p-4 text-sm text-rose-200">{error}</p>
             : notices.length ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{notices.map(notice => <NoticeCard key={notice.id} notice={notice} />)}</div>
-              : <p className="rounded-2xl border border-white/10 bg-slate-900/70 p-6 text-sm text-slate-400">No current notices match these filters.</p>}
-        <p className="text-center text-[11px] text-slate-500">Notices are collected from configured official feeds. Fillupo cannot guarantee coverage of every department or state.</p>
+              : <p className="rounded-2xl border border-white/10 bg-slate-900/70 p-6 text-sm text-slate-400">Is category/state me abhi koi active notice nahi hai. Notice aate hi yahan apne aap dikhega.</p>}
+        <p className="text-center text-[11px] text-slate-500">Notices official feeds se collect hote hain. Deadline ke baad page apne aap hat jata hai.</p>
       </div>
     </main>
   );
@@ -259,10 +381,10 @@ function GovernmentNoticeDetail({ slug }: { slug: string }) {
   }, [slug]);
 
   if (expired) {
-    return <main className="min-h-screen bg-[#050914] px-4 py-16 text-white"><div className="mx-auto max-w-2xl rounded-3xl border border-amber-400/20 bg-slate-900 p-6 text-center"><h1 className="text-2xl font-black">This notice has expired</h1><p className="mt-3 text-sm text-slate-400">Its application deadline has passed. This page is no longer listed as an active notice.</p><a href="/updates" className="mt-6 inline-flex rounded-xl bg-cyan-600 px-4 py-3 text-sm font-bold">Browse current updates</a></div></main>;
+    return <main className="min-h-screen bg-[#050914] px-4 py-16 text-white"><div className="mx-auto max-w-2xl rounded-3xl border border-amber-400/20 bg-slate-900 p-6 text-center"><h1 className="text-2xl font-black">This notice has expired</h1><p className="mt-3 text-sm text-slate-400">Is notice ki application deadline nikal chuki hai. Yah page active list se hata diya gaya hai.</p><a href="/jobs" className="mt-6 inline-flex rounded-xl bg-cyan-600 px-4 py-3 text-sm font-bold">Browse current updates</a></div></main>;
   }
   if (error) {
-    return <main className="min-h-screen bg-[#050914] px-4 py-16 text-white"><div role="alert" className="mx-auto max-w-2xl rounded-2xl border border-rose-400/20 bg-rose-400/5 p-5 text-sm text-rose-200">{error}<p className="mt-4"><a href="/updates" className="font-bold text-cyan-300">Browse all updates</a></p></div></main>;
+    return <main className="min-h-screen bg-[#050914] px-4 py-16 text-white"><div role="alert" className="mx-auto max-w-2xl rounded-2xl border border-rose-400/20 bg-rose-400/5 p-5 text-sm text-rose-200">{error}<p className="mt-4"><a href="/jobs" className="font-bold text-cyan-300">Browse all updates</a></p></div></main>;
   }
   if (!notice) {
     return <main className="min-h-screen bg-[#050914] px-4 py-16 text-white"><p role="status" className="mx-auto max-w-2xl text-sm text-slate-400">Loading official notice…</p></main>;
@@ -270,7 +392,7 @@ function GovernmentNoticeDetail({ slug }: { slug: string }) {
   return (
     <main className="min-h-screen bg-[#050914] px-4 py-8 text-white sm:py-12">
       <article className="mx-auto max-w-3xl space-y-5">
-        <a href="/updates" className="text-xs font-bold text-cyan-300 hover:text-white">← All government updates</a>
+        <a href={`/jobs/${categoryMeta(notice.category).slug}`} className="text-xs font-bold text-cyan-300 hover:text-white">← All {categoryMeta(notice.category).short}</a>
         <header className="rounded-3xl border border-cyan-400/20 bg-gradient-to-br from-slate-900 to-slate-950 p-5 sm:p-8">
           <p className="text-xs font-black uppercase tracking-wide text-cyan-300">{categoryLabels[notice.category]} · {notice.state}</p>
           <h1 className="mt-3 text-2xl font-black leading-tight sm:text-4xl">{notice.title}</h1>
@@ -278,16 +400,17 @@ function GovernmentNoticeDetail({ slug }: { slug: string }) {
         </header>
         <section className="rounded-2xl border border-white/10 bg-slate-900/70 p-5">
           <h2 className="text-sm font-black">Important details</h2>
+          {notice.vacancyCount ? <p className="mt-3 text-sm font-semibold text-emerald-200">Total posts: {notice.vacancyCount.toLocaleString('en-IN')}</p> : null}
           <p className="mt-3 flex items-center gap-2 text-sm text-amber-200"><CalendarDays className="h-4 w-4" aria-hidden="true" /> Last date: {formatDate(notice.lastDate)}</p>
           <p className="mt-2 text-xs text-slate-400">Source: {notice.sourceName}</p>
-          {!notice.lastDate && <p className="mt-3 text-xs text-slate-400">The feed did not provide a verified deadline. Check the original notice before applying.</p>}
-          {notice.syllabusUrl && <a href={notice.syllabusUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-2 text-xs font-bold text-cyan-300 hover:text-cyan-100">Official syllabus <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" /></a>}
+          {!notice.lastDate && <p className="mt-3 text-xs text-slate-400">Official notice me verified deadline nahi thi. Apply se pehle original notice zaroor check karein.</p>}
+          {notice.syllabusUrl && <a href={notice.syllabusUrl} className="mt-4 inline-flex items-center gap-2 text-xs font-bold text-cyan-300 hover:text-cyan-100">Official syllabus <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" /></a>}
         </section>
         <div className="flex flex-wrap gap-3">
-          <a href={notice.applyUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-xl bg-cyan-600 px-5 py-3 text-sm font-extrabold hover:bg-cyan-500">Open official notice <ExternalLink className="h-4 w-4" aria-hidden="true" /></a>
-          <a href={notice.sourceUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-5 py-3 text-sm font-bold text-slate-200 hover:bg-white/5">Visit {notice.sourceName}</a>
+          <a href={notice.applyUrl} className="inline-flex items-center gap-2 rounded-xl bg-cyan-600 px-5 py-3 text-sm font-extrabold hover:bg-cyan-500">Open official notice <ExternalLink className="h-4 w-4" aria-hidden="true" /></a>
+          <a href={notice.sourceUrl} className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-5 py-3 text-sm font-bold text-slate-200 hover:bg-white/5">Visit {notice.sourceName}</a>
         </div>
-        <p className="text-xs leading-relaxed text-slate-500">The issuing authority's notification is the final source for eligibility, syllabus, deadlines, and corrections.</p>
+        <p className="text-xs leading-relaxed text-slate-500">Official notice hi eligibility, syllabus, deadline aur corrections ka final source hai. Official page dekhne ke baad browser ka back button is page par wapas le aayega.</p>
       </article>
     </main>
   );
@@ -295,8 +418,24 @@ function GovernmentNoticeDetail({ slug }: { slug: string }) {
 
 export function GovernmentUpdatesRoute() {
   const path = window.location.pathname.replace(/\/+$/, '');
-  const match = path.match(/^\/(?:en\/)?updates\/([^/]+)$/);
-  return match
-    ? <GovernmentNoticeDetail slug={match[1].toLowerCase()} />
-    : <GovernmentUpdatesListing />;
+
+  const jobsDetail = path.match(/^\/(?:en\/)?jobs\/([^/]+)\/([^/]+)\/([^/]+)$/);
+  if (jobsDetail) {
+    return <GovernmentNoticeDetail slug={decodeURIComponent(jobsDetail[3])} />;
+  }
+
+  const updatesDetail = path.match(/^\/(?:en\/)?updates\/([^/]+)$/);
+  if (updatesDetail) {
+    return <GovernmentNoticeDetail slug={decodeURIComponent(updatesDetail[1])} />;
+  }
+
+  const jobsPath = path.match(/^\/(?:en\/)?jobs(?:\/(.*))?$/);
+  if (jobsPath) {
+    const segments = (jobsPath[1] || '').split('/').filter(Boolean);
+    const categorySlug = CATEGORY_META.find(meta => meta.slug === segments[0])?.slug || '';
+    const stateSlug = categorySlug ? (segments[1] || '') : (segments[0] || '');
+    return <GovernmentUpdatesListing categorySlug={categorySlug} stateSlug={stateSlug} />;
+  }
+
+  return <GovernmentUpdatesListing />;
 }

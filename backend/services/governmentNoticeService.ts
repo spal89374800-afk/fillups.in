@@ -5,7 +5,7 @@ import {
 } from '../models/index.ts';
 import { isMongoConnected, onMongoReady } from '../config/db.ts';
 
-export const GOVERNMENT_NOTICE_CATEGORIES = ['job', 'exam', 'admission', 'scholarship'] as const;
+export const GOVERNMENT_NOTICE_CATEGORIES = ['job', 'result', 'admit-card', 'exam', 'admission', 'scholarship'] as const;
 export type GovernmentNoticeCategory = typeof GOVERNMENT_NOTICE_CATEGORIES[number];
 
 export type GovernmentNoticeSourceFormat = 'feed' | 'nta-notice-board' | 'ssc-notice-board';
@@ -52,6 +52,7 @@ export interface GovernmentNoticePublic {
   sourceUrl: string;
   applyUrl: string;
   syllabusUrl?: string;
+  vacancyCount?: number;
   publishedAt?: string;
   lastDate?: string;
   updatedAt?: string;
@@ -62,6 +63,7 @@ interface FeedItem {
   link: string;
   description: string;
   syllabusUrl?: string;
+  vacancyCount?: number;
   publishedAt?: Date;
   lastDate?: Date;
 }
@@ -76,6 +78,32 @@ const EXPIRY_INTERVAL_MS = 60 * 60 * 1000;
 const ALLOWED_OFFICIAL_SUFFIXES = ['.gov.in', '.nic.in', '.gov', '.ac.in'];
 let schedulerStarted = false;
 let syncInFlight: Promise<{ sources: number; notices: number; errors: string[] }> | null = null;
+
+// Groups an official notice into the right home-screen card from words the
+// notice itself uses. Never changes facts — only the display category.
+export function categorizeGovernmentNotice(
+  text: string,
+  fallback: GovernmentNoticeCategory = 'exam'
+): GovernmentNoticeCategory {
+  const value = String(text || '').toLowerCase();
+  if (!value) return fallback;
+  if (/\b(result|results|merit list|final answer key|answer key|score ?card|cut ?off|marks)\b/.test(value)) {
+    return 'result';
+  }
+  if (/\b(admit card|admission certificate|hall ticket|exam city|city of examination|intimation slip|exam centre|exam center)\b/.test(value)) {
+    return 'admit-card';
+  }
+  if (/\b(recruitment|recruitments|vacanc(?:y|ies)|bharti|posts?|online application|apply online)\b/.test(value)) {
+    return 'job';
+  }
+  if (/\b(scholarship|scholarships|fellowship)\b/.test(value)) {
+    return 'scholarship';
+  }
+  if (/\b(admission|admissions|counseling|counselling|entrance)\b/.test(value)) {
+    return 'admission';
+  }
+  return fallback;
+}
 
 export function isOfficialGovernmentUrl(raw: string): boolean {
   try {
@@ -137,6 +165,23 @@ function findLastDate(text: string): Date | undefined {
   return match ? parseDate(match[1]) : undefined;
 }
 
+// Only reads a count that the official notice itself wrote (for example
+// "39481 posts" or "Total vacancies: 120"). Never estimates or invents one.
+export function findVacancyCount(text: string): number | undefined {
+  const cleaned = cleanText(text, 4000);
+  const patterns = [
+    /(?:total\s+)?(?:posts?|vacanc(?:y|ies)|vacant\s+seats?)\s*[:\-]?\s*([\d][\d,]{0,8})/i,
+    /([\d][\d,]{0,8})\s*(?:posts?|vacanc(?:y|ies)|vacant\s+seats?)/i
+  ];
+  for (const pattern of patterns) {
+    const match = cleaned.match(pattern);
+    if (!match) continue;
+    const value = Number(match[1].replace(/,/g, ''));
+    if (Number.isInteger(value) && value > 0 && value <= 1_000_000) return value;
+  }
+  return undefined;
+}
+
 function xmlText(entry: string, tag: string): string {
   const match = entry.match(new RegExp(`<${tag}(?:\\s[^>]*)?>([\\s\\S]*?)<\\/${tag}>`, 'i'));
   if (!match) return '';
@@ -158,7 +203,15 @@ function parseXmlFeed(xml: string): FeedItem[] {
     const publishedAt = parseDate(dateText);
     const lastDate = findLastDate(description);
     return title && link
-      ? [{ title, link, description: cleanText(description, 1000), syllabusUrl, publishedAt, lastDate }]
+      ? [{
+          title,
+          link,
+          description: cleanText(description, 1000),
+          syllabusUrl,
+          vacancyCount: findVacancyCount(`${title} ${description}`),
+          publishedAt,
+          lastDate
+        }]
       : [];
   });
 }
@@ -177,7 +230,12 @@ function parseJsonFeed(json: string): FeedItem[] {
     const publishedAt = parseDate(item.date_published || item.publishedAt || item.pubDate);
     const lastDate = parseDate(item.lastDate || item.last_date || item.deadline || item.application_end_date) ||
       findLastDate(description);
-    return title && link ? [{ title, link, description, syllabusUrl, publishedAt, lastDate }] : [];
+    const rawVacancyCount = item.vacancyCount ?? item.vacancy_count ?? item.totalPosts ?? item.total_posts ?? item.posts;
+    const parsedVacancyCount = Number(String(rawVacancyCount ?? '').replace(/[^\d]/g, ''));
+    const vacancyCount = Number.isInteger(parsedVacancyCount) && parsedVacancyCount > 0
+      ? parsedVacancyCount
+      : findVacancyCount(`${title} ${description}`);
+    return title && link ? [{ title, link, description, syllabusUrl, vacancyCount, publishedAt, lastDate }] : [];
   });
 }
 
@@ -206,6 +264,7 @@ export function parseNtaNoticeBoardHtml(body: string): FeedItem[] {
       title,
       link,
       description: 'Open the official NTA notice for details, eligibility, and applicable dates.',
+      vacancyCount: findVacancyCount(title),
       lastDate: findLastDate(title)
     }];
   });
@@ -255,6 +314,7 @@ export function parseSscNoticeBoardPage(json: string): { items: FeedItem[]; reco
       title,
       link,
       description: 'Open the official SSC notice for complete details, eligibility, and applicable dates.',
+      vacancyCount: findVacancyCount(title),
       publishedAt: parseDate(record.createdAt),
       lastDate: findLastDate(title)
     }];
@@ -367,6 +427,9 @@ function publicNotice(notice: any): GovernmentNoticePublic {
     sourceUrl: String(notice.sourceUrl),
     applyUrl: String(notice.applyUrl),
     syllabusUrl: typeof notice.syllabusUrl === 'string' ? notice.syllabusUrl : undefined,
+    vacancyCount: Number.isFinite(Number(notice.vacancyCount)) && Number(notice.vacancyCount) > 0
+      ? Number(notice.vacancyCount)
+      : undefined,
     publishedAt: notice.publishedAt ? new Date(notice.publishedAt).toISOString() : undefined,
     lastDate: notice.lastDate ? new Date(notice.lastDate).toISOString() : undefined,
     updatedAt: notice.updatedAt ? new Date(notice.updatedAt).toISOString() : undefined
@@ -491,6 +554,9 @@ export async function syncGovernmentNoticeSources(): Promise<{
           const sourceKey = createHash('sha256')
             .update(`${source.feedUrl}\n${applyUrl}`)
             .digest('hex');
+          const category = (format === 'nta-notice-board' || format === 'ssc-notice-board')
+            ? categorizeGovernmentNotice(`${item.title} ${item.description}`, source.category as GovernmentNoticeCategory)
+            : source.category as GovernmentNoticeCategory;
           const status = item.lastDate && item.lastDate.getTime() <= Date.now() ? 'expired' : 'published';
           await GovernmentNoticeModel.updateOne(
             { sourceKey },
@@ -499,12 +565,13 @@ export async function syncGovernmentNoticeSources(): Promise<{
                 slug: makeSlug(item.title, sourceKey),
                 title: item.title,
                 description: item.description,
-                category: source.category,
+                category,
                 state: source.state,
                 sourceName: source.name,
                 sourceUrl: String(source.feedUrl),
                 applyUrl,
                 ...(syllabusUrl ? { syllabusUrl } : {}),
+                ...(item.vacancyCount ? { vacancyCount: item.vacancyCount } : {}),
                 ...(item.publishedAt ? { publishedAt: item.publishedAt } : {}),
                 ...(item.lastDate ? { lastDate: item.lastDate } : {}),
                 status

@@ -14,6 +14,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { generateNoticePages } from './generate-notices.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC_DIR = path.join(ROOT, 'frontend', 'public');
@@ -584,7 +585,7 @@ function indexPage(services, lang) {
   });
 }
 
-function sitemap(services) {
+function sitemap(services, noticeEntries = []) {
   const urls = [
     `${SITE}/`,
     `${SITE}/services`,
@@ -596,9 +597,16 @@ function sitemap(services) {
     ...services.flatMap(s => [
       `${SITE}/services/${s.slug}`,
       `${SITE}/hi/services/${s.slug}`
-    ])
+    ]),
+    ...noticeEntries.map(entry => entry.url)
   ];
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${esc(u)}</loc><changefreq>weekly</changefreq></url>`).join('\n')}\n</urlset>\n`;
+  const seen = new Set();
+  const uniqueUrls = urls.filter(url => {
+    if (seen.has(url)) return false;
+    seen.add(url);
+    return true;
+  });
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${uniqueUrls.map(u => `  <url><loc>${esc(u)}</loc><changefreq>weekly</changefreq></url>`).join('\n')}\n</urlset>\n`;
 }
 
 function removeStale(services) {
@@ -639,7 +647,8 @@ write(path.join(PUBLIC_DIR, 'robots.txt'), [
   `Sitemap: ${SITE}/sitemap.xml`,
   ''
 ].join('\n'));
-write(path.join(PUBLIC_DIR, 'sitemap.xml'), sitemap(services));
+const noticeResult = await generateNoticePages({ publicDir: PUBLIC_DIR });
+write(path.join(PUBLIC_DIR, 'sitemap.xml'), sitemap(services, noticeResult.sitemapEntries));
 write(path.join(PUBLIC_DIR, 'services', 'index.html'), indexPage(services, 'en'));
 write(path.join(PUBLIC_DIR, 'hi', 'services', 'index.html'), indexPage(services, 'hi'));
 for (const service of services) {

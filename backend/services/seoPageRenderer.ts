@@ -486,6 +486,8 @@ export function renderServiceNotFoundHtml(baseHtml: string, lang: Lang, siteUrl:
 function noticeCategoryLabel(category: GovernmentNoticePublic['category']): string {
   return ({
     job: 'Government job',
+    result: 'Sarkari result',
+    'admit-card': 'Admit card',
     exam: 'Exam',
     admission: 'Admission',
     scholarship: 'Scholarship'

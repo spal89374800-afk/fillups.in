@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   BUILT_IN_GOVERNMENT_NOTICE_SOURCES,
+  categorizeGovernmentNotice,
+  findVacancyCount,
   isOfficialGovernmentUrl,
   parseGovernmentFeed,
   parseNtaNoticeBoardHtml,
@@ -93,4 +95,20 @@ test('parses SSC notice API records and rejects non-official notice links', () =
   assert.equal(items[0].link, 'https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/notice.pdf');
   assert.equal(items[0].publishedAt?.toISOString(), '2026-12-04T11:59:34.503Z');
   assert.equal(BUILT_IN_GOVERNMENT_NOTICE_SOURCES[1].id, 'ssc-notice-board');
+});
+
+test('groups official notices into the correct home-screen card', () => {
+  assert.equal(categorizeGovernmentNotice('SSC GD Constable Recruitment 2026 - 39481 posts'), 'job');
+  assert.equal(categorizeGovernmentNotice('Combined Graduate Level Examination 2026 Result'), 'result');
+  assert.equal(categorizeGovernmentNotice('Admit Card for Tier-I Examination'), 'admit-card');
+  assert.equal(categorizeGovernmentNotice('City of Examination and Admission Certificate'), 'admit-card');
+  assert.equal(categorizeGovernmentNotice('National Scholarship Portal applications'), 'scholarship');
+  assert.equal(categorizeGovernmentNotice('Central universities admission counselling'), 'admission');
+  assert.equal(categorizeGovernmentNotice('Corrigendum to examination notice'), 'exam');
+});
+
+test('reads total posts only when the notice states it', () => {
+  assert.equal(findVacancyCount('SSC GD Constable 2026 - 39,481 posts'), 39481);
+  assert.equal(findVacancyCount('Total vacancies: 120'), 120);
+  assert.equal(findVacancyCount('Recruitment notice with no count'), undefined);
 });

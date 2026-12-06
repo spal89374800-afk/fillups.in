@@ -17,7 +17,9 @@ interface GovernmentNoticeSource {
 }
 
 const sourceCategories = [
-  { value: 'job', label: 'Government jobs' },
+  { value: 'job', label: 'Government jobs / vacancies' },
+  { value: 'result', label: 'Sarkari results' },
+  { value: 'admit-card', label: 'Admit cards' },
   { value: 'exam', label: 'Exams' },
   { value: 'admission', label: 'Admissions' },
   { value: 'scholarship', label: 'Scholarships' }
