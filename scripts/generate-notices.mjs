@@ -58,10 +58,33 @@ function categorizeText(text, fallback = 'exam') {
   if (!value) return fallback;
   if (/\b(result|results|merit list|final answer key|answer key|score ?card|cut ?off|marks)\b/.test(value)) return 'result';
   if (/\b(admit card|admission certificate|hall ticket|exam city|city of examination|intimation slip|exam centre|exam center)\b/.test(value)) return 'admit-card';
-  if (/\b(recruitment|recruitments|vacanc(?:y|ies)|bharti|posts?|online application|apply online)\b/.test(value)) return 'job';
+  if (/\b(recruitment|recruitments|vacanc(?:y|ies)|bharti|posts?|online application|apply online|engagement|contractual|deputation|outsourc(?:ed|ing)?)\b/.test(value)) return 'job';
   if (/\b(scholarship|scholarships|fellowship)\b/.test(value)) return 'scholarship';
   if (/\b(admission|admissions|counseling|counselling|entrance)\b/.test(value)) return 'admission';
   return fallback;
+}
+
+const SAMVIDA_PATTERN = /\b(samvida|sangvida|contractual|contract\s+basis|on\s+contract|outsourc(?:ed|ing)?|guest\s+(?:faculty|teacher)|part[\s-]?time|deputation|walk[\s-]?in|engagement)\b/i;
+
+function isSamvidaNotice(notice) {
+  return Boolean(notice.samvida) || SAMVIDA_PATTERN.test(`${notice.title || ''} ${notice.description || ''}`);
+}
+
+const SAMVIDA_META = {
+  key: 'samvida',
+  slug: 'samvida',
+  title: 'Samvida / Contractual Jobs',
+  short: 'Samvida'
+};
+
+// Never show a raw API/feed URL as the "official website" link.
+function officialHomepage(value) {
+  try {
+    const url = new URL(String(value || ''));
+    return `${url.protocol}//${url.hostname}/`;
+  } catch {
+    return String(value || '');
+  }
 }
 
 // The backend also groups NTA/SSC notices; doing it here keeps the static
@@ -184,8 +207,9 @@ ${body}
 
 function noticeCard(notice) {
   const meta = categoryByKey(noticeCategory(notice));
+  const samvida = isSamvidaNotice(notice);
   return `<article class="card">
-    <div><span class="tag">${esc(meta.short)}</span></div>
+    <div><span class="tag">${esc(meta.short)}</span>${samvida ? ' <span class="tag" style="background:#7c3aed">Samvida</span>' : ''}</div>
     <h3><a href="${esc(detailPath(notice))}">${esc(notice.title)}</a></h3>
     ${notice.description ? `<p>${esc(String(notice.description).slice(0, 180))}</p>` : ''}
     <p class="meta">${esc(notice.state || 'India')}</p>
@@ -204,6 +228,8 @@ function listingBody(notices, { title, lead, canonical, breadcrumb, activeCatego
     const href = activeState ? `/jobs/${meta.slug}/${activeState}` : `/jobs/${meta.slug}`;
     return `<a class="tab${activeCategory === meta.slug ? ' active' : ''}" href="${esc(href)}">${esc(meta.short)}</a>`;
   }).join('');
+  const samvidaHref = activeState ? `/jobs/samvida/${activeState}` : '/jobs/samvida';
+  const samvidaTab = `<a class="tab${activeCategory === SAMVIDA_META.slug ? ' active' : ''}" href="${esc(samvidaHref)}">${esc(SAMVIDA_META.short)}</a>`;
   const cards = notices.map(noticeCard).join('');
   return `<nav class="crumbs">${breadcrumb.map((item, index) =>
     item.href ? `<a href="${esc(item.href)}">${esc(item.label)}</a>${index < breadcrumb.length - 1 ? '<span>›</span>' : ''}` : `<span>${esc(item.label)}</span>`
@@ -213,7 +239,7 @@ function listingBody(notices, { title, lead, canonical, breadcrumb, activeCatego
     <h1>${esc(title)}</h1>
     <p>${esc(lead)}</p>
   </header>
-  <div class="tabs"><a class="tab${!activeCategory ? ' active' : ''}" href="${activeState ? `/jobs/${activeState}` : '/jobs'}">All</a>${tabs}</div>
+  <div class="tabs"><a class="tab${!activeCategory ? ' active' : ''}" href="${activeState ? `/jobs/${activeState}` : '/jobs'}">All</a>${tabs}${samvidaTab}</div>
   <section class="grid">${cards || '<p class="empty">Is category/state me abhi koi active notice nahi hai. Naya notice aate hi yahan apne aap dikhega.</p>'}</section>
   <script type="application/ld+json">${JSON.stringify({
     '@context': 'https://schema.org',
@@ -249,7 +275,7 @@ function detailPage(notice) {
         datePosted: notice.publishedAt,
         validThrough: notice.lastDate,
         employmentType: 'FULL_TIME',
-        hiringOrganization: { '@type': 'Organization', name: notice.sourceName || 'Government department', sameAs: notice.sourceUrl },
+        hiringOrganization: { '@type': 'Organization', name: notice.sourceName || 'Government department', sameAs: notice.websiteUrl || officialHomepage(notice.sourceUrl) },
         jobLocation: {
           '@type': 'Place',
           address: { '@type': 'PostalAddress', addressRegion: notice.state || 'India', addressCountry: 'IN' }
@@ -264,7 +290,7 @@ function detailPage(notice) {
         datePublished: notice.publishedAt,
         dateModified: notice.updatedAt || notice.publishedAt,
         mainEntityOfPage: canonical,
-        author: { '@type': 'Organization', name: notice.sourceName || 'Government department', url: notice.sourceUrl },
+        author: { '@type': 'Organization', name: notice.sourceName || 'Government department', url: notice.websiteUrl || officialHomepage(notice.sourceUrl) },
         publisher: { '@type': 'Organization', name: 'fillupo.in', url: SITE }
       };
   const body = `<nav class="crumbs"><a href="/">Home</a><span>›</span><a href="/jobs">Jobs</a><span>›</span><a href="/jobs/${esc(meta.slug)}">${esc(meta.short)}</a><span>›</span><a href="/jobs/${esc(meta.slug)}/${esc(slugify(notice.state))}">${esc(notice.state || 'India')}</a></nav>
@@ -282,7 +308,7 @@ function detailPage(notice) {
     <div class="links">
       <a class="btn" href="${esc(notice.applyUrl || notice.sourceUrl || '#')}">Open official notice</a>
       ${notice.syllabusUrl ? `<a class="btn ghost" href="${esc(notice.syllabusUrl)}">Official syllabus</a>` : ''}
-      <a class="btn ghost" href="${esc(notice.sourceUrl || '#')}">Official website</a>
+      <a class="btn ghost" href="${esc(notice.websiteUrl || officialHomepage(notice.sourceUrl))}">Official website</a>
     </div>
   </section>`;
   return pageHtml({ title, description, canonical, body, jsonLd: jobPosting });
@@ -367,6 +393,47 @@ export async function generateNoticePages({ publicDir, noticesApi } = {}) {
       }),
       jsonLd: { '@context': 'https://schema.org', '@type': 'CollectionPage', name: meta.title, url }
     }), items.length ? url : null, new Date().toISOString());
+  }
+
+  // Samvida / contractual listing. This is a tag across all categories, not a
+  // seventh home card, so it never changes the six-card home layout.
+  const samvidaNotices = notices.filter(isSamvidaNotice);
+  const samvidaUrl = `${SITE}/jobs/samvida`;
+  addPage('jobs/samvida', pageHtml({
+    title: 'Samvida / Contractual Government Jobs 2026',
+    description: 'Samvida, contractual, deputation and outsourced government job notices from official sources, state-wise.',
+    canonical: samvidaUrl,
+    body: listingBody(samvidaNotices, {
+      title: 'Samvida / Contractual Government Jobs 2026',
+      lead: 'Samvida, contractual, deputation aur outsourced government posts ki active updates. State ke hisaab se official notice kholkar dates confirm karein.',
+      canonical: samvidaUrl,
+      breadcrumb: [{ label: 'Home', href: '/' }, { label: 'Jobs', href: '/jobs' }, { label: 'Samvida' }],
+      activeCategory: SAMVIDA_META.slug
+    }),
+    jsonLd: { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Samvida / Contractual Government Jobs', url: samvidaUrl }
+  }), samvidaUrl, new Date().toISOString());
+
+  // One page per state that currently has a samvida/contractual notice.
+  const samvidaStates = [...new Set(samvidaNotices.map(notice => notice.state).filter(Boolean))]
+    .sort((a, b) => a.localeCompare(b));
+  for (const state of samvidaStates) {
+    const stateSlug = slugify(state);
+    const items = samvidaNotices.filter(notice => notice.state === state);
+    const url = `${SITE}/jobs/samvida/${stateSlug}`;
+    addPage(`jobs/samvida/${stateSlug}`, pageHtml({
+      title: `${state} Samvida / Contractual Government Jobs 2026`,
+      description: `${state} ki samvida, contractual aur deputation government job updates — official sources se.`,
+      canonical: url,
+      body: listingBody(items, {
+        title: `${state} Samvida / Contractual Government Jobs 2026`,
+        lead: `${state} ki samvida, contractual aur outsourced government posts. Official notice par eligibility, last date aur apply process confirm karein.`,
+        canonical: url,
+        breadcrumb: [{ label: 'Home', href: '/' }, { label: 'Jobs', href: '/jobs' }, { label: 'Samvida', href: '/jobs/samvida' }, { label: state }],
+        activeCategory: SAMVIDA_META.slug,
+        activeState: stateSlug
+      }),
+      jsonLd: { '@context': 'https://schema.org', '@type': 'CollectionPage', name: `${state} samvida jobs`, url }
+    }), url, new Date().toISOString());
   }
 
   // State pages and category + state pages built from the active data only.

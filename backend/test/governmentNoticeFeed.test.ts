@@ -5,6 +5,8 @@ import {
   categorizeGovernmentNotice,
   findVacancyCount,
   isOfficialGovernmentUrl,
+  isSamvidaNotice,
+  officialHomepageUrl,
   parseGovernmentFeed,
   parseNtaNoticeBoardHtml,
   parseSscNoticeBoardPage
@@ -111,4 +113,21 @@ test('reads total posts only when the notice states it', () => {
   assert.equal(findVacancyCount('SSC GD Constable 2026 - 39,481 posts'), 39481);
   assert.equal(findVacancyCount('Total vacancies: 120'), 120);
   assert.equal(findVacancyCount('Recruitment notice with no count'), undefined);
+});
+
+test('tags samvida and contractual notices without changing their category', () => {
+  assert.equal(isSamvidaNotice('Engagement of Office Assistant at NTA on contractual basis'), true);
+  assert.equal(isSamvidaNotice('Filling up 04 ex-cadre posts on deputation basis'), true);
+  assert.equal(isSamvidaNotice('Samvida Shikshak recruitment 2026'), true);
+  assert.equal(isSamvidaNotice('Walk-in interview for guest faculty'), true);
+  assert.equal(isSamvidaNotice('SSC GD Constable recruitment 2026'), false);
+  assert.equal(categorizeGovernmentNotice('Engagement of Office Assistant on contractual basis'), 'job');
+});
+
+test('turns feed and API URLs into human official homepages', () => {
+  assert.equal(officialHomepageUrl('https://ssc.gov.in/api/general-website/portal/notice-boards'), 'https://ssc.gov.in/');
+  assert.equal(officialHomepageUrl('https://nta.ac.in/NoticeBoardArchive'), 'https://nta.ac.in/');
+  assert.equal(officialHomepageUrl('https://example.com/api/feed'), 'https://example.com/api/feed');
+  assert.equal(BUILT_IN_GOVERNMENT_NOTICE_SOURCES[0].websiteUrl, 'https://nta.ac.in/');
+  assert.equal(BUILT_IN_GOVERNMENT_NOTICE_SOURCES[1].websiteUrl, 'https://ssc.gov.in/');
 });

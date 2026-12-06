@@ -43,6 +43,7 @@ governmentNoticeRouter.get('/public/notices', async (req, res) => {
       state: typeof req.query.state === 'string' ? req.query.state.trim().slice(0, 80) : undefined,
       category: typeof req.query.category === 'string' ? req.query.category.trim() : undefined,
       query: typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 80) : undefined,
+      samvida: req.query.samvida === '1' || req.query.samvida === 'true',
       limit: Number(req.query.limit) || 50
     });
     res.json({ success: true, count: result.notices.length, ...result });

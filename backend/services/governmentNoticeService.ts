@@ -17,6 +17,9 @@ export interface BuiltInGovernmentNoticeSource {
   category: GovernmentNoticeCategory;
   state: string;
   format?: GovernmentNoticeSourceFormat;
+  // Human-readable homepage. feedUrl is often a JSON API or notice board, so
+  // the "Official website" button must never open that raw feed URL.
+  websiteUrl?: string;
 }
 
 const NTA_NOTICE_BOARD_URL = 'https://nta.ac.in/NoticeBoardArchive';
@@ -27,6 +30,7 @@ export const BUILT_IN_GOVERNMENT_NOTICE_SOURCES: readonly BuiltInGovernmentNotic
     id: 'nta-notice-board',
     name: 'National Testing Agency (NTA)',
     feedUrl: NTA_NOTICE_BOARD_URL,
+    websiteUrl: 'https://nta.ac.in/',
     category: 'exam',
     state: 'All India',
     format: 'nta-notice-board'
@@ -35,11 +39,33 @@ export const BUILT_IN_GOVERNMENT_NOTICE_SOURCES: readonly BuiltInGovernmentNotic
     id: 'ssc-notice-board',
     name: 'Staff Selection Commission (SSC)',
     feedUrl: SSC_NOTICE_BOARD_URL,
+    websiteUrl: 'https://ssc.gov.in/',
     category: 'exam',
     state: 'All India',
     format: 'ssc-notice-board'
   }
 ];
+
+// "Samvida" is the commonly used name for contractual/outsourced government
+// posts. It is a tag, not a seventh home card, so the home screen keeps its
+// six cards while /jobs/samvida can list every contractual notice.
+const SAMVIDA_PATTERN = /\b(samvida|sangvida|contractual|contract\s+basis|on\s+contract|outsourc(?:ed|ing)?|guest\s+(?:faculty|teacher)|part[\s-]?time|deputation|walk[\s-]?in|engagement)\b/i;
+
+export function isSamvidaNotice(text: string): boolean {
+  return SAMVIDA_PATTERN.test(String(text || ''));
+}
+
+// Turns any official feed URL into a safe human homepage:
+// https://ssc.gov.in/api/general-website/... -> https://ssc.gov.in/
+export function officialHomepageUrl(raw: string): string {
+  try {
+    const url = new URL(String(raw || ''));
+    if (!isOfficialGovernmentUrl(url.toString())) return String(raw || '');
+    return `${url.protocol}//${url.hostname}/`;
+  } catch {
+    return String(raw || '');
+  }
+}
 
 export interface GovernmentNoticePublic {
   id: string;
@@ -50,9 +76,11 @@ export interface GovernmentNoticePublic {
   state: string;
   sourceName: string;
   sourceUrl: string;
+  websiteUrl: string;
   applyUrl: string;
   syllabusUrl?: string;
   vacancyCount?: number;
+  samvida: boolean;
   publishedAt?: string;
   lastDate?: string;
   updatedAt?: string;
@@ -93,7 +121,7 @@ export function categorizeGovernmentNotice(
   if (/\b(admit card|admission certificate|hall ticket|exam city|city of examination|intimation slip|exam centre|exam center)\b/.test(value)) {
     return 'admit-card';
   }
-  if (/\b(recruitment|recruitments|vacanc(?:y|ies)|bharti|posts?|online application|apply online)\b/.test(value)) {
+  if (/\b(recruitment|recruitments|vacanc(?:y|ies)|bharti|posts?|online application|apply online|engagement|contractual|deputation|outsourc(?:ed|ing)?)\b/.test(value)) {
     return 'job';
   }
   if (/\b(scholarship|scholarships|fellowship)\b/.test(value)) {
@@ -425,11 +453,15 @@ function publicNotice(notice: any): GovernmentNoticePublic {
     state: String(notice.state),
     sourceName: String(notice.sourceName),
     sourceUrl: String(notice.sourceUrl),
+    websiteUrl: officialHomepageUrl(
+      typeof notice.websiteUrl === 'string' && notice.websiteUrl ? notice.websiteUrl : notice.sourceUrl
+    ),
     applyUrl: String(notice.applyUrl),
     syllabusUrl: typeof notice.syllabusUrl === 'string' ? notice.syllabusUrl : undefined,
     vacancyCount: Number.isFinite(Number(notice.vacancyCount)) && Number(notice.vacancyCount) > 0
       ? Number(notice.vacancyCount)
       : undefined,
+    samvida: Boolean(notice.samvida) || isSamvidaNotice(`${notice.title || ''} ${notice.description || ''}`),
     publishedAt: notice.publishedAt ? new Date(notice.publishedAt).toISOString() : undefined,
     lastDate: notice.lastDate ? new Date(notice.lastDate).toISOString() : undefined,
     updatedAt: notice.updatedAt ? new Date(notice.updatedAt).toISOString() : undefined
@@ -440,6 +472,7 @@ export async function listGovernmentNotices(options: {
   state?: string;
   category?: string;
   query?: string;
+  samvida?: boolean;
   limit?: number;
 } = {}): Promise<{ notices: GovernmentNoticePublic[]; states: string[] }> {
   if (!isMongoConnected()) throw new Error('Government notices require a connected MongoDB database.');
@@ -463,8 +496,11 @@ export async function listGovernmentNotices(options: {
       $or: [{ lastDate: { $exists: false } }, { lastDate: null }, { lastDate: { $gt: now } }]
     })
   ]);
+  let notices = results.map(publicNotice);
+  // Derived tag, so older records and newly synced records behave the same.
+  if (options.samvida) notices = notices.filter(notice => notice.samvida);
   return {
-    notices: results.map(publicNotice),
+    notices,
     states: stateRows.map(String).sort((a: string, b: string) => a.localeCompare(b))
   };
 }
@@ -557,6 +593,10 @@ export async function syncGovernmentNoticeSources(): Promise<{
           const category = (format === 'nta-notice-board' || format === 'ssc-notice-board')
             ? categorizeGovernmentNotice(`${item.title} ${item.description}`, source.category as GovernmentNoticeCategory)
             : source.category as GovernmentNoticeCategory;
+          const samvida = Boolean(source.samvida) || isSamvidaNotice(`${item.title} ${item.description}`);
+          const websiteUrl = officialHomepageUrl(
+            typeof source.websiteUrl === 'string' && source.websiteUrl ? source.websiteUrl : String(source.feedUrl)
+          );
           const status = item.lastDate && item.lastDate.getTime() <= Date.now() ? 'expired' : 'published';
           await GovernmentNoticeModel.updateOne(
             { sourceKey },
@@ -569,6 +609,8 @@ export async function syncGovernmentNoticeSources(): Promise<{
                 state: source.state,
                 sourceName: source.name,
                 sourceUrl: String(source.feedUrl),
+                websiteUrl,
+                samvida,
                 applyUrl,
                 ...(syllabusUrl ? { syllabusUrl } : {}),
                 ...(item.vacancyCount ? { vacancyCount: item.vacancyCount } : {}),

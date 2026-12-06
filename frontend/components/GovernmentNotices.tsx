@@ -13,9 +13,11 @@ interface GovernmentNotice {
   state: string;
   sourceName: string;
   sourceUrl: string;
+  websiteUrl?: string;
   applyUrl: string;
   syllabusUrl?: string;
   vacancyCount?: number;
+  samvida?: boolean;
   publishedAt?: string;
   lastDate?: string;
 }
@@ -52,6 +54,32 @@ const categoryLabels: Record<NoticeCategory, string> = {
   scholarship: 'Scholarship'
 };
 
+// Samvida is a cross-category tag, not a seventh home card.
+const SAMVIDA_META = {
+  key: 'samvida' as const,
+  slug: 'samvida',
+  title: 'Samvida / Contractual Jobs',
+  short: 'Samvida',
+  blurb: 'Contractual, deputation and outsourced government posts'
+};
+
+const SAMVIDA_PATTERN = /\b(samvida|sangvida|contractual|contract\s+basis|on\s+contract|outsourc(?:ed|ing)?|guest\s+(?:faculty|teacher)|part[\s-]?time|deputation|walk[\s-]?in|engagement)\b/i;
+
+function isSamvidaNotice(notice: GovernmentNotice): boolean {
+  return Boolean(notice.samvida) || SAMVIDA_PATTERN.test(`${notice.title || ''} ${notice.description || ''}`);
+}
+
+// Never open a raw API/feed URL as the "official website".
+function officialHomepage(value?: string): string {
+  if (!value) return '';
+  try {
+    const url = new URL(value);
+    return `${url.protocol}//${url.hostname}/`;
+  } catch {
+    return value;
+  }
+}
+
 function categoryMeta(category: NoticeCategory): CategoryMeta {
   return CATEGORY_META.find(item => item.key === category) || CATEGORY_META[0];
 }
@@ -75,7 +103,7 @@ function categorizeText(text: string, fallback: NoticeCategory): NoticeCategory 
   if (!value) return fallback;
   if (/\b(result|results|merit list|final answer key|answer key|score ?card|cut ?off|marks)\b/.test(value)) return 'result';
   if (/\b(admit card|admission certificate|hall ticket|exam city|city of examination|intimation slip|exam centre|exam center)\b/.test(value)) return 'admit-card';
-  if (/\b(recruitment|recruitments|vacanc(?:y|ies)|bharti|posts?|online application|apply online)\b/.test(value)) return 'job';
+  if (/\b(recruitment|recruitments|vacanc(?:y|ies)|bharti|posts?|online application|apply online|engagement|contractual|deputation|outsourc(?:ed|ing)?)\b/.test(value)) return 'job';
   if (/\b(scholarship|scholarships|fellowship)\b/.test(value)) return 'scholarship';
   if (/\b(admission|admissions|counseling|counselling|entrance)\b/.test(value)) return 'admission';
   return fallback;
@@ -129,12 +157,18 @@ async function requestNoticeList(query: URLSearchParams): Promise<NoticeListResp
 function NoticeCard({ notice }: { notice: GovernmentNotice }) {
   const left = daysLeft(notice.lastDate);
   const category = displayCategory(notice);
+  const samvida = isSamvidaNotice(notice);
   return (
     <article className="flex h-full flex-col rounded-2xl border border-cyan-400/15 bg-slate-950/70 p-4 shadow-lg shadow-black/20">
       <div className="mb-3 flex flex-wrap items-center gap-2 text-[10px] font-bold uppercase tracking-wide">
         <span className="rounded-full border border-cyan-300/20 bg-cyan-300/10 px-2.5 py-1 text-cyan-200">
           {categoryLabels[category]}
         </span>
+        {samvida && (
+          <span className="rounded-full border border-violet-300/20 bg-violet-300/10 px-2.5 py-1 text-violet-200">
+            Samvida
+          </span>
+        )}
         <span className="inline-flex items-center gap-1 text-slate-400">
           <MapPin className="h-3 w-3" aria-hidden="true" /> {notice.state}
         </span>
@@ -250,9 +284,14 @@ export function GovernmentNoticesSection() {
             Vacancy, result, admit card, exam, admission aur scholarship — sab ek jagah. Har notice ka link official source par jata hai.
           </p>
         </div>
-        <a href="/jobs" className="inline-flex shrink-0 items-center gap-2 self-start rounded-xl border border-cyan-300/20 bg-cyan-300/10 px-4 py-2.5 text-xs font-bold text-cyan-100 hover:bg-cyan-300/20 sm:self-auto">
-          All Updates <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-        </a>
+        <div className="flex flex-wrap gap-2 self-start sm:self-auto">
+          <a href="/jobs/samvida" className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-violet-300/20 bg-violet-300/10 px-4 py-2.5 text-xs font-bold text-violet-100 hover:bg-violet-300/20">
+            Samvida Jobs
+          </a>
+          <a href="/jobs" className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-cyan-300/20 bg-cyan-300/10 px-4 py-2.5 text-xs font-bold text-cyan-100 hover:bg-cyan-300/20">
+            All Updates <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </a>
+        </div>
       </div>
       {loading ? (
         <p role="status" className="flex items-center gap-2 py-5 text-xs text-slate-400">
@@ -273,7 +312,11 @@ export function GovernmentNoticesSection() {
 
 function filterByPath(notices: GovernmentNotice[], categorySlug: string, stateSlug: string): GovernmentNotice[] {
   return notices.filter(notice => {
-    if (categorySlug && categoryMeta(displayCategory(notice)).slug !== categorySlug) return false;
+    if (categorySlug === SAMVIDA_META.slug) {
+      if (!isSamvidaNotice(notice)) return false;
+    } else if (categorySlug && categoryMeta(displayCategory(notice)).slug !== categorySlug) {
+      return false;
+    }
     if (stateSlug && slugifyPath(notice.state) !== stateSlug) return false;
     return true;
   });
@@ -313,10 +356,12 @@ function GovernmentUpdatesListing({ categorySlug = '', stateSlug = '' }: { categ
     return filtered;
   }, [allNotices, categorySlug, stateSlug, search]);
 
-  const activeMeta = CATEGORY_META.find(meta => meta.slug === categorySlug);
+  const activeCategory = categorySlug === SAMVIDA_META.slug
+    ? SAMVIDA_META
+    : CATEGORY_META.find(meta => meta.slug === categorySlug);
   const activeState = states.find(state => slugifyPath(state) === stateSlug);
-  const heading = activeMeta
-    ? `${activeMeta.title}${activeState ? ` – ${activeState}` : ''}`
+  const heading = activeCategory
+    ? `${activeCategory.title}${activeState ? ` – ${activeState}` : ''}`
     : activeState
       ? `${activeState} Government Jobs, Result & Admit Card`
       : 'Government Jobs, Result & Admit Card';
@@ -343,6 +388,12 @@ function GovernmentUpdatesListing({ categorySlug = '', stateSlug = '' }: { categ
               {meta.short}
             </a>
           ))}
+          <a
+            href={`/jobs/${SAMVIDA_META.slug}${stateSlug ? `/${stateSlug}` : ''}`}
+            className={`rounded-full border px-3 py-1.5 text-xs font-bold ${categorySlug === SAMVIDA_META.slug ? 'border-violet-300/40 bg-violet-300/10 text-violet-100' : 'border-white/10 text-slate-300'}`}
+          >
+            {SAMVIDA_META.short}
+          </a>
         </nav>
         <form
           className="grid gap-3 rounded-2xl border border-white/10 bg-slate-900/70 p-4 sm:grid-cols-[1fr_1fr_2fr_auto]"
@@ -359,6 +410,7 @@ function GovernmentUpdatesListing({ categorySlug = '', stateSlug = '' }: { categ
           >
             <option value="">All categories</option>
             {CATEGORY_META.map(meta => <option key={meta.key} value={meta.slug}>{meta.title}</option>)}
+            <option value={SAMVIDA_META.slug}>{SAMVIDA_META.title}</option>
           </select>
           <select
             aria-label="Filter by state"
@@ -434,7 +486,7 @@ function GovernmentNoticeDetail({ slug }: { slug: string }) {
         </section>
         <div className="flex flex-wrap gap-3">
           <a href={notice.applyUrl} className="inline-flex items-center gap-2 rounded-xl bg-cyan-600 px-5 py-3 text-sm font-extrabold hover:bg-cyan-500">Open official notice <ExternalLink className="h-4 w-4" aria-hidden="true" /></a>
-          <a href={notice.sourceUrl} className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-5 py-3 text-sm font-bold text-slate-200 hover:bg-white/5">Visit {notice.sourceName}</a>
+          <a href={notice.websiteUrl || officialHomepage(notice.sourceUrl)} className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-5 py-3 text-sm font-bold text-slate-200 hover:bg-white/5">Visit {notice.sourceName}</a>
         </div>
         <p className="text-xs leading-relaxed text-slate-500">Official notice hi eligibility, syllabus, deadline aur corrections ka final source hai. Official page dekhne ke baad browser ka back button is page par wapas le aayega.</p>
       </article>
@@ -458,7 +510,9 @@ export function GovernmentUpdatesRoute() {
   const jobsPath = path.match(/^\/(?:en\/)?jobs(?:\/(.*))?$/);
   if (jobsPath) {
     const segments = (jobsPath[1] || '').split('/').filter(Boolean);
-    const categorySlug = CATEGORY_META.find(meta => meta.slug === segments[0])?.slug || '';
+    const categorySlug = segments[0] === SAMVIDA_META.slug
+      ? SAMVIDA_META.slug
+      : CATEGORY_META.find(meta => meta.slug === segments[0])?.slug || '';
     const stateSlug = categorySlug ? (segments[1] || '') : (segments[0] || '');
     return <GovernmentUpdatesListing categorySlug={categorySlug} stateSlug={stateSlug} />;
   }
