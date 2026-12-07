@@ -1603,7 +1603,7 @@ html.theme-light .vle-aurora .vle-bid .text-amber-300 {
   width: 40px;
   height: 40px;
   grid-column: 1;
-  grid-row: 1 / span 2;
+  grid-row: 1;
   filter: drop-shadow(0 0 9px rgba(34, 211, 238, 0.3));
 }
 
@@ -1620,9 +1620,9 @@ html.theme-light .vle-aurora .vle-bid .text-amber-300 {
 }
 
 .landing-hero-brand > div:nth-child(3) {
-  grid-column: 2;
+  grid-column: 1 / -1;
   grid-row: 2;
-  justify-content: flex-start;
+  justify-content: center;
   width: min(240px, 100%);
   margin: 0;
 }
@@ -2319,7 +2319,7 @@ html.theme-light .vle-aurora .vle-bid .text-amber-300 {
   }
 
   .landing-hero-title {
-    font-size: clamp(12px, 1.8vw, 15px) !important;
+    font-size: clamp(14px, 1.8vw, 18px) !important;
   }
 
   .landing-service-tile {
@@ -2415,6 +2415,7 @@ html.theme-light .vle-aurora .vle-bid .text-amber-300 {
   .landing-hero-title {
     grid-row: 2;
     justify-self: center;
+    font-size: clamp(14px, 4.5vw, 16px) !important;
   }
   .landing-hero-description { grid-row: 3; }
   .landing-coverage {
