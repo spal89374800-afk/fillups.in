@@ -244,7 +244,7 @@ function header(lang, applyHref) {
   const servicesHref = hi ? '/hi/services' : '/services';
   return `<header class="site-header">
       <div class="wrap">
-        <a class="brand" href="/"><img class="brand-mark" src="/favicon.svg" alt="fillupo.in logo" width="34" height="34" /><span class="brand-wordmark"><span class="brand-i" aria-hidden="true">&#305;</span>llupo<small>.in</small></span></a>
+        <a class="brand" href="/"><img class="brand-mark" src="/icon-512.png" alt="fillupo.in logo" width="34" height="34" /><span class="brand-wordmark"><span class="brand-i" aria-hidden="true">&#305;</span>llupo<small>.in</small></span></a>
         <nav class="nav-links" aria-label="Main">
           <a href="${servicesHref}">${hi ? 'सभी सेवाएँ' : 'All services'}</a>
           <a href="${hi ? '/services' : '/hi/services'}">${hi ? 'English' : 'हिंदी'}</a>
@@ -324,7 +324,7 @@ function pageShell({ lang, title, description, canonical, enUrl, hiUrl, jsonLd, 
 <link rel="alternate" hreflang="hi-IN" href="${esc(hiUrl)}" />
 <link rel="alternate" hreflang="x-default" href="${esc(enUrl)}" />
 <link rel="icon" href="/favicon.ico" sizes="48x48" />
-<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png" />
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />

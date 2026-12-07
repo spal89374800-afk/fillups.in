@@ -1588,12 +1588,6 @@ html.theme-light .vle-aurora .vle-bid .text-amber-300 {
   grid-row: 1;
 }
 
-.landing-hero-trust {
-  grid-column: 1;
-  grid-row: 2;
-  justify-self: start;
-}
-
 .landing-hero-brand {
   display: grid;
   width: fit-content;
@@ -1641,19 +1635,22 @@ html.theme-light .vle-aurora .vle-bid .text-amber-300 {
 }
 
 .landing-hero-title {
-  max-width: none;
+  width: fit-content;
+  max-width: 100%;
   grid-column: 1;
-  grid-row: 3;
+  grid-row: 2;
+  justify-self: start;
   margin: 0 !important;
-  font-size: clamp(38px, 4.2vw, 52px) !important;
-  line-height: 1.04 !important;
-  letter-spacing: -0.055em !important;
+  line-height: 1.25 !important;
+  letter-spacing: 0.04em !important;
+  text-align: center;
+  white-space: nowrap;
 }
 
 .landing-hero-description {
   max-width: 680px;
   grid-column: 1;
-  grid-row: 4;
+  grid-row: 3;
   margin: 0 !important;
   color: #b6c4d5 !important;
   font-size: 13px !important;
@@ -1662,7 +1659,7 @@ html.theme-light .vle-aurora .vle-bid .text-amber-300 {
 
 .landing-coverage {
   grid-column: 1;
-  grid-row: 5;
+  grid-row: 4;
   justify-content: flex-start !important;
   margin: 0 !important;
 }
@@ -1690,7 +1687,7 @@ html.theme-light .vle-aurora .vle-bid .text-amber-300 {
   display: grid;
   min-width: 0;
   grid-column: 2;
-  grid-row: 1 / span 5;
+  grid-row: 1 / span 4;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-content: center;
   gap: 11px;
@@ -2200,7 +2197,6 @@ html.theme-light .vle-aurora .vle-bid .text-amber-300 {
   background: rgba(255, 255, 255, 0.9);
 }
 
-.landing-home.theme-light .landing-hero-title,
 .landing-home.theme-light .landing-hero-wordmark,
 .landing-home.theme-light .landing-services h3,
 .landing-home.theme-light .landing-section-heading h2 {
@@ -2323,7 +2319,7 @@ html.theme-light .vle-aurora .vle-bid .text-amber-300 {
   }
 
   .landing-hero-title {
-    font-size: clamp(36px, 4.6vw, 44px) !important;
+    font-size: clamp(12px, 1.8vw, 15px) !important;
   }
 
   .landing-service-tile {
@@ -2408,7 +2404,6 @@ html.theme-light .vle-aurora .vle-bid .text-amber-300 {
   }
 
   .landing-hero-stage,
-  .landing-hero-trust,
   .landing-hero-title,
   .landing-hero-description,
   .landing-coverage,
@@ -2417,17 +2412,16 @@ html.theme-light .vle-aurora .vle-bid .text-amber-300 {
   }
 
   .landing-hero-stage { grid-row: 1; }
-  .landing-hero-trust {
+  .landing-hero-title {
     grid-row: 2;
     justify-self: center;
   }
-  .landing-hero-title { grid-row: 3; }
-  .landing-hero-description { grid-row: 4; }
+  .landing-hero-description { grid-row: 3; }
   .landing-coverage {
-    grid-row: 5;
+    grid-row: 4;
     justify-content: center !important;
   }
-  .landing-services { grid-row: 6; }
+  .landing-services { grid-row: 5; }
 
   .landing-hero-brand {
     margin: 0 auto;
@@ -2442,10 +2436,6 @@ html.theme-light .vle-aurora .vle-bid .text-amber-300 {
 
   .landing-hero-brand > div:nth-child(3) {
     width: min(220px, 100%);
-  }
-
-  .landing-hero-title {
-    font-size: clamp(30px, 8.5vw, 36px) !important;
   }
 
   .landing-hero-description {

@@ -77,7 +77,7 @@ export function PublicServicesIndexPage({ lang, initialServices }: PublicService
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
           <a href="/" className="inline-flex items-center gap-2.5 text-lg sm:text-xl font-black tracking-tight">
             <img
-              src="/favicon.svg"
+              src="/icon-512.png"
               alt="fillupo.in logo"
               width={36}
               height={36}

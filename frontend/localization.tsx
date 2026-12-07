@@ -7,7 +7,6 @@ import type { AppLanguage } from './language';
 export type { AppLanguage } from './language';
 
 const hindiTranslations: Record<string, string> = {
-  "India's Premier Digital Service Platform": 'भारत का प्रमुख डिजिटल सेवा मंच',
   'Connect directly with Jan Seva Kendra operators. Apply for PAN, Notary, Domicile, and certificates, with direct operator UPI details after proof approval.': 'जन सेवा केंद्र ऑपरेटरों से सीधे जुड़ें। पैन, नोटरी, निवास और प्रमाणपत्र के लिए आवेदन करें। प्रमाण की जाँच के बाद ऑपरेटर की UPI जानकारी देखें।',
   'Active Citizens & Users': 'सक्रिय नागरिक और उपयोगकर्ता',
   'Applying online from home': 'घर बैठे ऑनलाइन आवेदन करें',
@@ -37,11 +36,9 @@ const hindiTranslations: Record<string, string> = {
   'Live Direct Operator Call Panel with Citizen': 'नागरिक से ऑपरेटर की सीधी कॉल',
   'Direct UPI payment; recipient confirmation required': 'सीधा UPI भुगतान; प्राप्तकर्ता से पुष्टि आवश्यक',
   'Login / Register as Form Filler Expert': 'फॉर्म फिलर एक्सपर्ट के रूप में लॉगिन / रजिस्टर करें',
-  'FILLUP | Digital Jan Seva Kendra': 'FILLUP | डिजिटल जन सेवा केंद्र',
   'FORM FILLER EXPERT HUB': 'फॉर्म विशेषज्ञ केंद्र',
   'JAN SEVA KENDRA OPERATOR': 'जन सेवा केंद्र ऑपरेटर',
   'CITIZEN & CLIENT ACCESS': 'नागरिक और ग्राहक प्रवेश',
-  'DIGITAL JAN SEVA KENDRA NETWORK • DIRECT OPERATOR CONNECT': 'डिजिटल जन सेवा केंद्र नेटवर्क • ऑपरेटर से सीधा संपर्क',
   'Independent assistant platform. Not a government portal.': 'यह एक स्वतंत्र सहायता मंच है, सरकारी पोर्टल नहीं।',
   'All rights reserved.': 'सर्वाधिकार सुरक्षित।',
   '© 2026 FILLUP. All rights reserved.': '© 2026 FILLUP. सर्वाधिकार सुरक्षित।',

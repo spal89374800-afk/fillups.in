@@ -6979,7 +6979,7 @@ function AppShell() {
               {/* Fillupo brand and heartbeat */}
               <div className="landing-hero-stage flex flex-col items-center justify-center gap-5 relative z-10">
                 <div className="landing-hero-brand flex flex-col items-center justify-center">
-                  <img src="/favicon.svg" alt="" className="landing-hero-logo" />
+                  <img src="/icon-512.png" alt="" className="landing-hero-logo" />
                   <FillupoWordmark className="landing-hero-wordmark text-2xl sm:text-3xl font-black tracking-[0.12em] text-white font-['Poppins',sans-serif]" />
                   <div className="w-full flex items-center justify-center my-1 pointer-events-none">
                     <HeartbeatToFormLine size="lg" className="landing-heartbeat" />
@@ -6987,12 +6987,8 @@ function AppShell() {
                 </div>
               </div>
 
-              <span className="landing-hero-trust relative z-10 inline-flex max-w-full items-center justify-center rounded-full bg-[#f58220] px-4 py-1.5 text-[10px] font-black uppercase tracking-wide text-white shadow-lg shadow-orange-950/30 sm:text-xs">
-                Trusted by India
-              </span>
-
               {/* Main headline */}
-              <h2 className="landing-hero-title text-3xl sm:text-5xl lg:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-b from-white via-slate-100 to-slate-300 font-['Inter',sans-serif] tracking-tight leading-tight relative z-10 drop-shadow-[0_2px_10px_rgba(0,0,0,0.5)]">
+              <h2 className="landing-hero-title relative z-10 inline-flex max-w-full items-center justify-center rounded-full bg-[#f58220] px-4 py-1.5 text-xs font-black uppercase tracking-wide text-white shadow-lg shadow-orange-950/30 sm:text-sm">
                 Bharat&apos;s Digital Legacy
               </h2>
               

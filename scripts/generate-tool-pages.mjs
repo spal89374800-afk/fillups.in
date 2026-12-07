@@ -218,7 +218,7 @@ function toolShell(tool, hi) {
 <div class="tool-seo-shell">
   <header class="tool-seo-header">
     <a class="tool-seo-brand" href="/" aria-label="fillupo.in home">
-      <img src="/favicon.svg" alt="fillupo.in logo" width="38" height="38" />
+      <img src="/icon-512.png" alt="fillupo.in logo" width="38" height="38" />
       <span class="brand-wordmark"><span class="brand-i" aria-hidden="true">&#305;</span>llupo<small>.in</small></span>
     </a>
     <nav class="tool-seo-nav" aria-label="Main navigation">
