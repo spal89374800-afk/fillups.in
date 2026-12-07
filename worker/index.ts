@@ -227,7 +227,7 @@ function noticeHtml(options: {
     <meta property="og:title" content="${escapeHtml(options.title)}" /><meta property="og:description" content="${escapeHtml(options.description)}" />
     <meta property="og:url" content="${escapeHtml(options.canonical)}" />
     <script type="application/ld+json">${JSON.stringify(options.jsonLd).replace(/</g, '\\u003c')}</script>
-    ${updatesCss()}</head><body>${options.body}<footer class="updates-main"><a href="${SITE_URL}/">Fillupo.in — Online Jan Seva &amp; Cyber Cafe Portal</a></footer></body></html>`;
+    ${updatesCss()}</head><body>${options.body}<footer class="updates-main"><a href="${SITE_URL}/">Fillupo.in — <span style="display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;background:#f58220;color:#fff;font-size:10px;font-weight:900;letter-spacing:.04em;text-transform:uppercase">Trusted by India</span></a></footer></body></html>`;
 }
 
 function seoHtml(options: {

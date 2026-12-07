@@ -398,7 +398,12 @@ export default function ToolLandingPage({
 
       <footer className="border-t border-slate-800/80 bg-[#07090e]">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-[11px] text-slate-500 sm:px-6">
-          <span>© {new Date().getFullYear()} fillupo.in — {tr('Online Jan Seva & Cyber Cafe Portal', 'ऑनलाइन जन सेवा एवं साइबर कैफ़े पोर्टल')}</span>
+          <span className="inline-flex flex-wrap items-center gap-1">
+            © {new Date().getFullYear()} fillupo.in —
+            <span className="inline-flex items-center rounded-full bg-[#f58220] px-3 py-1 font-black uppercase tracking-wide text-white">
+              Trusted by India
+            </span>
+          </span>
           <span className="flex flex-wrap items-center gap-3">
             <a href="/" className="hover:text-fuchsia-300">{tr('Home', 'होम')}</a>
             <a href="/#photo-pdf-tools" className="hover:text-fuchsia-300">{tr('All tools', 'सभी टूल्स')}</a>

@@ -197,6 +197,7 @@ const THEME_CSS = `
     .site-footer{margin-top:34px;border-top:1px solid rgba(148,163,184,.14)}
     .site-footer .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-top:22px;padding-bottom:28px;font-size:11px;color:#64748b}
     .site-footer a:hover{color:#22d3ee}
+    .trusted-by-india{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;background:#f58220;color:#fff;font-size:10px;font-weight:900;letter-spacing:.04em;text-transform:uppercase}
     .search{position:relative;margin:0 0 20px}
     .search input{width:100%;padding:14px 16px;border-radius:14px;border:1px solid rgba(148,163,184,.18);background:#0d1524;color:#fff;font:inherit;font-size:14px;outline:none}
     .search input:focus{border-color:rgba(34,211,238,.6);box-shadow:0 0 0 3px rgba(34,211,238,.14)}
@@ -254,7 +255,7 @@ function footer(lang) {
   const hi = lang === 'hi';
   return `<footer class="site-footer">
       <div class="wrap">
-        <span>© ${new Date().getFullYear()} fillupo.in — ${hi ? 'ऑनलाइन जन सेवा एवं साइबर कैफ़े पोर्टल' : 'Online Jan Seva & Cyber Cafe Portal'}</span>
+        <span>© ${new Date().getFullYear()} fillupo.in — <span class="trusted-by-india">Trusted by India</span></span>
         <span><a href="/">${hi ? 'होम' : 'Home'}</a> · <a href="${hi ? '/hi/services' : '/services'}">${hi ? 'सभी सेवाएँ' : 'All services'}</a></span>
       </div>
     </footer>`;
