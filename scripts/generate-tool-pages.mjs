@@ -158,6 +158,8 @@ function toolHead(tool, hi) {
       .tool-seo-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px 0;border-bottom:1px solid rgba(148,163,184,.18)}
       .tool-seo-brand{display:inline-flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-size:20px;font-weight:900;letter-spacing:-.02em}
       .tool-seo-brand img{width:38px;height:38px;border-radius:12px}
+      .tool-seo-brand .brand-i{position:relative;display:inline-block}
+      .tool-seo-brand .brand-i:after{content:'';position:absolute;top:.08em;left:50%;width:.18em;height:.18em;transform:translateX(-50%);border-radius:50%;background:#f58220}
       .tool-seo-brand small{color:#64748b;font-weight:800}
       .tool-seo-nav{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;font-weight:700}
       .tool-seo-nav a{color:#94a3b8;text-decoration:none}
@@ -217,7 +219,7 @@ function toolShell(tool, hi) {
   <header class="tool-seo-header">
     <a class="tool-seo-brand" href="/" aria-label="fillupo.in home">
       <img src="/favicon.svg" alt="fillupo.in logo" width="38" height="38" />
-      <span>fillupo<small>.in</small></span>
+      <span class="brand-wordmark"><span class="brand-i" aria-hidden="true">&#305;</span>llupo<small>.in</small></span>
     </a>
     <nav class="tool-seo-nav" aria-label="Main navigation">
       <a href="/">${tr('Home', 'होम')}</a>

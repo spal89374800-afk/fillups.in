@@ -119,6 +119,9 @@ const THEME_CSS = `
     .site-header .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-top:12px;padding-bottom:12px}
     .brand{display:inline-flex;align-items:center;gap:10px;font-weight:900;font-size:18px;letter-spacing:-.02em;color:#fff}
     .brand-mark{width:34px;height:34px;border-radius:11px;display:block;flex-shrink:0}
+    .brand-wordmark{color:#fff}
+    .brand-i{position:relative;display:inline-block}
+    .brand-i:after{content:'';position:absolute;top:.08em;left:50%;width:.18em;height:.18em;transform:translateX(-50%);border-radius:50%;background:#f58220}
     .brand small{color:#64748b;font-weight:800}
     .nav-links{display:flex;align-items:center;gap:18px;font-size:13px;font-weight:700;color:#94a3b8}
     .nav-links a:hover{color:#fff}
@@ -241,7 +244,7 @@ function header(lang, applyHref) {
   const servicesHref = hi ? '/hi/services' : '/services';
   return `<header class="site-header">
       <div class="wrap">
-        <a class="brand" href="/"><img class="brand-mark" src="/favicon.svg" alt="fillupo.in logo" width="34" height="34" /><span>fillupo<small>.in</small></span></a>
+        <a class="brand" href="/"><img class="brand-mark" src="/favicon.svg" alt="fillupo.in logo" width="34" height="34" /><span class="brand-wordmark"><span class="brand-i" aria-hidden="true">&#305;</span>llupo<small>.in</small></span></a>
         <nav class="nav-links" aria-label="Main">
           <a href="${servicesHref}">${hi ? 'सभी सेवाएँ' : 'All services'}</a>
           <a href="${hi ? '/services' : '/hi/services'}">${hi ? 'English' : 'हिंदी'}</a>

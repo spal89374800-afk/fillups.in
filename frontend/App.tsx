@@ -3,6 +3,7 @@ import type { KeyboardEvent, MouseEvent, TouchEvent } from 'react';
 import { UserCheck, Building2, Search, FileText, CheckCircle2, ShieldCheck, Sparkles, ArrowRight, ArrowLeft, Loader2, Lock, Phone, Mail, Globe, Save, Check, Reply, Maximize, Minimize, Minus, AlertCircle, Bell, MapPin, Edit3, Plus, Trash2, X, Users, CheckCircle, Clock, LogOut, ChevronRight, ChevronUp, User as UserIcon, Send, MessageSquare, PhoneCall, Paperclip, Image as ImageIcon, CreditCard, Smartphone, ExternalLink, ShieldAlert, Mic, MicOff, FileUp, Eye, Zap, Copy, Filter, Camera, Download, Sun, Moon, RefreshCw, Volume2, VolumeX, MonitorUp, Ban, TrendingUp, Wallet } from 'lucide-react';
 import { HeartbeatToFormLine } from './components/HeartbeatToFormLine';
 import { BrandEmblem3D } from './components/BrandEmblem3D';
+import { FillupoWordmark } from './components/FillupoWordmark';
 export { BrandEmblem3D } from './components/BrandEmblem3D';
 import { OrderStatusFilter, OrderStatusFilterValue } from './components/OrderStatusFilter';
 import { LocationAutocomplete } from './components/LocationAutocomplete';
@@ -6979,23 +6980,20 @@ function AppShell() {
               <div className="landing-hero-stage flex flex-col items-center justify-center gap-5 relative z-10">
                 <div className="landing-hero-brand flex flex-col items-center justify-center">
                   <img src="/favicon.svg" alt="" className="landing-hero-logo" />
-                  <div className="font-black tracking-normal text-white font-['Poppins'] flex items-baseline leading-none">
-                    <span className="text-4xl sm:text-6xl font-serif italic font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-sky-300 to-blue-400 drop-shadow-[0_0_16px_rgba(6,182,212,0.6)] pr-1 leading-none select-none">
-                      F
-                    </span>
-                    <span className="text-2xl sm:text-3xl font-black tracking-[0.22em] text-white self-center pb-1 font-['Poppins',sans-serif]">
-                      ILLUPO
-                    </span>
-                  </div>
+                  <FillupoWordmark className="text-2xl sm:text-3xl font-black tracking-[0.12em] text-white font-['Poppins',sans-serif]" />
                   <div className="w-full flex items-center justify-center my-1 pointer-events-none">
                     <HeartbeatToFormLine size="lg" className="landing-heartbeat" />
                   </div>
                 </div>
               </div>
 
+              <span className="relative z-10 inline-flex max-w-full items-center justify-center rounded-full bg-[#f58220] px-4 py-1.5 text-[10px] font-black uppercase tracking-wide text-white shadow-lg shadow-orange-950/30 sm:text-xs">
+                Trusted by India
+              </span>
+
               {/* Main headline */}
               <h2 className="landing-hero-title text-3xl sm:text-5xl lg:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-b from-white via-slate-100 to-slate-300 font-['Inter',sans-serif] tracking-tight leading-tight relative z-10 drop-shadow-[0_2px_10px_rgba(0,0,0,0.5)]">
-                {t("India's Premier Digital Service Platform", "भारत का प्रमुख डिजिटल सेवा मंच")}
+                Bharat&apos;s Digital Legacy
               </h2>
               
               {/* Description */}
@@ -8037,7 +8035,7 @@ function AppShell() {
               <div className="absolute top-0 left-1/2 -translate-x-1/2 w-96 h-48 bg-cyan-500/15 blur-3xl pointer-events-none rounded-full" />
               <div className="absolute top-1/2 right-10 w-64 h-64 bg-blue-600/10 blur-3xl pointer-events-none rounded-full" />
 
-              {/* 1. Official 3D Computer Logo + F + ILLUPO + Signature ECG Line */}
+              {/* Brand logo and access section */}
               <div className="flex flex-col items-center justify-center space-y-3 relative z-10">
                 <BrandEmblem3D
                   size="lg"
@@ -15547,14 +15545,18 @@ function AppShell() {
               <BrandEmblem3D
                 size="md"
                 layout="row"
+                subtitle=""
                 onClick={() => {
                   setStep('landing');
                   setActiveRole('none');
                 }}
               />
               <div className="space-y-1">
-                <h3 className="text-sm font-bold text-white tracking-wide">
-                  fillupo.in | Digital Jan Seva Kendra
+                <h3 className="inline-flex flex-wrap items-center gap-2 text-sm font-bold tracking-wide text-white">
+                  fillupo.in |
+                  <span className="rounded-full bg-[#f58220] px-3 py-1 text-[10px] font-black uppercase tracking-wide text-white">
+                    Trusted by India
+                  </span>
                 </h3>
                 <p className="text-xs text-slate-400 max-w-md">
                   Independent assistant platform. Not a government portal.

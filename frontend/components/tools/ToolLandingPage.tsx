@@ -24,6 +24,7 @@ import toolPagesData from '../../toolPages.json';
 import type { Language, ToolId, ToolProps } from './shared/types';
 import ToolReviews from './ToolReviews';
 import type { ToolReviewSummary } from '../../services/toolReviewApi';
+import { FillupoWordmark } from '../FillupoWordmark';
 
 const ImageCompressTool = lazy(() => import('./ImageCompressTool'));
 const ImageResizeTool = lazy(() => import('./ImageResizeTool'));
@@ -146,7 +147,7 @@ export default function ToolLandingPage({
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <a href="/" className="inline-flex min-w-0 items-center gap-2.5 text-lg font-black tracking-tight sm:text-xl" aria-label="fillupo.in home">
             <img src="/favicon.svg" alt="fillupo.in logo" width={36} height={36} className="h-9 w-9 shrink-0 rounded-xl" />
-            <span className="truncate">fillupo<span className="text-slate-500">.in</span></span>
+            <span className="truncate"><FillupoWordmark /><span className="text-slate-500">.in</span></span>
           </a>
           <nav className="flex shrink-0 items-center gap-1.5 text-xs font-bold sm:gap-2 sm:text-sm" aria-label="Main navigation">
             <a href="/" className="hidden items-center gap-1.5 rounded-xl px-2 py-1.5 text-slate-300 hover:bg-slate-900 hover:text-white sm:inline-flex">

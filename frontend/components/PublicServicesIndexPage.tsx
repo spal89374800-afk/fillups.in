@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Loader2, Search } from 'lucide-react';
 import { fetchPublicServices, PublicService } from '../services/publicCatalogApi';
 import { applyUrlLanguage, fromUrlLanguage, storeLanguage } from '../language';
+import { FillupoWordmark } from './FillupoWordmark';
 
 type Lang = 'en' | 'hi';
 
@@ -82,7 +83,7 @@ export function PublicServicesIndexPage({ lang, initialServices }: PublicService
               height={36}
               className="w-9 h-9 shrink-0 rounded-xl"
             />
-            <span>fillupo<span className="text-slate-500">.in</span></span>
+            <span><FillupoWordmark /><span className="text-slate-500">.in</span></span>
           </a>
           <nav className="flex items-center gap-2 text-sm font-bold">
             <a href="/" className="hidden sm:inline text-slate-300 hover:text-white px-2 py-1.5">

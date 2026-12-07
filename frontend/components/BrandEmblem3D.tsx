@@ -1,3 +1,5 @@
+import { FillupoWordmark } from './FillupoWordmark';
+
 export const BrandEmblem3D = ({
   size = 'md',
   layout = 'row',
@@ -22,9 +24,7 @@ export const BrandEmblem3D = ({
     >
       <div className="flex items-center gap-1.5">
         <img src="/icon-512.png" alt="" className={`${markClass} shrink-0 object-contain`} />
-        <span className={`${illupTextClass} font-black tracking-[0.12em] text-white font-['Poppins',sans-serif]`}>
-          ILLUPO
-        </span>
+        <FillupoWordmark className={`${illupTextClass} leading-none font-black tracking-[0.12em] text-white font-['Poppins',sans-serif]`} />
       </div>
       {subtitle && (
         <p
