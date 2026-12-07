@@ -6828,7 +6828,7 @@ function AppShell() {
             <BrandEmblem3D
               size="sm"
               layout="row"
-              subtitle="JAN SEVA & CYBER CAFE PLATFORM"
+              subtitle="Trusted by India"
               onClick={() => {
                 if (activeRole === 'none') setStep('landing');
                 else if (activeRole === 'client') setStep('client_portal');
@@ -6980,14 +6980,14 @@ function AppShell() {
               <div className="landing-hero-stage flex flex-col items-center justify-center gap-5 relative z-10">
                 <div className="landing-hero-brand flex flex-col items-center justify-center">
                   <img src="/favicon.svg" alt="" className="landing-hero-logo" />
-                  <FillupoWordmark className="text-2xl sm:text-3xl font-black tracking-[0.12em] text-white font-['Poppins',sans-serif]" />
+                  <FillupoWordmark className="landing-hero-wordmark text-2xl sm:text-3xl font-black tracking-[0.12em] text-white font-['Poppins',sans-serif]" />
                   <div className="w-full flex items-center justify-center my-1 pointer-events-none">
                     <HeartbeatToFormLine size="lg" className="landing-heartbeat" />
                   </div>
                 </div>
               </div>
 
-              <span className="relative z-10 inline-flex max-w-full items-center justify-center rounded-full bg-[#f58220] px-4 py-1.5 text-[10px] font-black uppercase tracking-wide text-white shadow-lg shadow-orange-950/30 sm:text-xs">
+              <span className="landing-hero-trust relative z-10 inline-flex max-w-full items-center justify-center rounded-full bg-[#f58220] px-4 py-1.5 text-[10px] font-black uppercase tracking-wide text-white shadow-lg shadow-orange-950/30 sm:text-xs">
                 Trusted by India
               </span>
 
@@ -8040,7 +8040,7 @@ function AppShell() {
                 <BrandEmblem3D
                   size="lg"
                   layout="col"
-                  subtitle="DIGITAL JAN SEVA KENDRA NETWORK • DIRECT OPERATOR CONNECT"
+                  subtitle="Trusted by India"
                 />
               </div>
 
