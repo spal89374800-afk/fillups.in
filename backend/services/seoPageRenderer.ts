@@ -1,4 +1,5 @@
 import type { PublicService } from './publicCatalogService.ts';
+import { isDirectPdfUrl } from './governmentNoticeService.ts';
 import type { GovernmentNoticePublic } from './governmentNoticeService.ts';
 
 /**
@@ -504,6 +505,18 @@ function formatNoticeDate(value?: string): string {
   });
 }
 
+function formatNoticeDateOrMissing(value?: string): string {
+  return value ? formatNoticeDate(value) : 'Not mentioned in the official notice';
+}
+
+function noticeValueOrMissing(value?: string): string {
+  return typeof value === 'string' && value.trim() ? value.trim() : 'Not mentioned in the official notice';
+}
+
+function officialDocumentLabel(notice: GovernmentNoticePublic): string {
+  return isDirectPdfUrl(notice.applyUrl) ? 'Open Official PDF' : 'Official Notice Page';
+}
+
 export function renderGovernmentNoticesIndexHtml(
   baseHtml: string,
   notices: GovernmentNoticePublic[],
@@ -586,16 +599,27 @@ export function renderGovernmentNoticePageHtml(
         <p class="seo-kicker">${escapeHtml(noticeCategoryLabel(notice.category))} · ${escapeHtml(notice.state)}</p>
         <h1>${escapeHtml(notice.title)}</h1>
         <p class="seo-lead">${escapeHtml(description)}</p>
-        <div class="seo-actions"><a class="seo-button" href="${escapeHtml(notice.applyUrl)}" target="_blank" rel="noopener noreferrer">Open official notice</a></div>
-        <p class="seo-note">Official source: <a href="${escapeHtml(notice.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(notice.sourceName)}</a></p>
+        <div class="seo-actions"><a class="seo-button" href="${escapeHtml(notice.applyUrl)}">${escapeHtml(officialDocumentLabel(notice))}</a></div>
+        <p class="seo-note">Official source: <a href="${escapeHtml(notice.sourceUrl)}">${escapeHtml(notice.sourceName)}</a></p>
       </section>
       <section class="seo-card">
-        <h2>Important details</h2>
+        <h2>At a glance (English)</h2>
+        <p><strong>Post name:</strong> ${escapeHtml(notice.title)}</p>
+        <p><strong>Department:</strong> ${escapeHtml(notice.sourceName)}</p>
+        <p><strong>State:</strong> ${escapeHtml(notice.state)}</p>
         <p><strong>Category:</strong> ${escapeHtml(noticeCategoryLabel(notice.category))}</p>
-        <p><strong>Location:</strong> ${escapeHtml(notice.state)}</p>
-        <p><strong>Last date:</strong> ${escapeHtml(formatNoticeDate(notice.lastDate))}</p>
-        ${notice.syllabusUrl ? `<p><a href="${escapeHtml(notice.syllabusUrl)}" rel="noopener noreferrer">Open official syllabus / guidelines</a></p>` : ''}
-        <p class="seo-muted">The official notice is the authority for eligibility, syllabus, application steps, and corrections. Fillupo does not replace the issuing authority's notification.</p>
+        <p><strong>Total vacancies:</strong> ${notice.vacancyCount ? escapeHtml(notice.vacancyCount.toLocaleString('en-IN')) : 'Not mentioned in the official notice'}</p>
+        <p><strong>Qualification:</strong> ${escapeHtml(noticeValueOrMissing(notice.qualification))}</p>
+        <p><strong>Age limit:</strong> ${escapeHtml(noticeValueOrMissing(notice.ageLimit))}</p>
+        <p><strong>Application fee:</strong> ${escapeHtml(noticeValueOrMissing(notice.applicationFee))}</p>
+        <p><strong>Application start:</strong> ${escapeHtml(formatNoticeDateOrMissing(notice.applicationStartDate))}</p>
+        <p><strong>Last date:</strong> ${escapeHtml(formatNoticeDateOrMissing(notice.lastDate))}</p>
+        <p><strong>Official document:</strong> <a href="${escapeHtml(notice.applyUrl)}">${escapeHtml(officialDocumentLabel(notice))}</a></p>
+        <p><strong>Apply online:</strong> ${notice.applicationUrl ? `<a href="${escapeHtml(notice.applicationUrl)}">Open official application</a>` : 'Not mentioned in the official notice'}</p>
+        <p><strong>Syllabus:</strong> ${notice.syllabusUrl ? `<a href="${escapeHtml(notice.syllabusUrl)}">Official syllabus / guidelines</a>` : 'Not mentioned in the official notice'}</p>
+        <p><strong>Official website:</strong> <a href="${escapeHtml(notice.websiteUrl || notice.sourceUrl)}">${escapeHtml(notice.websiteUrl || notice.sourceUrl)}</a></p>
+        <p><strong>Last checked:</strong> ${escapeHtml(formatNoticeDateOrMissing(notice.updatedAt || notice.publishedAt))}</p>
+        <p class="seo-muted">Fields marked "Not mentioned in the official notice" were not published in the source. The official document is the final authority for eligibility, syllabus, application steps, and corrections. Fillupo does not replace the issuing authority's notification.</p>
       </section>
     </main>
     <footer class="seo-footer"><span>© ${new Date().getFullYear()} fillupo.in</span><span><a href="/updates">Browse current updates</a></span></footer>

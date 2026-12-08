@@ -4,6 +4,7 @@ import {
   BUILT_IN_GOVERNMENT_NOTICE_SOURCES,
   categorizeGovernmentNotice,
   findVacancyCount,
+  isDirectPdfUrl,
   isOfficialGovernmentUrl,
   isSamvidaNotice,
   officialHomepageUrl,
@@ -46,6 +47,30 @@ test('parses Atom links and JSON feed deadlines', () => {
   assert.equal(atomItems[0].link, 'https://exam.nic.in/notice');
   assert.equal(jsonItems[0].lastDate?.toISOString(), '2026-07-12T18:29:59.999Z');
   assert.equal(jsonItems[0].syllabusUrl, 'https://scholarship.gov.in/documents/official-guidelines.pdf');
+});
+
+test('reads optional English summary fields only when the feed provides them', () => {
+  const items = parseGovernmentFeed(JSON.stringify({
+    items: [{
+      title: 'Contractual Staff Nurse recruitment',
+      url: 'https://health.gov.in/notices/staff-nurse.pdf',
+      application_url: 'https://health.gov.in/apply/staff-nurse',
+      qualification: 'B.Sc Nursing / GNM',
+      age_limit: '18-40 years',
+      application_fee: 'No fee',
+      application_start_date: '2026-07-01',
+      last_date: '2026-07-12'
+    }]
+  }), 'application/json');
+
+  assert.equal(items[0].applicationUrl, 'https://health.gov.in/apply/staff-nurse');
+  assert.equal(items[0].qualification, 'B.Sc Nursing / GNM');
+  assert.equal(items[0].ageLimit, '18-40 years');
+  assert.equal(items[0].applicationFee, 'No fee');
+  assert.equal(items[0].applicationStartDate?.toISOString(), '2026-07-01T18:29:59.999Z');
+  assert.equal(isDirectPdfUrl(items[0].link), true);
+  assert.equal(isDirectPdfUrl('https://health.gov.in/notices/staff-nurse'), false);
+  assert.equal(isDirectPdfUrl('https://health.gov.in/notice.pdf?download=1'), true);
 });
 
 test('only accepts official HTTPS feed domains', () => {

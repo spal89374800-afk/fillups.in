@@ -77,9 +77,16 @@ export interface GovernmentNoticePublic {
   sourceName: string;
   sourceUrl: string;
   websiteUrl: string;
+  // Official notice/document link (usually the advertisement PDF).
   applyUrl: string;
+  // Only set when the official source publishes a separate application link.
+  applicationUrl?: string;
   syllabusUrl?: string;
   vacancyCount?: number;
+  qualification?: string;
+  ageLimit?: string;
+  applicationFee?: string;
+  applicationStartDate?: string;
   samvida: boolean;
   publishedAt?: string;
   lastDate?: string;
@@ -90,10 +97,26 @@ interface FeedItem {
   title: string;
   link: string;
   description: string;
+  applicationUrl?: string;
   syllabusUrl?: string;
   vacancyCount?: number;
+  qualification?: string;
+  ageLimit?: string;
+  applicationFee?: string;
+  applicationStartDate?: Date;
   publishedAt?: Date;
   lastDate?: Date;
+}
+
+// True when the official link is itself a PDF/document, so the UI can promise
+// "Open Official PDF" instead of sending the user to a homepage.
+export function isDirectPdfUrl(raw: string): boolean {
+  try {
+    const url = new URL(raw);
+    return /\.pdf$/i.test(decodeURIComponent(url.pathname));
+  } catch {
+    return /\.pdf(?:[?#]|$)/i.test(String(raw || ''));
+  }
 }
 
 const MAX_FEED_BYTES = 1_000_000;
@@ -252,8 +275,20 @@ function parseJsonFeed(json: string): FeedItem[] {
     const item = raw as Record<string, unknown>;
     const title = cleanText(item.title, 240);
     const link = String(item.url || item.external_url || item.link || '').trim().slice(0, 2000);
+    const readUrl = (value: unknown) => typeof value === 'string' && value.trim() ? value.trim().slice(0, 2000) : undefined;
+    const readText = (value: unknown) => {
+      const text = cleanText(value, 240);
+      return text || undefined;
+    };
     const rawSyllabusUrl = item.syllabus_url || item.syllabusUrl;
-    const syllabusUrl = typeof rawSyllabusUrl === 'string' ? rawSyllabusUrl.trim() : undefined;
+    const syllabusUrl = readUrl(rawSyllabusUrl);
+    const applicationUrl = readUrl(item.applicationUrl || item.application_url || item.apply_online_url);
+    const qualification = readText(item.qualification || item.eligibility);
+    const ageLimit = readText(item.ageLimit || item.age_limit);
+    const applicationFee = readText(item.applicationFee || item.application_fee || item.fee);
+    const applicationStartDate = parseDate(
+      item.applicationStartDate || item.application_start_date || item.start_date || item.startDate
+    );
     const description = cleanText(item.content_text || item.summary || item.description || '', 1000);
     const publishedAt = parseDate(item.date_published || item.publishedAt || item.pubDate);
     const lastDate = parseDate(item.lastDate || item.last_date || item.deadline || item.application_end_date) ||
@@ -263,7 +298,22 @@ function parseJsonFeed(json: string): FeedItem[] {
     const vacancyCount = Number.isInteger(parsedVacancyCount) && parsedVacancyCount > 0
       ? parsedVacancyCount
       : findVacancyCount(`${title} ${description}`);
-    return title && link ? [{ title, link, description, syllabusUrl, vacancyCount, publishedAt, lastDate }] : [];
+    return title && link
+      ? [{
+          title,
+          link,
+          description,
+          applicationUrl,
+          syllabusUrl,
+          vacancyCount,
+          qualification,
+          ageLimit,
+          applicationFee,
+          applicationStartDate,
+          publishedAt,
+          lastDate
+        }]
+      : [];
   });
 }
 
@@ -457,9 +507,22 @@ function publicNotice(notice: any): GovernmentNoticePublic {
       typeof notice.websiteUrl === 'string' && notice.websiteUrl ? notice.websiteUrl : notice.sourceUrl
     ),
     applyUrl: String(notice.applyUrl),
+    applicationUrl: typeof notice.applicationUrl === 'string' && notice.applicationUrl
+      ? notice.applicationUrl
+      : undefined,
     syllabusUrl: typeof notice.syllabusUrl === 'string' ? notice.syllabusUrl : undefined,
     vacancyCount: Number.isFinite(Number(notice.vacancyCount)) && Number(notice.vacancyCount) > 0
       ? Number(notice.vacancyCount)
+      : undefined,
+    qualification: typeof notice.qualification === 'string' && notice.qualification
+      ? notice.qualification
+      : undefined,
+    ageLimit: typeof notice.ageLimit === 'string' && notice.ageLimit ? notice.ageLimit : undefined,
+    applicationFee: typeof notice.applicationFee === 'string' && notice.applicationFee
+      ? notice.applicationFee
+      : undefined,
+    applicationStartDate: notice.applicationStartDate
+      ? new Date(notice.applicationStartDate).toISOString()
       : undefined,
     samvida: Boolean(notice.samvida) || isSamvidaNotice(`${notice.title || ''} ${notice.description || ''}`),
     publishedAt: notice.publishedAt ? new Date(notice.publishedAt).toISOString() : undefined,
@@ -578,15 +641,17 @@ export async function syncGovernmentNoticeSources(): Promise<{
             continue;
           }
           if (!isOfficialGovernmentUrl(applyUrl)) continue;
-          let syllabusUrl: string | undefined;
-          if (item.syllabusUrl) {
+          const resolveOfficialUrl = (value?: string): string | undefined => {
+            if (!value) return undefined;
             try {
-              const candidate = new URL(item.syllabusUrl, String(source.feedUrl)).toString();
-              if (isOfficialGovernmentUrl(candidate)) syllabusUrl = candidate;
+              const candidate = new URL(value, String(source.feedUrl)).toString();
+              return isOfficialGovernmentUrl(candidate) ? candidate : undefined;
             } catch {
-              syllabusUrl = undefined;
+              return undefined;
             }
-          }
+          };
+          const syllabusUrl = resolveOfficialUrl(item.syllabusUrl);
+          const applicationUrl = resolveOfficialUrl(item.applicationUrl);
           const sourceKey = createHash('sha256')
             .update(`${source.feedUrl}\n${applyUrl}`)
             .digest('hex');
@@ -612,8 +677,13 @@ export async function syncGovernmentNoticeSources(): Promise<{
                 websiteUrl,
                 samvida,
                 applyUrl,
+                ...(applicationUrl ? { applicationUrl } : {}),
                 ...(syllabusUrl ? { syllabusUrl } : {}),
                 ...(item.vacancyCount ? { vacancyCount: item.vacancyCount } : {}),
+                ...(item.qualification ? { qualification: item.qualification } : {}),
+                ...(item.ageLimit ? { ageLimit: item.ageLimit } : {}),
+                ...(item.applicationFee ? { applicationFee: item.applicationFee } : {}),
+                ...(item.applicationStartDate ? { applicationStartDate: item.applicationStartDate } : {}),
                 ...(item.publishedAt ? { publishedAt: item.publishedAt } : {}),
                 ...(item.lastDate ? { lastDate: item.lastDate } : {}),
                 status

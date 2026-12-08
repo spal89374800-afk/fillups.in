@@ -254,9 +254,16 @@ const GovernmentNoticeSchema = new Schema({
   sourceName: { type: String, required: true },
   sourceUrl: { type: String, required: true },
   websiteUrl: String,
+  // The official notice/document link (usually the advertisement PDF).
   applyUrl: { type: String, required: true },
+  // Optional, only stored when the official source itself publishes it.
+  applicationUrl: String,
   syllabusUrl: String,
   vacancyCount: Number,
+  qualification: String,
+  ageLimit: String,
+  applicationFee: String,
+  applicationStartDate: Date,
   samvida: { type: Boolean, default: false, index: true },
   publishedAt: Date,
   lastDate: { type: Date, index: true },

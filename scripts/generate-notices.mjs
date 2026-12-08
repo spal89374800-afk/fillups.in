@@ -107,6 +107,35 @@ function formatDate(value) {
   }).format(date);
 }
 
+function formatDateOrMissing(value) {
+  if (!value) return 'Not mentioned in the official notice';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return 'Not mentioned in the official notice';
+  return formatDate(value);
+}
+
+function noticeValueOrMissing(value) {
+  const text = String(value ?? '').trim();
+  return text || 'Not mentioned in the official notice';
+}
+
+// The official link is often the advertisement PDF itself. Only promise a PDF
+// when the link really ends in .pdf; otherwise label it as the notice page.
+function isDirectPdfUrl(value) {
+  try {
+    const url = new URL(String(value || ''));
+    return /\.pdf$/i.test(decodeURIComponent(url.pathname));
+  } catch {
+    return /\.pdf(?:[?#]|$)/i.test(String(value || ''));
+  }
+}
+
+function officialDocumentLabel(notice) {
+  return isDirectPdfUrl(notice.applyUrl || notice.sourceUrl)
+    ? 'Open Official PDF'
+    : 'Official Notice Page';
+}
+
 function detailPath(notice) {
   return `/jobs/${categoryByKey(noticeCategory(notice)).slug}/${slugify(notice.state)}/${encodeURIComponent(notice.slug)}`;
 }
@@ -218,7 +247,7 @@ function noticeCard(notice) {
     <p class="meta">Source: ${esc(notice.sourceName || 'Government department')}</p>
     <div class="links">
       <a class="btn" href="${esc(detailPath(notice))}">View details</a>
-      <a class="btn ghost" href="${esc(notice.applyUrl || notice.sourceUrl || '#')}">Official notice</a>
+      <a class="btn ghost" href="${esc(notice.applyUrl || notice.sourceUrl || '#')}">${esc(officialDocumentLabel(notice))}</a>
     </div>
   </article>`;
 }
@@ -300,15 +329,26 @@ function detailPage(notice) {
     ${notice.description ? `<p>${esc(notice.description)}</p>` : ''}
   </article>
   <section class="facts">
-    <h2>Important details</h2>
-    ${notice.vacancyCount ? `<p class="posts">Total posts: ${esc(Number(notice.vacancyCount).toLocaleString('en-IN'))}</p>` : ''}
-    <p class="date">Last date: ${esc(formatDate(notice.lastDate))}</p>
-    <p>Official source: ${esc(notice.sourceName || 'Government department')}</p>
-    <p class="note">Eligibility, syllabus, age limit aur corrections official notice me check karein. Official page kholne ke baad browser ka back button is page par wapas le aayega.</p>
+    <h2>At a glance (English)</h2>
+    <p><strong>Post name:</strong> ${esc(notice.title)}</p>
+    <p><strong>Department:</strong> ${esc(notice.sourceName || 'Government department')}</p>
+    <p><strong>State:</strong> ${esc(notice.state || 'India')}</p>
+    <p><strong>Category:</strong> ${esc(meta.title)}</p>
+    <p><strong>Total vacancies:</strong> ${notice.vacancyCount ? esc(Number(notice.vacancyCount).toLocaleString('en-IN')) : 'Not mentioned in the official notice'}</p>
+    <p><strong>Qualification:</strong> ${esc(noticeValueOrMissing(notice.qualification))}</p>
+    <p><strong>Age limit:</strong> ${esc(noticeValueOrMissing(notice.ageLimit))}</p>
+    <p><strong>Application fee:</strong> ${esc(noticeValueOrMissing(notice.applicationFee))}</p>
+    <p><strong>Application start:</strong> ${esc(formatDateOrMissing(notice.applicationStartDate))}</p>
+    <p class="date"><strong>Last date:</strong> ${esc(formatDateOrMissing(notice.lastDate))}</p>
+    <p><strong>Apply online:</strong> ${notice.applicationUrl ? `<a href="${esc(notice.applicationUrl)}">Open official application</a>` : 'Not mentioned in the official notice'}</p>
+    <p><strong>Syllabus:</strong> ${notice.syllabusUrl ? `<a href="${esc(notice.syllabusUrl)}">Official syllabus / guidelines</a>` : 'Not mentioned in the official notice'}</p>
+    <p><strong>Official website:</strong> <a href="${esc(notice.websiteUrl || officialHomepage(notice.sourceUrl))}">${esc(notice.websiteUrl || officialHomepage(notice.sourceUrl))}</a></p>
+    <p><strong>Last checked:</strong> ${esc(formatDateOrMissing(notice.updatedAt || notice.publishedAt))}</p>
+    <p class="note">Fields marked "Not mentioned in the official notice" were not published in the source. Always confirm eligibility, syllabus, fee and corrections on the official document. Official page kholne ke baad browser ka back button is page par wapas le aayega.</p>
     <div class="links">
-      <a class="btn" href="${esc(notice.applyUrl || notice.sourceUrl || '#')}">Open official notice</a>
-      ${notice.syllabusUrl ? `<a class="btn ghost" href="${esc(notice.syllabusUrl)}">Official syllabus</a>` : ''}
-      <a class="btn ghost" href="${esc(notice.websiteUrl || officialHomepage(notice.sourceUrl))}">Official website</a>
+      <a class="btn" href="${esc(notice.applyUrl || notice.sourceUrl || '#')}">${esc(officialDocumentLabel(notice))}</a>
+      ${notice.syllabusUrl ? `<a class="btn ghost" href="${esc(notice.syllabusUrl)}">Official Syllabus</a>` : ''}
+      <a class="btn ghost" href="${esc(notice.websiteUrl || officialHomepage(notice.sourceUrl))}">Official Website</a>
     </div>
   </section>`;
   return pageHtml({ title, description, canonical, body, jsonLd: jobPosting });

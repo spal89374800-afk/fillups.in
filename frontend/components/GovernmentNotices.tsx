@@ -15,11 +15,17 @@ interface GovernmentNotice {
   sourceUrl: string;
   websiteUrl?: string;
   applyUrl: string;
+  applicationUrl?: string;
   syllabusUrl?: string;
   vacancyCount?: number;
+  qualification?: string;
+  ageLimit?: string;
+  applicationFee?: string;
+  applicationStartDate?: string;
   samvida?: boolean;
   publishedAt?: string;
   lastDate?: string;
+  updatedAt?: string;
 }
 
 interface NoticeListResponse {
@@ -82,6 +88,32 @@ function officialHomepage(value?: string): string {
 
 function categoryMeta(category: NoticeCategory): CategoryMeta {
   return CATEGORY_META.find(item => item.key === category) || CATEGORY_META[0];
+}
+
+// Promise a PDF only when the official link really is a PDF. Otherwise show
+// the honest label so users know they are opening a notice page.
+function isDirectPdfUrl(value?: string): boolean {
+  if (!value) return false;
+  try {
+    const url = new URL(value);
+    return /\.pdf$/i.test(decodeURIComponent(url.pathname));
+  } catch {
+    return /\.pdf(?:[?#]|$)/i.test(value);
+  }
+}
+
+function officialDocumentLabel(notice: GovernmentNotice): string {
+  return isDirectPdfUrl(notice.applyUrl || notice.sourceUrl) ? 'Open Official PDF' : 'Official Notice Page';
+}
+
+function dateOrMissing(value?: string): string {
+  if (!value || Number.isNaN(new Date(value).getTime())) return 'Not mentioned in the official notice';
+  return formatDate(value);
+}
+
+function valueOrMissing(value?: string): string {
+  const text = String(value || '').trim();
+  return text || 'Not mentioned in the official notice';
 }
 
 export function slugifyPath(value: string): string {
@@ -197,14 +229,14 @@ function NoticeCard({ notice }: { notice: GovernmentNotice }) {
           href={notice.applyUrl}
           className="inline-flex items-center gap-1 rounded-lg border border-white/10 px-3 py-2 text-[11px] font-bold text-slate-300 hover:bg-white/5"
         >
-          Official notice <ExternalLink className="h-3 w-3" aria-hidden="true" />
+          {officialDocumentLabel(notice)} <ExternalLink className="h-3 w-3" aria-hidden="true" />
         </a>
         {notice.syllabusUrl && (
           <a
             href={notice.syllabusUrl}
             className="inline-flex items-center gap-1 rounded-lg border border-white/10 px-3 py-2 text-[11px] font-bold text-slate-300 hover:bg-white/5"
           >
-            Official syllabus <ExternalLink className="h-3 w-3" aria-hidden="true" />
+            Official Syllabus <ExternalLink className="h-3 w-3" aria-hidden="true" />
           </a>
         )}
       </div>
@@ -477,16 +509,30 @@ function GovernmentNoticeDetail({ slug }: { slug: string }) {
           {notice.description && <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-slate-300">{notice.description}</p>}
         </header>
         <section className="rounded-2xl border border-white/10 bg-slate-900/70 p-5">
-          <h2 className="text-sm font-black">Important details</h2>
-          {notice.vacancyCount ? <p className="mt-3 text-sm font-semibold text-emerald-200">Total posts: {notice.vacancyCount.toLocaleString('en-IN')}</p> : null}
-          <p className="mt-3 flex items-center gap-2 text-sm text-amber-200"><CalendarDays className="h-4 w-4" aria-hidden="true" /> Last date: {formatDate(notice.lastDate)}</p>
-          <p className="mt-2 text-xs text-slate-400">Source: {notice.sourceName}</p>
-          {!notice.lastDate && <p className="mt-3 text-xs text-slate-400">Official notice me verified deadline nahi thi. Apply se pehle original notice zaroor check karein.</p>}
-          {notice.syllabusUrl && <a href={notice.syllabusUrl} className="mt-4 inline-flex items-center gap-2 text-xs font-bold text-cyan-300 hover:text-cyan-100">Official syllabus <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" /></a>}
+          <h2 className="text-sm font-black">At a glance (English)</h2>
+          <dl className="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[minmax(0,10rem)_1fr]">
+            <dt className="text-slate-400">Post name</dt><dd className="text-white">{notice.title}</dd>
+            <dt className="text-slate-400">Department</dt><dd className="text-white">{notice.sourceName}</dd>
+            <dt className="text-slate-400">State</dt><dd className="text-white">{notice.state}</dd>
+            <dt className="text-slate-400">Category</dt><dd className="text-white">{categoryLabels[displayCategory(notice)]}</dd>
+            <dt className="text-slate-400">Total vacancies</dt><dd className={notice.vacancyCount ? 'font-semibold text-emerald-200' : 'text-slate-400'}>{notice.vacancyCount ? notice.vacancyCount.toLocaleString('en-IN') : 'Not mentioned in the official notice'}</dd>
+            <dt className="text-slate-400">Qualification</dt><dd className="text-white">{valueOrMissing(notice.qualification)}</dd>
+            <dt className="text-slate-400">Age limit</dt><dd className="text-white">{valueOrMissing(notice.ageLimit)}</dd>
+            <dt className="text-slate-400">Application fee</dt><dd className="text-white">{valueOrMissing(notice.applicationFee)}</dd>
+            <dt className="text-slate-400">Application start</dt><dd className="text-white">{dateOrMissing(notice.applicationStartDate)}</dd>
+            <dt className="text-slate-400">Last date</dt><dd className="flex items-center gap-2 font-semibold text-amber-200"><CalendarDays className="h-4 w-4" aria-hidden="true" /> {dateOrMissing(notice.lastDate)}</dd>
+            <dt className="text-slate-400">Apply online</dt><dd>{notice.applicationUrl ? <a href={notice.applicationUrl} className="font-bold text-cyan-300 hover:text-cyan-100">Open official application</a> : <span className="text-slate-400">Not mentioned in the official notice</span>}</dd>
+            <dt className="text-slate-400">Syllabus</dt><dd>{notice.syllabusUrl ? <a href={notice.syllabusUrl} className="font-bold text-cyan-300 hover:text-cyan-100">Official syllabus / guidelines</a> : <span className="text-slate-400">Not mentioned in the official notice</span>}</dd>
+            <dt className="text-slate-400">Official website</dt><dd><a href={notice.websiteUrl || officialHomepage(notice.sourceUrl)} className="break-all font-bold text-cyan-300 hover:text-cyan-100">{notice.websiteUrl || officialHomepage(notice.sourceUrl)}</a></dd>
+            <dt className="text-slate-400">Last checked</dt><dd className="text-slate-300">{dateOrMissing(notice.updatedAt || notice.publishedAt)}</dd>
+          </dl>
+          <p className="mt-4 text-xs leading-relaxed text-slate-400">Fields marked “Not mentioned in the official notice” were not published in the source. The official document is the final authority for eligibility, syllabus, fee and corrections.</p>
         </section>
         <div className="flex flex-wrap gap-3">
-          <a href={notice.applyUrl} className="inline-flex items-center gap-2 rounded-xl bg-cyan-600 px-5 py-3 text-sm font-extrabold hover:bg-cyan-500">Open official notice <ExternalLink className="h-4 w-4" aria-hidden="true" /></a>
-          <a href={notice.websiteUrl || officialHomepage(notice.sourceUrl)} className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-5 py-3 text-sm font-bold text-slate-200 hover:bg-white/5">Visit {notice.sourceName}</a>
+          <a href={notice.applyUrl} className="inline-flex items-center gap-2 rounded-xl bg-cyan-600 px-5 py-3 text-sm font-extrabold hover:bg-cyan-500">{officialDocumentLabel(notice)} <ExternalLink className="h-4 w-4" aria-hidden="true" /></a>
+          {notice.applicationUrl && <a href={notice.applicationUrl} className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-extrabold hover:bg-emerald-500">Apply Online <ExternalLink className="h-4 w-4" aria-hidden="true" /></a>}
+          {notice.syllabusUrl && <a href={notice.syllabusUrl} className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-5 py-3 text-sm font-bold text-slate-200 hover:bg-white/5">Official Syllabus <ExternalLink className="h-4 w-4" aria-hidden="true" /></a>}
+          <a href={notice.websiteUrl || officialHomepage(notice.sourceUrl)} className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-5 py-3 text-sm font-bold text-slate-200 hover:bg-white/5">Official Website</a>
         </div>
         <p className="text-xs leading-relaxed text-slate-500">Official notice hi eligibility, syllabus, deadline aur corrections ka final source hai. Official page dekhne ke baad browser ka back button is page par wapas le aayega.</p>
       </article>
