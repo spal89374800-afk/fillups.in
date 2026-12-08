@@ -807,6 +807,64 @@
         "applicationFee": "Rs 100/- (Rs one hundred only)",
         "pageCount": 88
       }
+    },
+    "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Stenographer_GradeD_10092026.pdf": {
+      "version": 5,
+      "extractedAt": "2026-12-08T11:43:45.489Z",
+      "facts": {
+        "pageCount": 14
+      }
+    },
+    "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/notice_16092026.pdf": {
+      "version": 5,
+      "extractedAt": "2026-12-08T11:43:46.603Z",
+      "facts": {
+        "vacancyCount": 1748,
+        "qualification": "Diploma in Electrical Engineering from a recognized University , Institute , or Board",
+        "pageCount": 98
+      }
+    },
+    "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Tentative_vacancy_CGLE2026_24092026.pdf": {
+      "version": 5,
+      "extractedAt": "2026-12-08T11:43:47.451Z",
+      "facts": {
+        "pageCount": 6
+      }
+    },
+    "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Sample_Option_Form_CHTE_2025_08092026.pdf": {
+      "version": 5,
+      "extractedAt": "2026-12-08T11:43:47.540Z",
+      "facts": {
+        "pageCount": 5
+      }
+    },
+    "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Stenographer_GradeC_10092026.pdf": {
+      "version": 5,
+      "extractedAt": "2026-12-08T11:43:50.052Z",
+      "facts": {
+        "pageCount": 14
+      }
+    },
+    "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Accountant_19082026.pdf": {
+      "version": 5,
+      "extractedAt": "2026-12-08T11:43:50.060Z",
+      "facts": {
+        "pageCount": 8
+      }
+    },
+    "https://nta.ac.in/Download/Notice/Notice_20260901232135.pdf": {
+      "version": 5,
+      "extractedAt": "2026-12-08T11:43:53.937Z",
+      "facts": {
+        "pageCount": 1
+      }
+    },
+    "https://nta.ac.in/Download/Notice/Notice_20260901173447.pdf": {
+      "version": 5,
+      "extractedAt": "2026-12-08T11:43:54.303Z",
+      "facts": {
+        "pageCount": 1
+      }
     }
   }
 }
