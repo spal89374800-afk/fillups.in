@@ -264,6 +264,10 @@ const GovernmentNoticeSchema = new Schema({
   ageLimit: String,
   applicationFee: String,
   applicationStartDate: Date,
+  // Records the last time the official PDF was read. Kept so a notice is not
+  // re-downloaded on every sync, and so parser improvements can re-run.
+  factsVersion: Number,
+  factsExtractedAt: Date,
   samvida: { type: Boolean, default: false, index: true },
   publishedAt: Date,
   lastDate: { type: Date, index: true },

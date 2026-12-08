@@ -4,6 +4,11 @@ import {
   GovernmentNoticeSourceModel
 } from '../models/index.ts';
 import { isMongoConnected, onMongoReady } from '../config/db.ts';
+import {
+  extractPdfNoticeFacts,
+  isOfficialNoticeUrl,
+  NOTICE_FACTS_VERSION
+} from '../../shared/noticeFacts.mjs';
 
 export const GOVERNMENT_NOTICE_CATEGORIES = ['job', 'result', 'admit-card', 'exam', 'admission', 'scholarship'] as const;
 export type GovernmentNoticeCategory = typeof GOVERNMENT_NOTICE_CATEGORIES[number];
@@ -126,6 +131,12 @@ const SSC_NOTICE_PAGE_SIZE = 10;
 const MAX_SSC_NOTICE_PAGES = MAX_FEED_ITEMS / SSC_NOTICE_PAGE_SIZE;
 const SYNC_INTERVAL_MS = 6 * 60 * 60 * 1000;
 const EXPIRY_INTERVAL_MS = 60 * 60 * 1000;
+// PDF text extraction is intentionally slow and polite: a few documents per
+// batch, a short time budget, and no re-download once a PDF has been read.
+const PDF_FACTS_INTERVAL_MS = 20 * 60 * 1000;
+const PDF_FACTS_BATCH_SIZE = 20;
+const PDF_FACTS_CONCURRENCY = 3;
+const PDF_FACTS_TIME_BUDGET_MS = 3 * 60 * 1000;
 const ALLOWED_OFFICIAL_SUFFIXES = ['.gov.in', '.nic.in', '.gov', '.ac.in'];
 let schedulerStarted = false;
 let syncInFlight: Promise<{ sources: number; notices: number; errors: string[] }> | null = null;
@@ -718,6 +729,75 @@ export async function syncGovernmentNoticeSources(): Promise<{
   }
 }
 
+/**
+ * Reads the official advertisement PDF for notices whose structured fields are
+ * still empty and fills only the values the document actually states. The
+ * English summary keeps showing "Not mentioned in the official notice" for
+ * everything the PDF does not clearly write.
+ *
+ * Runs in small batches so the backend stays responsive and official sites are
+ * not hammered. A notice is marked with `factsVersion` only after a successful
+ * read; failures are retried in a later batch.
+ */
+export async function enrichGovernmentNoticesWithPdfFacts(): Promise<{
+  attempted: number;
+  updated: number;
+}> {
+  if (!isMongoConnected()) return { attempted: 0, updated: 0 };
+  const docs = await GovernmentNoticeModel.find({
+    status: 'published',
+    applyUrl: /\.pdf(?:[?#]|$)/i,
+    $or: [
+      { factsVersion: { $exists: false } },
+      { factsVersion: { $lt: NOTICE_FACTS_VERSION } }
+    ]
+  })
+    .sort({ publishedAt: -1, createdAt: -1 })
+    .limit(PDF_FACTS_BATCH_SIZE)
+    .lean();
+
+  const startedAt = Date.now();
+  let cursor = 0;
+  let attempted = 0;
+  let updated = 0;
+
+  const worker = async () => {
+    while (Date.now() - startedAt < PDF_FACTS_TIME_BUDGET_MS) {
+      const index = cursor++;
+      if (index >= docs.length) return;
+      const doc = docs[index];
+      const pdfUrl = String(doc.applyUrl || '');
+      if (!pdfUrl || !isDirectPdfUrl(pdfUrl) || !isOfficialNoticeUrl(pdfUrl)) continue;
+      attempted++;
+      try {
+        const facts = await extractPdfNoticeFacts(pdfUrl);
+        const $set: Record<string, unknown> = {
+          factsVersion: NOTICE_FACTS_VERSION,
+          factsExtractedAt: new Date()
+        };
+        if (!doc.vacancyCount && facts.vacancyCount) $set.vacancyCount = facts.vacancyCount;
+        if (!doc.qualification && facts.qualification) $set.qualification = facts.qualification;
+        if (!doc.ageLimit && facts.ageLimit) $set.ageLimit = facts.ageLimit;
+        if (!doc.applicationFee && facts.applicationFee) $set.applicationFee = facts.applicationFee;
+        if (!doc.applicationStartDate && facts.applicationStartDate) {
+          $set.applicationStartDate = new Date(facts.applicationStartDate);
+        }
+        if (!doc.lastDate && facts.lastDate) $set.lastDate = new Date(facts.lastDate);
+        if (!doc.applicationUrl && facts.applicationUrl) $set.applicationUrl = facts.applicationUrl;
+        if (!doc.syllabusUrl && facts.syllabusUrl) $set.syllabusUrl = facts.syllabusUrl;
+        const result = await GovernmentNoticeModel.updateOne({ id: doc.id }, { $set });
+        if (result.modifiedCount) updated++;
+      } catch {
+        // Unreadable/scanned PDF or a temporary network error: leave the notice
+        // unmarked so another batch can retry it.
+      }
+    }
+  };
+
+  await Promise.all(Array.from({ length: PDF_FACTS_CONCURRENCY }, () => worker()));
+  return { attempted, updated };
+}
+
 export function startGovernmentNoticeScheduler(): void {
   if (schedulerStarted) return;
   schedulerStarted = true;
@@ -731,11 +811,22 @@ export function startGovernmentNoticeScheduler(): void {
       console.error('[government-notices] Expiry sweep failed:', error);
     });
   }, EXPIRY_INTERVAL_MS);
+  const pdfFactsTimer = setInterval(() => {
+    void enrichGovernmentNoticesWithPdfFacts().catch(error => {
+      console.error('[government-notices] PDF facts extraction failed:', error);
+    });
+  }, PDF_FACTS_INTERVAL_MS);
   syncTimer.unref();
   expiryTimer.unref();
+  pdfFactsTimer.unref();
   const setupAndSync = async () => {
     await ensureBuiltInGovernmentNoticeSources();
     await syncGovernmentNoticeSources();
+    // First pass immediately after the initial sync, so new notices get their
+    // vacancy/qualification/age/fee shortly after they appear.
+    void enrichGovernmentNoticesWithPdfFacts().catch(error => {
+      console.error('[government-notices] Initial PDF facts extraction failed:', error);
+    });
   };
   onMongoReady(async () => {
     await setupAndSync();
