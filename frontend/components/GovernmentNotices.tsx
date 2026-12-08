@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, CalendarDays, ExternalLink, MapPin, RefreshCw } from 'lucide-react';
+import { ArrowRight, CalendarDays, ExternalLink, MapPin, RefreshCw, Share2 } from 'lucide-react';
 import { fetchWithRetry, parseJsonResponse } from '../services/apiClient';
 
 type NoticeCategory = 'job' | 'result' | 'admit-card' | 'exam' | 'admission' | 'scholarship';
@@ -173,6 +173,46 @@ function daysLeft(value?: string): string {
   return `${days} day${days === 1 ? '' : 's'} left`;
 }
 
+// Share our own notice page (not the raw PDF) so the other person also sees
+// the dates, eligibility summary and official links.
+function ShareNoticeButton({ notice, large = false }: { notice: GovernmentNotice; large?: boolean }) {
+  const [copied, setCopied] = useState(false);
+  const url = `${window.location.origin}${noticeDetailPath(notice)}`;
+
+  const handleShare = async () => {
+    if (typeof navigator !== 'undefined' && navigator.share) {
+      try {
+        await navigator.share({ title: notice.title, text: notice.title, url });
+      } catch {
+        // User cancelled the native share sheet — nothing else to do.
+      }
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.open(`https://wa.me/?text=${encodeURIComponent(`${notice.title} ${url}`)}`, '_blank', 'noopener,noreferrer');
+    }
+  };
+
+  const size = large
+    ? 'px-5 py-3 text-sm rounded-xl'
+    : 'px-3 py-2 text-[11px] rounded-lg';
+
+  return (
+    <button
+      type="button"
+      onClick={handleShare}
+      className={`inline-flex items-center gap-1 border border-white/10 font-bold text-slate-300 hover:bg-white/5 ${size}`}
+      aria-label="Share this notice"
+    >
+      {copied ? 'Link copied' : 'Share'} <Share2 className={large ? 'h-4 w-4' : 'h-3 w-3'} aria-hidden="true" />
+    </button>
+  );
+}
+
 async function requestNoticeList(query: URLSearchParams): Promise<NoticeListResponse> {
   const suffix = query.toString();
   const response = await fetchWithRetry(`/api/public/notices${suffix ? `?${suffix}` : ''}`);
@@ -231,6 +271,7 @@ function NoticeCard({ notice }: { notice: GovernmentNotice }) {
         >
           {officialDocumentLabel(notice)} <ExternalLink className="h-3 w-3" aria-hidden="true" />
         </a>
+        <ShareNoticeButton notice={notice} />
         {notice.syllabusUrl && (
           <a
             href={notice.syllabusUrl}
@@ -530,6 +571,7 @@ function GovernmentNoticeDetail({ slug }: { slug: string }) {
         </section>
         <div className="flex flex-wrap gap-3">
           <a href={notice.applyUrl} className="inline-flex items-center gap-2 rounded-xl bg-cyan-600 px-5 py-3 text-sm font-extrabold hover:bg-cyan-500">{officialDocumentLabel(notice)} <ExternalLink className="h-4 w-4" aria-hidden="true" /></a>
+          <ShareNoticeButton notice={notice} large />
           {notice.applicationUrl && <a href={notice.applicationUrl} className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-extrabold hover:bg-emerald-500">Apply Online <ExternalLink className="h-4 w-4" aria-hidden="true" /></a>}
           {notice.syllabusUrl && <a href={notice.syllabusUrl} className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-5 py-3 text-sm font-bold text-slate-200 hover:bg-white/5">Official Syllabus <ExternalLink className="h-4 w-4" aria-hidden="true" /></a>}
           <a href={notice.websiteUrl || officialHomepage(notice.sourceUrl)} className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-5 py-3 text-sm font-bold text-slate-200 hover:bg-white/5">Official Website</a>

@@ -79,11 +79,41 @@ footer{margin-top:28px;text-align:center;font-size:11px;color:#64748b}
     <p class="note">Fields marked "Not mentioned in the official notice" were not published in the source. Always confirm eligibility, syllabus, fee and corrections on the official document. Official page kholne ke baad browser ka back button is page par wapas le aayega.</p>
     <div class="links">
       <a class="btn" href="https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/writeup_mts_03082026.pdf">Open Official PDF</a>
+      <button type="button" class="btn ghost" data-share-url="https://fillupo.in/jobs/result/all-india/multi-tasking-non-technical-staff-and-havaldar-cbic-and-cbn-examination-2025-declaration-o-96d3d9a0" data-share-title="Multi Tasking (Non-Technical) Staff, and Havaldar (CBIC and CBN) Examination, 2025: Declaration of result of Computer Based Examination to shortlist candidates for PET/ PST for the post of Havaldar.">Share</button>
       
       <a class="btn ghost" href="https://ssc.gov.in/">Official Website</a>
     </div>
   </section>
 <footer>© 2026 fillupo.in · Official notice hi final source hai. Deadline ke baad page apne aap hat jata hai.</footer>
 </div>
+<script>
+(function () {
+  function fallback(button, url, title) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () {
+        var old = button.textContent;
+        button.textContent = 'Link copied';
+        setTimeout(function () { button.textContent = old; }, 1800);
+      }).catch(function () {
+        window.open('https://wa.me/?text=' + encodeURIComponent(title + ' ' + url), '_blank');
+      });
+    } else {
+      window.open('https://wa.me/?text=' + encodeURIComponent(title + ' ' + url), '_blank');
+    }
+  }
+  document.addEventListener('click', function (event) {
+    var button = event.target.closest('[data-share-url]');
+    if (!button) return;
+    event.preventDefault();
+    var url = button.getAttribute('data-share-url');
+    var title = button.getAttribute('data-share-title') || document.title;
+    if (navigator.share) {
+      navigator.share({ title: title, url: url }).catch(function () {});
+    } else {
+      fallback(button, url, title);
+    }
+  });
+})();
+</script>
 </body>
 </html>

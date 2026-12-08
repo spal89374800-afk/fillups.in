@@ -136,6 +136,13 @@ function officialDocumentLabel(notice) {
     : 'Official Notice Page';
 }
 
+// Shares our own detail page, not the raw PDF, so the receiver also sees the
+// English summary and official links. The small script in pageHtml() uses the
+// native share sheet when available and falls back to copying the link.
+function shareButton(notice) {
+  return `<button type="button" class="btn ghost" data-share-url="${esc(detailUrl(notice))}" data-share-title="${esc(notice.title)}">Share</button>`;
+}
+
 function detailPath(notice) {
   return `/jobs/${categoryByKey(noticeCategory(notice)).slug}/${slugify(notice.state)}/${encodeURIComponent(notice.slug)}`;
 }
@@ -230,6 +237,35 @@ footer{margin-top:28px;text-align:center;font-size:11px;color:#64748b}
 ${body}
 <footer>© ${new Date().getFullYear()} fillupo.in · Official notice hi final source hai. Deadline ke baad page apne aap hat jata hai.</footer>
 </div>
+<script>
+(function () {
+  function fallback(button, url, title) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () {
+        var old = button.textContent;
+        button.textContent = 'Link copied';
+        setTimeout(function () { button.textContent = old; }, 1800);
+      }).catch(function () {
+        window.open('https://wa.me/?text=' + encodeURIComponent(title + ' ' + url), '_blank');
+      });
+    } else {
+      window.open('https://wa.me/?text=' + encodeURIComponent(title + ' ' + url), '_blank');
+    }
+  }
+  document.addEventListener('click', function (event) {
+    var button = event.target.closest('[data-share-url]');
+    if (!button) return;
+    event.preventDefault();
+    var url = button.getAttribute('data-share-url');
+    var title = button.getAttribute('data-share-title') || document.title;
+    if (navigator.share) {
+      navigator.share({ title: title, url: url }).catch(function () {});
+    } else {
+      fallback(button, url, title);
+    }
+  });
+})();
+</script>
 </body>
 </html>`;
 }
@@ -248,6 +284,7 @@ function noticeCard(notice) {
     <div class="links">
       <a class="btn" href="${esc(detailPath(notice))}">View details</a>
       <a class="btn ghost" href="${esc(notice.applyUrl || notice.sourceUrl || '#')}">${esc(officialDocumentLabel(notice))}</a>
+      ${shareButton(notice)}
     </div>
   </article>`;
 }
@@ -347,6 +384,7 @@ function detailPage(notice) {
     <p class="note">Fields marked "Not mentioned in the official notice" were not published in the source. Always confirm eligibility, syllabus, fee and corrections on the official document. Official page kholne ke baad browser ka back button is page par wapas le aayega.</p>
     <div class="links">
       <a class="btn" href="${esc(notice.applyUrl || notice.sourceUrl || '#')}">${esc(officialDocumentLabel(notice))}</a>
+      ${shareButton(notice)}
       ${notice.syllabusUrl ? `<a class="btn ghost" href="${esc(notice.syllabusUrl)}">Official Syllabus</a>` : ''}
       <a class="btn ghost" href="${esc(notice.websiteUrl || officialHomepage(notice.sourceUrl))}">Official Website</a>
     </div>

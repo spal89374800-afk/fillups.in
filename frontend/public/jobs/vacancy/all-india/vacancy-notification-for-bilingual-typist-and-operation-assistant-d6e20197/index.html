@@ -79,11 +79,41 @@ footer{margin-top:28px;text-align:center;font-size:11px;color:#64748b}
     <p class="note">Fields marked "Not mentioned in the official notice" were not published in the source. Always confirm eligibility, syllabus, fee and corrections on the official document. Official page kholne ke baad browser ka back button is page par wapas le aayega.</p>
     <div class="links">
       <a class="btn" href="https://nta.ac.in/Download/Notice/Notice_20260902173831.pdf">Open Official PDF</a>
+      <button type="button" class="btn ghost" data-share-url="https://fillupo.in/jobs/vacancy/all-india/vacancy-notification-for-bilingual-typist-and-operation-assistant-d6e20197" data-share-title="Vacancy notification for Bilingual typist and operation assistant">Share</button>
       
       <a class="btn ghost" href="https://nta.ac.in/">Official Website</a>
     </div>
   </section>
 <footer>© 2026 fillupo.in · Official notice hi final source hai. Deadline ke baad page apne aap hat jata hai.</footer>
 </div>
+<script>
+(function () {
+  function fallback(button, url, title) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () {
+        var old = button.textContent;
+        button.textContent = 'Link copied';
+        setTimeout(function () { button.textContent = old; }, 1800);
+      }).catch(function () {
+        window.open('https://wa.me/?text=' + encodeURIComponent(title + ' ' + url), '_blank');
+      });
+    } else {
+      window.open('https://wa.me/?text=' + encodeURIComponent(title + ' ' + url), '_blank');
+    }
+  }
+  document.addEventListener('click', function (event) {
+    var button = event.target.closest('[data-share-url]');
+    if (!button) return;
+    event.preventDefault();
+    var url = button.getAttribute('data-share-url');
+    var title = button.getAttribute('data-share-title') || document.title;
+    if (navigator.share) {
+      navigator.share({ title: title, url: url }).catch(function () {});
+    } else {
+      fallback(button, url, title);
+    }
+  });
+})();
+</script>
 </body>
 </html>
