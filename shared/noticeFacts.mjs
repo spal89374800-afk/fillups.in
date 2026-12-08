@@ -219,12 +219,18 @@ export function parseNoticeFacts(text, links = {}) {
   };
 }
 
-export async function extractPdfNoticeFacts(url, { maxPages = MAX_PDF_PAGES } = {}) {
+/**
+ * @param {string} url
+ * @param {{ maxPages?: number, fetchImpl?: (url: string) => Promise<Response> }} [options]
+ */
+export async function extractPdfNoticeFacts(url, { maxPages = MAX_PDF_PAGES, fetchImpl } = {}) {
   if (!isOfficialNoticeUrl(url)) throw new Error('Only official HTTPS PDF links are read.');
-  const response = await fetch(url, {
-    headers: { 'user-agent': 'Mozilla/5.0 (compatible; fillupo.in notice reader)' },
-    signal: AbortSignal.timeout(25_000)
-  });
+  const response = await (typeof fetchImpl === 'function'
+    ? fetchImpl(url)
+    : fetch(url, {
+        headers: { 'user-agent': 'Mozilla/5.0 (compatible; fillupo.in notice reader)' },
+        signal: AbortSignal.timeout(25_000)
+      }));
   if (!response.ok) throw new Error(`PDF responded with HTTP ${response.status}.`);
   const contentType = response.headers.get('content-type') || '';
   if (!/pdf/i.test(contentType) && !/\.pdf(?:[?#]|$)/i.test(url)) {

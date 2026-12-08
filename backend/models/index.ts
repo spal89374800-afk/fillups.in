@@ -281,7 +281,11 @@ const GovernmentNoticeSourceSchema = new Schema({
   websiteUrl: String,
   category: { type: String, enum: ['job', 'result', 'admit-card', 'exam', 'admission', 'scholarship'], required: true },
   state: { type: String, required: true },
-  format: { type: String, enum: ['feed', 'nta-notice-board', 'ssc-notice-board'], default: 'feed' },
+  format: {
+    type: String,
+    enum: ['feed', 'nta-notice-board', 'ssc-notice-board', 'bssc-notice-board', 'uppbpb-notice-board', 'shs-bihar-advertisement', 'nhm-mp-vacancy'],
+    default: 'feed'
+  },
   samvida: { type: Boolean, default: false },
   isBuiltIn: { type: Boolean, default: false, index: true },
   active: { type: Boolean, default: true, index: true },

@@ -8,9 +8,13 @@ import {
   isOfficialGovernmentUrl,
   isSamvidaNotice,
   officialHomepageUrl,
+  parseBsscNoticeBoardHtml,
   parseGovernmentFeed,
+  parseNhmMpVacancyHtml,
   parseNtaNoticeBoardHtml,
-  parseSscNoticeBoardPage
+  parseShsBiharAdvertisementHtml,
+  parseSscNoticeBoardPage,
+  parseUppbpbNoticeJson
 } from '../services/governmentNoticeService.ts';
 
 test('parses RSS entries and labeled application deadlines', () => {
@@ -155,4 +159,95 @@ test('turns feed and API URLs into human official homepages', () => {
   assert.equal(officialHomepageUrl('https://example.com/api/feed'), 'https://example.com/api/feed');
   assert.equal(BUILT_IN_GOVERNMENT_NOTICE_SOURCES[0].websiteUrl, 'https://nta.ac.in/');
   assert.equal(BUILT_IN_GOVERNMENT_NOTICE_SOURCES[1].websiteUrl, 'https://ssc.gov.in/');
+});
+
+test('parses the official BSSC notice board and skips third-party links', () => {
+  const items = parseBsscNoticeBoardHtml(`
+    <table>
+      <tr><td>Date</td><td>Adv. No.</td><td>Subject</td></tr>
+      <tr><td>01-12-2026</td><td>03/25</td>
+        <td><a href="Advertisement/notice.pdf">Download Admit Card for Field Assistant</a></td></tr>
+      <tr><td>30-11-2026</td><td>07/25</td>
+        <td>Admit card link <a href="https://bsscsteno.cbrt.co.in/login">Login</a></td></tr>
+    </table>`);
+
+  assert.equal(items.length, 1);
+  assert.equal(items[0].title, 'Adv. No. 03/25: Download Admit Card for Field Assistant');
+  assert.equal(items[0].link, 'https://bssc.bihar.gov.in/Advertisement/notice.pdf');
+  assert.equal(items[0].publishedAt?.toISOString(), '2026-12-01T18:29:59.999Z');
+});
+
+test('imports only main SHS Bihar advertisement PDFs', () => {
+  const items = parseShsBiharAdvertisementHtml(`
+    <a href="shs/advertisement/1785486104.pdf">WALK-IN-RECRUITMENT FOR SPECIALIST DOCTORS AGAINST ADVT. NO. - 03/2026</a>
+    <a href="shs/advertisement/1785486104.pdf">Advertisement</a>
+    <a href="shs/advertisement/1768102855.pdf">Result against Advt. No. 10/2025</a>
+    <a href="shs/hr/HR POLICY.pdf">WALK-IN-RECRUITMENT HR policy document</a>
+    <a href="shs/advertisement/1768102583.pdf">WALK-IN-RECRUITMENT FOR SPECIALIST DOCTORS AGAINST ADVT. NO. - 01/2026</a>`);
+
+  assert.equal(items.length, 2);
+  assert.equal(items[0].title, 'WALK-IN-RECRUITMENT FOR SPECIALIST DOCTORS AGAINST ADVT. NO. - 03/2026');
+  assert.equal(items[1].title, 'WALK-IN-RECRUITMENT FOR SPECIALIST DOCTORS AGAINST ADVT. NO. - 01/2026');
+  assert.equal(items[0].link, 'https://shs.bihar.gov.in/shs/advertisement/1785486104.pdf');
+  assert.equal(items[0].publishedAt?.getUTCFullYear(), 2026);
+});
+
+test('parses the NHM Madhya Pradesh vacancy table with its official last date', () => {
+  const items = parseNhmMpVacancyHtml(`
+    <table>
+      <tr><td>#</td><td>Programme</td><td>Notice</td><td>Last date</td></tr>
+      <tr><td>1</td><td>NHM-HR</td>
+        <td><a href="WebContent/Vacancy/20261208131830410_Staff_Narse.pdf">संविदा स्टाफ नर्स की सूचना</a></td>
+        <td>15-12-2026</td></tr>
+    </table>`);
+
+  assert.equal(items.length, 1);
+  assert.equal(items[0].title, 'NHM-HR: संविदा स्टाफ नर्स की सूचना');
+  assert.equal(items[0].link, 'https://nhmmp.gov.in/WebContent/Vacancy/20261208131830410_Staff_Narse.pdf');
+  assert.equal(items[0].publishedAt?.toISOString(), '2026-12-08T13:18:30.000Z');
+  assert.equal(items[0].lastDate?.toISOString(), '2026-12-15T18:29:59.999Z');
+});
+
+test('parses UPPBPB notices and prefers the official uploaded PDF', () => {
+  const items = parseUppbpbNoticeJson(JSON.stringify([
+    {
+      Subject: 'Admit card notice for constable recruitment',
+      NoticeDate: '/Date(1791743400000)/',
+      fileURL: 'https://admitcards.example.com/login',
+      filename: 'VIG 12-10-2026.pdf'
+    },
+    {
+      Subject: 'Official PDF link',
+      NoticeDate: '/Date(1791397800000)/',
+      fileURL: 'https://uppbpb.gov.in/FilesUploaded/Notice/official.pdf',
+      filename: ''
+    }
+  ]));
+
+  assert.equal(items.length, 2);
+  assert.equal(items[0].link, 'https://uppbpb.gov.in/FilesUploaded/Notice/VIG%2012-10-2026.pdf');
+  assert.equal(items[0].publishedAt?.toISOString(), '2026-10-11T18:30:00.000Z');
+  assert.equal(items[1].link, 'https://uppbpb.gov.in/FilesUploaded/Notice/official.pdf');
+});
+
+test('recognises Hindi samvida and result/admit-card wording', () => {
+  assert.equal(isSamvidaNotice('संविदा स्टाफ नर्स की ऑनलाईन आवेदन सूचना'), true);
+  assert.equal(isSamvidaNotice('अनुबंध के आधार पर नियुक्ति'), true);
+  assert.equal(isSamvidaNotice('सीधी भर्ती आरक्षी नागरिक पुलिस'), false);
+  assert.equal(categorizeGovernmentNotice('मेरिट सूची पीजीएमओ स्त्री रोग विशेषज्ञ'), 'result');
+  assert.equal(categorizeGovernmentNotice('शारीरिक दक्षता परीक्षा के प्रवेश पत्र'), 'admit-card');
+  assert.equal(categorizeGovernmentNotice('संविदा स्टाफ नर्स भर्ती 2026'), 'job');
+});
+
+test('registers verified state sources for Bihar, Uttar Pradesh, and Madhya Pradesh', () => {
+  const byId = new Map(BUILT_IN_GOVERNMENT_NOTICE_SOURCES.map(source => [source.id, source]));
+  for (const id of ['bssc-notice-board', 'uppbpb-notice-board', 'shs-bihar-advertisement', 'nhm-mp-vacancy']) {
+    const source = byId.get(id);
+    assert.ok(source, `${id} should be registered`);
+    assert.equal(isOfficialGovernmentUrl(source.feedUrl), true);
+    assert.ok(source.websiteUrl && isOfficialGovernmentUrl(source.websiteUrl));
+  }
+  assert.equal(byId.get('bssc-notice-board')?.state, 'Bihar');
+  assert.equal(byId.get('uppbpb-notice-board')?.state, 'Uttar Pradesh');
+  assert.equal(byId.get('nhm-mp-vacancy')?.state, 'Madhya Pradesh');
 });

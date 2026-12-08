@@ -179,7 +179,7 @@ function categorizeText(text, fallback = 'exam') {
   return fallback;
 }
 
-const SAMVIDA_PATTERN = /\b(samvida|sangvida|contractual|contract\s+basis|on\s+contract|outsourc(?:ed|ing)?|guest\s+(?:faculty|teacher)|part[\s-]?time|deputation|walk[\s-]?in|engagement)\b/i;
+const SAMVIDA_PATTERN = /\b(samvida|sangvida|contractual|contract\s+basis|on\s+contract|outsourc(?:ed|ing)?|guest\s+(?:faculty|teacher)|part[\s-]?time|deputation|walk[\s-]?in|engagement)\b|(?:संविदा|सम्बिदा|अनुबंध|करार|ठेका|अस्थायी|वॉक[\s-]?इन|अतिथि\s+शिक्षक)/i;
 
 function isSamvidaNotice(notice) {
   return Boolean(notice.samvida) || SAMVIDA_PATTERN.test(`${notice.title || ''} ${notice.description || ''}`);

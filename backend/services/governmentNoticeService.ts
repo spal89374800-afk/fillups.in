@@ -1,4 +1,7 @@
-import { createHash, randomUUID } from 'node:crypto';
+import { constants as cryptoConstants, createHash, randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import https from 'node:https';
+import tls from 'node:tls';
 import {
   GovernmentNoticeModel,
   GovernmentNoticeSourceModel
@@ -13,7 +16,20 @@ import {
 export const GOVERNMENT_NOTICE_CATEGORIES = ['job', 'result', 'admit-card', 'exam', 'admission', 'scholarship'] as const;
 export type GovernmentNoticeCategory = typeof GOVERNMENT_NOTICE_CATEGORIES[number];
 
-export type GovernmentNoticeSourceFormat = 'feed' | 'nta-notice-board' | 'ssc-notice-board';
+export type GovernmentNoticeSourceFormat =
+  | 'feed'
+  | 'nta-notice-board'
+  | 'ssc-notice-board'
+  | 'bssc-notice-board'
+  | 'uppbpb-notice-board'
+  | 'shs-bihar-advertisement'
+  | 'nhm-mp-vacancy';
+
+type HtmlSourceFormat =
+  | 'bssc-notice-board'
+  | 'uppbpb-notice-board'
+  | 'shs-bihar-advertisement'
+  | 'nhm-mp-vacancy';
 
 export interface BuiltInGovernmentNoticeSource {
   id: string;
@@ -29,6 +45,10 @@ export interface BuiltInGovernmentNoticeSource {
 
 const NTA_NOTICE_BOARD_URL = 'https://nta.ac.in/NoticeBoardArchive';
 const SSC_NOTICE_BOARD_URL = 'https://ssc.gov.in/api/general-website/portal/notice-boards';
+const BSSC_NOTICE_BOARD_URL = 'https://bssc.bihar.gov.in/NoticeBoard.htm';
+const UPPBPB_NOTICE_BOARD_URL = 'https://uppbpb.gov.in/Master/GetNoticeDetail';
+const SHS_BIHAR_ADVERTISEMENT_URL = 'https://shs.bihar.gov.in/Advertisement';
+const NHM_MP_VACANCY_URL = 'https://nhmmp.gov.in/Vacancy.aspx';
 
 export const BUILT_IN_GOVERNMENT_NOTICE_SOURCES: readonly BuiltInGovernmentNoticeSource[] = [
   {
@@ -48,13 +68,49 @@ export const BUILT_IN_GOVERNMENT_NOTICE_SOURCES: readonly BuiltInGovernmentNotic
     category: 'exam',
     state: 'All India',
     format: 'ssc-notice-board'
+  },
+  {
+    id: 'bssc-notice-board',
+    name: 'Bihar Staff Selection Commission (BSSC)',
+    feedUrl: BSSC_NOTICE_BOARD_URL,
+    websiteUrl: 'https://bssc.bihar.gov.in/',
+    category: 'job',
+    state: 'Bihar',
+    format: 'bssc-notice-board'
+  },
+  {
+    id: 'uppbpb-notice-board',
+    name: 'UP Police Recruitment & Promotion Board (UPPBPB)',
+    feedUrl: UPPBPB_NOTICE_BOARD_URL,
+    websiteUrl: 'https://uppbpb.gov.in/',
+    category: 'job',
+    state: 'Uttar Pradesh',
+    format: 'uppbpb-notice-board'
+  },
+  {
+    id: 'shs-bihar-advertisement',
+    name: 'State Health Society, Bihar',
+    feedUrl: SHS_BIHAR_ADVERTISEMENT_URL,
+    websiteUrl: 'https://shs.bihar.gov.in/',
+    category: 'job',
+    state: 'Bihar',
+    format: 'shs-bihar-advertisement'
+  },
+  {
+    id: 'nhm-mp-vacancy',
+    name: 'National Health Mission, Madhya Pradesh',
+    feedUrl: NHM_MP_VACANCY_URL,
+    websiteUrl: 'https://nhmmp.gov.in/',
+    category: 'job',
+    state: 'Madhya Pradesh',
+    format: 'nhm-mp-vacancy'
   }
 ];
 
 // "Samvida" is the commonly used name for contractual/outsourced government
 // posts. It is a tag, not a seventh home card, so the home screen keeps its
 // six cards while /jobs/samvida can list every contractual notice.
-const SAMVIDA_PATTERN = /\b(samvida|sangvida|contractual|contract\s+basis|on\s+contract|outsourc(?:ed|ing)?|guest\s+(?:faculty|teacher)|part[\s-]?time|deputation|walk[\s-]?in|engagement)\b/i;
+const SAMVIDA_PATTERN = /\b(samvida|sangvida|contractual|contract\s+basis|on\s+contract|outsourc(?:ed|ing)?|guest\s+(?:faculty|teacher)|part[\s-]?time|deputation|walk[\s-]?in|engagement)\b|(?:संविदा|सम्बिदा|अनुबंध|करार|ठेका|अस्थायी|वॉक[\s-]?इन|अतिथि\s+शिक्षक)/i;
 
 export function isSamvidaNotice(text: string): boolean {
   return SAMVIDA_PATTERN.test(String(text || ''));
@@ -149,20 +205,26 @@ export function categorizeGovernmentNotice(
 ): GovernmentNoticeCategory {
   const value = String(text || '').toLowerCase();
   if (!value) return fallback;
-  if (/\b(result|results|merit list|final answer key|answer key|score ?card|cut ?off|marks)\b/.test(value)) {
+  if (/\b(result|results|merit list|final answer key|answer key|score ?card|cut ?off|marks)\b/.test(value) ||
+    /(?:परिणाम|मेरिट|कट\s*ऑफ|उत्तर\s*कुंजी|अंक|स्कोर)/.test(value)) {
     return 'result';
   }
-  if (/\b(admit card|admission certificate|hall ticket|exam city|city of examination|intimation slip|exam centre|exam center)\b/.test(value)) {
+  if (/\b(admit card|admission certificate|hall ticket|exam city|city of examination|intimation slip|exam centre|exam center)\b/.test(value) ||
+    /(?:प्रवेश\s*पत्र|एडमिट\s*कार्ड|परीक्षा\s*केन्द्र|परीक्षा\s*केंद्र)/.test(value)) {
     return 'admit-card';
   }
-  if (/\b(recruitment|recruitments|vacanc(?:y|ies)|bharti|posts?|online application|apply online|engagement|contractual|deputation|outsourc(?:ed|ing)?)\b/.test(value)) {
+  if (/\b(recruitment|recruitments|vacanc(?:y|ies)|bharti|posts?|online application|apply online|engagement|contractual|deputation|outsourc(?:ed|ing)?)\b/.test(value) ||
+    /(?:भर्ती|रिक्त|पदों|पद|आवेदन|नियुक्ति|संविदा|अनुबंध|विज्ञप्ति|विज्ञापन|साक्षात्कार)/.test(value)) {
     return 'job';
   }
-  if (/\b(scholarship|scholarships|fellowship)\b/.test(value)) {
+  if (/\b(scholarship|scholarships|fellowship)\b/.test(value) || /(?:छात्रवृत्ति|फेलोशिप)/.test(value)) {
     return 'scholarship';
   }
-  if (/\b(admission|admissions|counseling|counselling|entrance)\b/.test(value)) {
+  if (/\b(admission|admissions|counseling|counselling|entrance)\b/.test(value) || /(?:प्रवेश|दाखिला|काउंसलिंग)/.test(value)) {
     return 'admission';
+  }
+  if (/(?:परीक्षा|परीक्षा\s*तिथि|परीक्षा\s*कार्यक्रम)/.test(value)) {
+    return 'exam';
   }
   return fallback;
 }
@@ -411,6 +473,358 @@ export function parseSscNoticeBoardPage(json: string): { items: FeedItem[]; reco
   return { items, recordCount: response.data.length };
 }
 
+// Parses the official BSSC notice board. Each row has a date, advertisement
+// number, subject, and (usually) a link to the official PDF. Rows pointing at
+// third-party exam vendors are skipped because only official documents are
+// allowed.
+export function parseBsscNoticeBoardHtml(body: string): FeedItem[] {
+  const items: FeedItem[] = [];
+  for (const [, row] of body.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)) {
+    const cells = [...row.matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi)].map(match => match[1]);
+    if (cells.length < 3) continue;
+    const publishedAt = parseDate(cleanText(cells[0], 40));
+    if (!publishedAt) continue;
+    const advertisementNo = cleanText(cells[1], 40);
+    const anchorText = cleanText(cells[2].match(/<a\b[^>]*>([\s\S]*?)<\/a>/i)?.[1] || '', 300);
+    const subject = anchorText.length >= 8 ? anchorText : cleanText(cells[2], 300);
+    if (!subject) continue;
+    const href = row.match(/<a\b[^>]*href=["']([^"']+\.pdf)["']/i)?.[1];
+    if (!href) continue;
+    let link: string;
+    try {
+      link = new URL(href, BSSC_NOTICE_BOARD_URL).toString();
+    } catch {
+      continue;
+    }
+    if (!isOfficialGovernmentUrl(link)) continue;
+    const title = advertisementNo && !subject.includes(advertisementNo)
+      ? `Adv. No. ${advertisementNo}: ${subject}`
+      : subject;
+    items.push({
+      title: title.slice(0, 300),
+      link,
+      description: 'Official notice published by the Bihar Staff Selection Commission. Open the PDF for complete details.',
+      vacancyCount: findVacancyCount(title),
+      publishedAt,
+      lastDate: findLastDate(`${title} ${publishedAt.toISOString()}`)
+    });
+    if (items.length >= MAX_FEED_ITEMS) break;
+  }
+  if (!items.length) throw new Error('No linked notices were found in the official BSSC notice board.');
+  return items;
+}
+
+const SHS_MAIN_ADVERTISEMENT = /(?:walk[\s-]?in|applications?\s+(?:are\s+)?invited|online\s+applications?|recruitment|engagement|invited\s+for\s+the\s+post|various\s+posts?|advertisement\s+no)/i;
+const SHS_SECONDARY_DOCUMENT = /(?:cancel|result|merit|cut[\s-]?off|score|document\s+verification|\bdv\b|posting|joining|objection|corrigendum|extension|syllabus|\btor\b|annexure|instruction|important\s+notice|notice\s+against|shortlist|disqualified|selected|candidature|waiting|study\s+leave|surety|guidelines?|application\s+form|short\s+advertisement|detailed\s+advertisement|advt\.?\s*no\.?\s*\S+\s*[-–]?\s*(?:english|hindi)\b)/i;
+
+function dateFromNumericFilename(value: string): Date | undefined {
+  const match = value.match(/(\d{10})(?!\d)/);
+  if (!match) return undefined;
+  const date = new Date(Number(match[1]) * 1000);
+  const year = date.getUTCFullYear();
+  return year >= 2015 && year <= 2035 ? date : undefined;
+}
+
+// The State Health Society, Bihar publishes every advertisement PDF on one
+// page. Only the main advertisement notices are imported; cancellations,
+// result lists, document-verification notices, and instruction PDFs stay out
+// so the public list is not flooded with duplicates.
+export function parseShsBiharAdvertisementHtml(body: string): FeedItem[] {
+  const byLink = new Map<string, { title: string; publishedAt?: Date }>();
+  for (const [, href, inner] of body.matchAll(/<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)) {
+    let link: string;
+    try {
+      link = new URL(href, SHS_BIHAR_ADVERTISEMENT_URL).toString();
+    } catch {
+      continue;
+    }
+    if (!isOfficialGovernmentUrl(link)) continue;
+    let path: string;
+    try {
+      path = decodeURIComponent(new URL(link).pathname);
+    } catch {
+      continue;
+    }
+    if (!/^\/shs\/advertisement\/.+\.pdf$/i.test(path)) continue;
+    const title = cleanText(inner, 300);
+    if (title.length < 18 || !SHS_MAIN_ADVERTISEMENT.test(title) || SHS_SECONDARY_DOCUMENT.test(title)) continue;
+    const previous = byLink.get(link);
+    if (!previous || title.length > previous.title.length) {
+      byLink.set(link, { title, publishedAt: dateFromNumericFilename(path) });
+    }
+  }
+  const items = [...byLink.entries()]
+    .sort((a, b) => (b[1].publishedAt?.getTime() || 0) - (a[1].publishedAt?.getTime() || 0))
+    .slice(0, 40)
+    .map(([link, entry]) => ({
+      title: entry.title,
+      link,
+      description: 'Official advertisement published by the State Health Society, Bihar. Open the PDF for posts, eligibility, fee, and dates.',
+      vacancyCount: findVacancyCount(entry.title),
+      publishedAt: entry.publishedAt,
+      lastDate: findLastDate(entry.title)
+    }));
+  if (!items.length) throw new Error('No advertisement PDFs were found on the official State Health Society, Bihar page.');
+  return items;
+}
+
+function dateFromTimestampedFilename(value: string): Date | undefined {
+  const match = value.match(/(\d{14})/);
+  if (!match) return undefined;
+  const digits = match[1];
+  const date = new Date(Date.UTC(
+    Number(digits.slice(0, 4)),
+    Number(digits.slice(4, 6)) - 1,
+    Number(digits.slice(6, 8)),
+    Number(digits.slice(8, 10)),
+    Number(digits.slice(10, 12)),
+    Number(digits.slice(12, 14))
+  ));
+  return Number.isNaN(date.getTime()) ? undefined : date;
+}
+
+// National Health Mission, Madhya Pradesh publishes a dated vacancy table
+// (programme, subject, PDF, last date). The subject is usually Hindi, so the
+// official text is kept as-is rather than translated or guessed.
+export function parseNhmMpVacancyHtml(body: string): FeedItem[] {
+  const items: FeedItem[] = [];
+  for (const [, row] of body.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)) {
+    const cells = [...row.matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi)].map(match => match[1]);
+    if (cells.length < 4) continue;
+    const href = row.match(/<a\b[^>]*href=["']([^"']*WebContent\/Vacancy\/[^"']+\.pdf)["']/i)?.[1];
+    if (!href) continue;
+    let link: string;
+    try {
+      link = new URL(href, NHM_MP_VACANCY_URL).toString();
+    } catch {
+      continue;
+    }
+    if (!isOfficialGovernmentUrl(link)) continue;
+    const programme = cleanText(cells[1], 60);
+    const subject = cleanText(cells[2], 300);
+    if (!subject) continue;
+    const title = programme && !subject.startsWith(programme) ? `${programme}: ${subject}` : subject;
+    items.push({
+      title: title.slice(0, 300),
+      link,
+      description: 'Official vacancy notice published by the National Health Mission, Madhya Pradesh. Open the PDF for complete details.',
+      publishedAt: dateFromTimestampedFilename(new URL(link).pathname),
+      lastDate: parseDate(cleanText(cells[3], 40)) || findLastDate(title)
+    });
+    if (items.length >= MAX_FEED_ITEMS) break;
+  }
+  if (!items.length) throw new Error('No vacancy PDFs were found on the official NHM Madhya Pradesh page.');
+  return items;
+}
+
+function parseDotNetDate(value: unknown): Date | undefined {
+  const match = String(value ?? '').match(/\/Date\((-?\d+)(?:[+-]\d+)?\)\//);
+  if (!match) return undefined;
+  const date = new Date(Number(match[1]));
+  return Number.isNaN(date.getTime()) ? undefined : date;
+}
+
+// UP Police Recruitment & Promotion Board exposes its notice list as JSON.
+// Some notices point at third-party admit-card vendors; those are skipped and
+// the official PDF uploaded by the board is preferred.
+export function parseUppbpbNoticeJson(json: string): FeedItem[] {
+  const parsed = JSON.parse(json) as unknown;
+  const rows = Array.isArray(parsed)
+    ? parsed
+    : Array.isArray((parsed as { data?: unknown[] })?.data)
+      ? (parsed as { data: unknown[] }).data
+      : [];
+  if (!rows.length) throw new Error('The official UPPBPB notice response contained no notices.');
+  return rows.slice(0, MAX_FEED_ITEMS).flatMap(raw => {
+    if (!raw || typeof raw !== 'object') return [];
+    const record = raw as Record<string, unknown>;
+    const title = cleanText(record.Subject, 300);
+    if (!title) return [];
+    const fileUrl = typeof record.fileURL === 'string' ? record.fileURL.trim() : '';
+    const filename = typeof record.filename === 'string' ? record.filename.trim() : '';
+    const candidates = [
+      fileUrl,
+      filename
+        ? new URL(`/FilesUploaded/Notice/${filename.split('/').map(encodeURIComponent).join('/')}`, UPPBPB_NOTICE_BOARD_URL).toString()
+        : ''
+    ];
+    let link: string | undefined;
+    for (const candidate of candidates) {
+      if (!candidate) continue;
+      try {
+        const resolved = new URL(candidate, UPPBPB_NOTICE_BOARD_URL);
+        if (isOfficialGovernmentUrl(resolved.toString())) {
+          link = resolved.toString();
+          break;
+        }
+      } catch {
+        continue;
+      }
+    }
+    if (!link) return [];
+    return [{
+      title,
+      link,
+      description: 'Official notice published by the UP Police Recruitment & Promotion Board. Open the document for complete details.',
+      vacancyCount: findVacancyCount(title),
+      publishedAt: parseDotNetDate(record.NoticeDate) || parseDotNetDate(record.CreatedDate),
+      lastDate: findLastDate(title)
+    }];
+  });
+}
+
+interface OfficialHttpResponse {
+  status: number;
+  headers: Record<string, string | string[] | undefined>;
+  body: Buffer;
+}
+
+// Some state portals still use legacy TLS renegotiation or serve an incomplete
+// certificate chain. Node's global fetch cannot handle that, so state sources
+// use a dedicated HTTPS request with the extra public roots in `certs/`, while
+// certificate verification stays enabled.
+const OFFICIAL_EXTRA_CA = (() => {
+  try {
+    return readFileSync(new URL('../certs/state-roots.pem', import.meta.url), 'utf8');
+  } catch {
+    return '';
+  }
+})();
+const OFFICIAL_TRUST_CA: string[] = OFFICIAL_EXTRA_CA
+  ? [...tls.rootCertificates, OFFICIAL_EXTRA_CA]
+  : [...tls.rootCertificates];
+const HTML_SOURCE_HOSTS: Record<Exclude<HtmlSourceFormat, never>, string> = {
+  'bssc-notice-board': 'bssc.bihar.gov.in',
+  'uppbpb-notice-board': 'uppbpb.gov.in',
+  'shs-bihar-advertisement': 'shs.bihar.gov.in',
+  'nhm-mp-vacancy': 'nhmmp.gov.in'
+};
+
+function requestOfficialUrl(
+  url: string,
+  init: { method?: string; body?: string; contentType?: string } = {}
+): Promise<OfficialHttpResponse> {
+  return new Promise((resolve, reject) => {
+    const target = new URL(url);
+    const headers: Record<string, string | number> = {
+      'user-agent': 'Mozilla/5.0 (compatible; fillupo.in notice reader)',
+      accept: 'text/html, application/json;q=0.9, */*;q=0.8',
+      'accept-encoding': 'identity',
+      ...(init.contentType ? { 'content-type': init.contentType } : {}),
+      ...(init.body ? { 'content-length': Buffer.byteLength(init.body) } : {})
+    };
+    const requestOptions: https.RequestOptions = {
+      hostname: target.hostname,
+      port: target.port || '443',
+      path: `${target.pathname}${target.search}`,
+      method: init.method || 'GET',
+      headers,
+      ca: OFFICIAL_TRUST_CA,
+      secureOptions: cryptoConstants.SSL_OP_LEGACY_SERVER_CONNECT,
+      servername: target.hostname,
+      timeout: 20_000
+    };
+    const request = https.request(requestOptions, response => {
+      const chunks: Buffer[] = [];
+      let total = 0;
+      let failed = false;
+      response.on('data', (chunk: Buffer) => {
+        if (failed) return;
+        total += chunk.byteLength;
+        if (total > MAX_HTML_SOURCE_BYTES) {
+          failed = true;
+          response.destroy(new Error(`Source exceeds the ${Math.floor(MAX_HTML_SOURCE_BYTES / 1_000_000)} MB size limit.`));
+          return;
+        }
+        chunks.push(chunk);
+      });
+      response.on('end', () => {
+        if (failed) return;
+        resolve({
+          status: response.statusCode || 0,
+          headers: response.headers,
+          body: Buffer.concat(chunks)
+        });
+      });
+    });
+    request.on('timeout', () => request.destroy(new Error('Official source request timed out.')));
+    request.on('error', reject);
+    if (init.body) request.write(init.body);
+    request.end();
+  });
+}
+
+async function fetchOfficialStateSource(
+  feedUrl: string,
+  format: HtmlSourceFormat,
+  init: { method?: string; body?: string; contentType?: string } = {}
+): Promise<string> {
+  const expectedHost = HTML_SOURCE_HOSTS[format];
+  let current = feedUrl;
+  for (let redirectCount = 0; redirectCount <= 3; redirectCount++) {
+    if (!isOfficialGovernmentUrl(current)) {
+      throw new Error('State source URL or redirect is not an allowed official HTTPS domain.');
+    }
+    if (new URL(current).hostname !== expectedHost) {
+      throw new Error(`The ${format} adapter cannot follow redirects outside ${expectedHost}.`);
+    }
+    const response = await requestOfficialUrl(current, init);
+    const location = Array.isArray(response.headers.location)
+      ? response.headers.location[0]
+      : response.headers.location;
+    if (response.status >= 300 && response.status < 400) {
+      if (!location || redirectCount === 3) throw new Error('Official state source redirect limit exceeded.');
+      current = new URL(location, current).toString();
+      continue;
+    }
+    if (response.status < 200 || response.status >= 300) {
+      throw new Error(`Official state source responded with HTTP ${response.status}.`);
+    }
+    return response.body.toString('utf8');
+  }
+  throw new Error('Official state source redirect limit exceeded.');
+}
+
+// Downloads an official document (usually the advertisement PDF) with the
+// same permissive TLS settings used for state portals. Redirects are followed
+// only while every hop stays on an official HTTPS domain.
+async function fetchOfficialDocument(url: string): Promise<{ body: Buffer; contentType: string }> {
+  let current = url;
+  for (let redirectCount = 0; redirectCount <= 3; redirectCount++) {
+    if (!isOfficialGovernmentUrl(current)) {
+      throw new Error('Official document URL or redirect is not an allowed official HTTPS domain.');
+    }
+    const response = await requestOfficialUrl(current);
+    const location = Array.isArray(response.headers.location)
+      ? response.headers.location[0]
+      : response.headers.location;
+    if (response.status >= 300 && response.status < 400) {
+      if (!location || redirectCount === 3) throw new Error('Official document redirect limit exceeded.');
+      current = new URL(location, current).toString();
+      continue;
+    }
+    if (response.status < 200 || response.status >= 300) {
+      throw new Error(`Official document responded with HTTP ${response.status}.`);
+    }
+    const contentType = response.headers['content-type'];
+    return {
+      body: response.body,
+      contentType: Array.isArray(contentType) ? contentType[0] || '' : contentType || ''
+    };
+  }
+  throw new Error('Official document redirect limit exceeded.');
+}
+
+// Response-shaped adapter so the shared PDF reader can use the TLS-aware
+// downloader without knowing about Node's https module.
+async function fetchOfficialDocumentAsResponse(url: string): Promise<Response> {
+  const document = await fetchOfficialDocument(url);
+  return new Response(new Uint8Array(document.body), {
+    status: 200,
+    headers: { 'content-type': document.contentType }
+  });
+}
+
 async function readBoundedBody(response: Response, maxBytes: number): Promise<string> {
   const contentLength = Number(response.headers.get('content-length') || 0);
   if (contentLength > maxBytes) throw new Error(`Source exceeds the ${Math.floor(maxBytes / 1_000_000)} MB size limit.`);
@@ -640,6 +1054,18 @@ export async function syncGovernmentNoticeSources(): Promise<{
             items.push(...result.items);
             if (result.recordCount < SSC_NOTICE_PAGE_SIZE) break;
           }
+        } else if (format === 'bssc-notice-board') {
+          items = parseBsscNoticeBoardHtml(await fetchOfficialStateSource(String(source.feedUrl), format));
+        } else if (format === 'uppbpb-notice-board') {
+          items = parseUppbpbNoticeJson(await fetchOfficialStateSource(String(source.feedUrl), format, {
+            method: 'POST',
+            body: JSON.stringify({ noticeId: 1, CategoryId: 4 }),
+            contentType: 'application/json; charset=utf-8'
+          }));
+        } else if (format === 'shs-bihar-advertisement') {
+          items = parseShsBiharAdvertisementHtml(await fetchOfficialStateSource(String(source.feedUrl), format));
+        } else if (format === 'nhm-mp-vacancy') {
+          items = parseNhmMpVacancyHtml(await fetchOfficialStateSource(String(source.feedUrl), format));
         } else {
           const { body, contentType } = await fetchOfficialSource(String(source.feedUrl), format);
           items = parseGovernmentFeed(body, contentType);
@@ -666,9 +1092,9 @@ export async function syncGovernmentNoticeSources(): Promise<{
           const sourceKey = createHash('sha256')
             .update(`${source.feedUrl}\n${applyUrl}`)
             .digest('hex');
-          const category = (format === 'nta-notice-board' || format === 'ssc-notice-board')
-            ? categorizeGovernmentNotice(`${item.title} ${item.description}`, source.category as GovernmentNoticeCategory)
-            : source.category as GovernmentNoticeCategory;
+          const category = format === 'feed'
+            ? source.category as GovernmentNoticeCategory
+            : categorizeGovernmentNotice(`${item.title} ${item.description}`, source.category as GovernmentNoticeCategory);
           const samvida = Boolean(source.samvida) || isSamvidaNotice(`${item.title} ${item.description}`);
           const websiteUrl = officialHomepageUrl(
             typeof source.websiteUrl === 'string' && source.websiteUrl ? source.websiteUrl : String(source.feedUrl)
@@ -770,7 +1196,7 @@ export async function enrichGovernmentNoticesWithPdfFacts(): Promise<{
       if (!pdfUrl || !isDirectPdfUrl(pdfUrl) || !isOfficialNoticeUrl(pdfUrl)) continue;
       attempted++;
       try {
-        const facts = await extractPdfNoticeFacts(pdfUrl);
+        const facts = await extractPdfNoticeFacts(pdfUrl, { fetchImpl: fetchOfficialDocumentAsResponse });
         const $set: Record<string, unknown> = {
           factsVersion: NOTICE_FACTS_VERSION,
           factsExtractedAt: new Date()
