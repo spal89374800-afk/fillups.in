@@ -103,7 +103,7 @@ function renderOperators(service: PublicService, lang: Lang): string {
 }
 
 function renderServiceBody(service: PublicService, lang: Lang): string {
-  const applyUrl = `/?service=${encodeURIComponent(service.slug)}&apply=1&name=${encodeURIComponent(service.name)}&scope=${encodeURIComponent(service.scope)}`;
+  const applyUrl = `/portal?service=${encodeURIComponent(service.slug)}&apply=1&name=${encodeURIComponent(service.name)}&scope=${encodeURIComponent(service.scope)}`;
   const heading = lang === 'hi' ? `${service.name} ऑनलाइन आवेदन` : `${service.name} Apply Online`;
   const subtitle = lang === 'hi'
     ? 'सत्यापित जन सेवा केंद्र के माध्यम से आवेदन करें — फीस, दस्तावेज़ और प्रक्रिया एक ही जगह।'

@@ -104,7 +104,7 @@ function scopeLabel(scope, hi) {
 }
 
 function applyUrl(service) {
-  return `${SITE}/?service=${encodeURIComponent(service.slug)}&apply=1&name=${encodeURIComponent(service.name)}&scope=${encodeURIComponent(service.scope || 'district')}`;
+  return `${SITE}/portal?service=${encodeURIComponent(service.slug)}&apply=1&name=${encodeURIComponent(service.name)}&scope=${encodeURIComponent(service.scope || 'district')}`;
 }
 
 const THEME_CSS = `
