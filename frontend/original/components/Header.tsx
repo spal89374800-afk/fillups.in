@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Menu, X, RefreshCw } from 'lucide-react';
 import type { LanguageMode } from '../types/job';
 import { isLocalhostAdmin } from '../utils/adminEnv';
+import { FillupoWordmark } from '../../components/FillupoWordmark';
 
 export type ActiveTab = 'jobs' | 'permanent' | 'admissions' | 'scholarships' | 'admit-card' | 'results' | 'answer-keys' | 'syllabus' | 'seo';
 
@@ -43,21 +44,12 @@ export function Header({ activeTab, onNavigate, lang }: HeaderProps) {
           }}
           className="flex items-center gap-2 text-left whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-500 rounded-md"
         >
-          <svg
-            width="26"
-            height="26"
-            viewBox="0 0 32 32"
-            fill="none"
-            aria-hidden="true"
-            className="shrink-0"
-          >
-            <rect width="32" height="32" rx="8" className="fill-[#0e1b33] dark:fill-[#112240]" />
-            <path d="M9 8H23V12.5H13.5V15H20.5V19H13.5V24.5H9V8Z" fill="#22D3EE" />
-            <path d="M18 17L25 21L18 25V17Z" fill="#F59E0B" />
-          </svg>
-          <span className="font-display text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white">
-            fillupo
-          </span>
+          <img
+            src="/icon-512.png"
+            alt=""
+            className="h-7 w-7 shrink-0 object-contain sm:h-8 sm:w-8"
+          />
+          <FillupoWordmark className="text-lg leading-none font-black tracking-[0.12em] text-slate-900 font-['Poppins',sans-serif] dark:text-white sm:text-xl" />
         </a>
 
         {/* Zone 2: Single-line Crawl-friendly Navigation Links */}
