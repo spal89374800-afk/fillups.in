@@ -248,7 +248,10 @@ const GovernmentNoticeSchema = new Schema({
   slug: { type: String, required: true, unique: true, index: true },
   sourceKey: { type: String, required: true, unique: true, index: true },
   title: { type: String, required: true },
+  // Optional Hindi versions, shown when the visitor switches the site to Hindi.
+  titleHi: String,
   description: { type: String, default: '' },
+  descriptionHi: String,
   category: { type: String, enum: ['job', 'result', 'admit-card', 'exam', 'admission', 'scholarship'], required: true, index: true },
   state: { type: String, required: true, index: true },
   sourceName: { type: String, required: true },

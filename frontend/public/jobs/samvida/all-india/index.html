@@ -21,6 +21,9 @@ a{color:#67e8f9;text-decoration:none}a:hover{color:#fff}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
 .brand{display:flex;align-items:center;gap:8px;font-weight:900;color:#fff}.brand span{color:#22d3ee}.brand-i{position:relative;display:inline-block}.brand-i:after{content:'';position:absolute;top:.08em;left:50%;width:.18em;height:.18em;transform:translateX(-50%);border-radius:50%;background:#f58220}
 .back{font-size:12px;font-weight:700}
+.top-actions{display:flex;align-items:center;gap:10px}
+.lang{min-height:34px;padding:0 12px;border:1px solid #334155;border-radius:10px;background:#0b1220;color:#e2e8f0;font:700 12px system-ui,-apple-system,sans-serif;cursor:pointer}
+.lang:hover{border-color:#0891b2;color:#fff}
 .hero{padding:26px;border:1px solid #164e63;border-radius:24px;background:linear-gradient(135deg,#0f2436,#0b1020);margin-bottom:18px}
 .kicker{margin:0 0 8px;color:#67e8f9;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.1em}
 h1{margin:0;font-size:clamp(26px,5vw,42px);line-height:1.15}
@@ -52,86 +55,344 @@ footer{margin-top:28px;text-align:center;font-size:11px;color:#64748b}
 <div class="wrap">
 <div class="top">
   <a class="brand" href="/"><img src="/icon-512.png" alt="fillupo.in" width="28" height="28" /><span class="brand-wordmark"><span class="brand-i" aria-hidden="true">&#305;</span>llupo</span><small>.in</small></a>
-  <a class="back" href="/jobs">All updates</a>
+  <div class="top-actions">
+    <button type="button" class="lang" data-lang-toggle aria-label="Switch language">हिंदी</button>
+    <a class="back" href="/jobs"><span data-en="All updates" data-hi="सभी अपडेट">All updates</span></a>
+  </div>
 </div>
 <nav class="crumbs"><a href="/">Home</a><span>›</span><a href="/jobs">Jobs</a><span>›</span><a href="/jobs/samvida">Samvida</a><span>›</span><span>All India</span></nav>
   <header class="hero">
-    <p class="kicker">Official-source updates</p>
-    <h1>All India Samvida / Contractual Government Jobs 2026</h1>
-    <p>All India ki samvida, contractual aur outsourced government posts. Official notice par eligibility, last date aur apply process confirm karein.</p>
+    <p class="kicker"><span data-en="Official-source updates" data-hi="आधिकारिक स्रोत से अपडेट">Official-source updates</span></p>
+    <h1><span data-en="All India Samvida / Contractual Government Jobs 2026" data-hi="All India संविदा / कॉन्ट्रैक्ट सरकारी नौकरी 2026">All India Samvida / Contractual Government Jobs 2026</span></h1>
+    <p><span data-en="All India ki samvida, contractual aur outsourced government posts. Official notice par eligibility, last date aur apply process confirm karein." data-hi="All India के संविदा, कॉन्ट्रैक्ट और आउटसोर्स सरकारी पद। आधिकारिक सूचना पर योग्यता, अंतिम तारीख और आवेदन प्रक्रिया जाँचें।">All India ki samvida, contractual aur outsourced government posts. Official notice par eligibility, last date aur apply process confirm karein.</span></p>
   </header>
-  <div class="tabs"><a class="tab" href="/jobs/all-india">All</a><a class="tab" href="/jobs/vacancy/all-india">Vacancy</a><a class="tab" href="/jobs/result/all-india">Result</a><a class="tab" href="/jobs/admit-card/all-india">Admit Card</a><a class="tab" href="/jobs/exam/all-india">Exam</a><a class="tab" href="/jobs/admission/all-india">Admission</a><a class="tab" href="/jobs/scholarship/all-india">Scholarship</a><a class="tab active" href="/jobs/samvida/all-india">Samvida</a></div>
+  <div class="tabs"><a class="tab" href="/jobs/all-india"><span data-en="All" data-hi="सभी">All</span></a><a class="tab" href="/jobs/vacancy/all-india"><span data-en="Vacancy" data-hi="वैकेंसी">Vacancy</span></a><a class="tab" href="/jobs/result/all-india"><span data-en="Result" data-hi="रिजल्ट">Result</span></a><a class="tab" href="/jobs/admit-card/all-india"><span data-en="Admit Card" data-hi="एडमिट कार्ड">Admit Card</span></a><a class="tab" href="/jobs/exam/all-india"><span data-en="Exam" data-hi="परीक्षा">Exam</span></a><a class="tab" href="/jobs/admission/all-india"><span data-en="Admission" data-hi="एडमिशन">Admission</span></a><a class="tab" href="/jobs/scholarship/all-india"><span data-en="Scholarship" data-hi="स्कॉलरशिप">Scholarship</span></a><a class="tab active" href="/jobs/samvida/all-india"><span data-en="Samvida" data-hi="संविदा">Samvida</span></a></div>
   <section class="grid"><article class="card">
-    <div><span class="tag">Vacancy</span> <span class="tag" style="background:#7c3aed">Samvida</span></div>
-    <h3><a href="/jobs/vacancy/all-india/engagement-of-retired-central-government-officer-as-consultant-in-staff-selection-commissi-0a101847">Engagement of retired Central Government Officer as Consultant in Staff Selection Commission (HQ)</a></h3>
-    <p>Open the official SSC notice for complete details, eligibility, and applicable dates.</p>
+    <div><span class="tag"><span data-en="Result" data-hi="रिजल्ट">Result</span></span> <span class="tag" style="background:#7c3aed"><span data-en="Samvida" data-hi="संविदा">Samvida</span></span></div>
+    <h3><a href="/jobs/result/all-india/esic-model-hospitals-noida-lucknow-kanpur-varanasi-delhi-walk-in-interview-calen-esic-hospitals-walkin-schedule-2026"><span data-en="ESIC Model Hospitals (Noida, Lucknow, Kanpur, Varanasi, Delhi) — Walk-in Interview Calendar" data-hi="ESIC मॉडल अस्पताल (नोएडा, लखनऊ, कानपुर, वाराणसी, दिल्ली) — वॉक-इन इंटरव्यू कैलेंडर">ESIC Model Hospitals (Noida, Lucknow, Kanpur, Varanasi, Delhi) — Walk-in Interview Calendar</span></a></h3>
+    <p><span data-en="Direct walk-in schedule for Senior Resident, Specialist, and contractual hospital support engagements at ESIC Model Hospitals. Walk-in Dates: 16 Dec – 30 Dec 2026 (Hospital Wise)" data-hi="ESIC मॉडल अस्पतालों में सीनियर रेजिडेंट, स्पेशलिस्ट व संविदा स्टाफ के सीधे वॉक-इन इंटरव्यू का कैलेंडर। वॉक-इन तिथि: 16 दिसंबर – 30 दिसंबर 2026 (अस्पताल अनुसार)">Direct walk-in schedule for Senior Resident, Specialist, and contractual hospital support engagements at ESIC Model Hospitals. Walk-in Dates: 16 Dec – 30 Dec 2026 (Hospital Wise)</span></p>
     <p class="meta">All India</p>
     
-    <p class="date">Last date: Check the official notice</p>
-    <p class="meta">Source: Staff Selection Commission (SSC)</p>
+    <p class="date"><span data-en="Last date" data-hi="अंतिम तारीख">Last date</span>: 31 January 2027</p>
+    <p class="meta"><span data-en="Source" data-hi="स्रोत">Source</span>: Employees&#39; State Insurance Corporation (ESIC)</p>
     <div class="links">
-      <a class="btn" href="/jobs/vacancy/all-india/engagement-of-retired-central-government-officer-as-consultant-in-staff-selection-commissi-0a101847">View details</a>
-      <a class="btn ghost" href="https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/circular_04112026.pdf">Open Official PDF</a>
-      <button type="button" class="btn ghost" data-share-url="https://fillupo.in/jobs/vacancy/all-india/engagement-of-retired-central-government-officer-as-consultant-in-staff-selection-commissi-0a101847" data-share-title="Engagement of retired Central Government Officer as Consultant in Staff Selection Commission (HQ)">Share</button>
+      <a class="btn" href="/jobs/result/all-india/esic-model-hospitals-noida-lucknow-kanpur-varanasi-delhi-walk-in-interview-calen-esic-hospitals-walkin-schedule-2026"><span data-en="View details" data-hi="पूरी जानकारी">View details</span></a>
+      <a class="btn ghost" href="https://www.esic.gov.in/recruitments"><span data-en="Official Notice Page" data-hi="आधिकारिक सूचना पेज">Official Notice Page</span></a>
+      <button type="button" class="btn ghost" data-share-url="https://fillupo.in/jobs/result/all-india/esic-model-hospitals-noida-lucknow-kanpur-varanasi-delhi-walk-in-interview-calen-esic-hospitals-walkin-schedule-2026" data-share-title="ESIC Model Hospitals (Noida, Lucknow, Kanpur, Varanasi, Delhi) — Walk-in Interview Calendar"><span data-en="Share" data-hi="शेयर करें">Share</span></button>
     </div>
   </article><article class="card">
-    <div><span class="tag">Vacancy</span> <span class="tag" style="background:#7c3aed">Samvida</span></div>
-    <h3><a href="/jobs/vacancy/all-india/filling-up-04-ex-cadre-post-of-accounts-officer-in-regional-offices-of-ssc-on-deputation-b-cbb43140">Filling up 04 ex-cadre post of Accounts Officer in Regional Offices of SSC on deputation basis</a></h3>
-    <p>Open the official SSC notice for complete details, eligibility, and applicable dates.</p>
+    <div><span class="tag"><span data-en="Result" data-hi="रिजल्ट">Result</span></span> <span class="tag" style="background:#7c3aed"><span data-en="Samvida" data-hi="संविदा">Samvida</span></span></div>
+    <h3><a href="/jobs/result/all-india/kvs-nvs-emrs-contractual-teacher-panel-vidyalaya-wise-walk-in-interview-dates-kvs-nvs-walkin-panel-2026"><span data-en="KVS / NVS / EMRS Contractual Teacher Panel — Vidyalaya-Wise Walk-in Interview Dates" data-hi="KVS / NVS / EMRS संविदा शिक्षक पैनल — विद्यालयवार वॉक-इन इंटरव्यू तिथियाँ">KVS / NVS / EMRS Contractual Teacher Panel — Vidyalaya-Wise Walk-in Interview Dates</span></a></h3>
+    <p><span data-en="Check regional and school-level walk-in dates for Contractual PGT, TGT, PRT, Computer Instructor, Nurse &amp; Special Educator. Walk-in Sessions: Dec 2026 – Feb 2027 (School-Wise)" data-hi="संविदा PGT, TGT, PRT, कंप्यूटर अनुदेशक, नर्स व स्पेशल एजुकेटर के लिए अपने नजदीकी KV/JNV की वॉक-इन तिथि देखें। वॉक-इन सत्र: दिसंबर 2026 – फरवरी 2027 (विद्यालय अनुसार)">Check regional and school-level walk-in dates for Contractual PGT, TGT, PRT, Computer Instructor, Nurse &amp; Special Educator. Walk-in Sessions: Dec 2026 – Feb 2027 (School-Wise)</span></p>
     <p class="meta">All India</p>
     
-    <p class="date">Last date: Check the official notice</p>
-    <p class="meta">Source: Staff Selection Commission (SSC)</p>
+    <p class="date"><span data-en="Last date" data-hi="अंतिम तारीख">Last date</span>: 28 February 2027</p>
+    <p class="meta"><span data-en="Source" data-hi="स्रोत">Source</span>: Kendriya Vidyalaya Sangathan / Navodaya Vidyalaya Samiti</p>
     <div class="links">
-      <a class="btn" href="/jobs/vacancy/all-india/filling-up-04-ex-cadre-post-of-accounts-officer-in-regional-offices-of-ssc-on-deputation-b-cbb43140">View details</a>
-      <a class="btn ghost" href="https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Accounts_officer_19082026.pdf">Open Official PDF</a>
-      <button type="button" class="btn ghost" data-share-url="https://fillupo.in/jobs/vacancy/all-india/filling-up-04-ex-cadre-post-of-accounts-officer-in-regional-offices-of-ssc-on-deputation-b-cbb43140" data-share-title="Filling up 04 ex-cadre post of Accounts Officer in Regional Offices of SSC on deputation basis">Share</button>
+      <a class="btn" href="/jobs/result/all-india/kvs-nvs-emrs-contractual-teacher-panel-vidyalaya-wise-walk-in-interview-dates-kvs-nvs-walkin-panel-2026"><span data-en="View details" data-hi="पूरी जानकारी">View details</span></a>
+      <a class="btn ghost" href="https://kvs.gov.in/"><span data-en="Official Notice Page" data-hi="आधिकारिक सूचना पेज">Official Notice Page</span></a>
+      <button type="button" class="btn ghost" data-share-url="https://fillupo.in/jobs/result/all-india/kvs-nvs-emrs-contractual-teacher-panel-vidyalaya-wise-walk-in-interview-dates-kvs-nvs-walkin-panel-2026" data-share-title="KVS / NVS / EMRS Contractual Teacher Panel — Vidyalaya-Wise Walk-in Interview Dates"><span data-en="Share" data-hi="शेयर करें">Share</span></button>
     </div>
   </article><article class="card">
-    <div><span class="tag">Vacancy</span> <span class="tag" style="background:#7c3aed">Samvida</span></div>
-    <h3><a href="/jobs/vacancy/all-india/filling-up-06-ex-cadre-post-of-accountant-in-regional-offices-of-ssc-on-deputation-basis-5fb6ebaa">Filling up 06 ex-cadre post of Accountant in Regional Offices of SSC on deputation basis</a></h3>
-    <p>Open the official SSC notice for complete details, eligibility, and applicable dates.</p>
+    <div><span class="tag"><span data-en="Vacancy" data-hi="वैकेंसी">Vacancy</span></span> <span class="tag" style="background:#7c3aed"><span data-en="Samvida" data-hi="संविदा">Samvida</span></span></div>
+    <h3><a href="/jobs/vacancy/all-india/naps-nats-govt-apprenticeship-railways-bhel-ntpc-iocl-hospitals-6-850-stipend-se-naps-nats-govt-psu-railway-apprenticeship-2026"><span data-en="NAPS &amp; NATS Govt Apprenticeship (Railways, BHEL, NTPC, IOCL &amp; Hospitals): 6,850 Stipend Seats 2026" data-hi="NAPS व NATS सरकारी अप्रेंटिसशिप (रेलवे, BHEL, NTPC, IOCL व अस्पताल): 6,850 स्टाइपेंड सीटें 2026">NAPS &amp; NATS Govt Apprenticeship (Railways, BHEL, NTPC, IOCL &amp; Hospitals): 6,850 Stipend Seats 2026</span></a></h3>
+    <p><span data-en="Central PSUs, Railway Workshops, Ordnance Factories &amp; Government Hospitals invite online applications via NAPS (apprenticeshipindia.gov.in) &amp; NATS (nats.education.gov.in) for 1-yea" data-hi="रेलवे वर्कशॉप, BHEL, NTPC, IOCL, पावर कॉरपोरेशन व सरकारी अस्पतालों में 1-वर्षीय स्टाइपेंड आधारित अप्रेंटिसशिप के 6,850 पदों पर NAPS / NATS पोर्टल से सीधी मेरिट भर्ती। विभाग: Minist">Central PSUs, Railway Workshops, Ordnance Factories &amp; Government Hospitals invite online applications via NAPS (apprenticeshipindia.gov.in) &amp; NATS (nats.education.gov.in) for 1-yea</span></p>
     <p class="meta">All India</p>
-    
-    <p class="date">Last date: Check the official notice</p>
-    <p class="meta">Source: Staff Selection Commission (SSC)</p>
+    <p class="posts"><span data-en="Total posts" data-hi="कुल पद">Total posts</span>: 6,850</p>
+    <p class="date"><span data-en="Last date" data-hi="अंतिम तारीख">Last date</span>: 31 December 2026</p>
+    <p class="meta"><span data-en="Source" data-hi="स्रोत">Source</span>: Ministry of Skill Development (NAPS) &amp; Ministry of Education (NATS)</p>
     <div class="links">
-      <a class="btn" href="/jobs/vacancy/all-india/filling-up-06-ex-cadre-post-of-accountant-in-regional-offices-of-ssc-on-deputation-basis-5fb6ebaa">View details</a>
-      <a class="btn ghost" href="https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Accountant_19082026.pdf">Open Official PDF</a>
-      <button type="button" class="btn ghost" data-share-url="https://fillupo.in/jobs/vacancy/all-india/filling-up-06-ex-cadre-post-of-accountant-in-regional-offices-of-ssc-on-deputation-basis-5fb6ebaa" data-share-title="Filling up 06 ex-cadre post of Accountant in Regional Offices of SSC on deputation basis">Share</button>
+      <a class="btn" href="/jobs/vacancy/all-india/naps-nats-govt-apprenticeship-railways-bhel-ntpc-iocl-hospitals-6-850-stipend-se-naps-nats-govt-psu-railway-apprenticeship-2026"><span data-en="View details" data-hi="पूरी जानकारी">View details</span></a>
+      <a class="btn ghost" href="https://www.apprenticeshipindia.gov.in/"><span data-en="Official Notice Page" data-hi="आधिकारिक सूचना पेज">Official Notice Page</span></a>
+      <button type="button" class="btn ghost" data-share-url="https://fillupo.in/jobs/vacancy/all-india/naps-nats-govt-apprenticeship-railways-bhel-ntpc-iocl-hospitals-6-850-stipend-se-naps-nats-govt-psu-railway-apprenticeship-2026" data-share-title="NAPS &amp; NATS Govt Apprenticeship (Railways, BHEL, NTPC, IOCL &amp; Hospitals): 6,850 Stipend Seats 2026"><span data-en="Share" data-hi="शेयर करें">Share</span></button>
     </div>
   </article><article class="card">
-    <div><span class="tag">Vacancy</span> <span class="tag" style="background:#7c3aed">Samvida</span></div>
-    <h3><a href="/jobs/vacancy/all-india/extension-of-last-date-for-inviting-application-for-various-posts-in-national-testing-agen-7bd2b97f">Extension of last date for inviting application for various posts in National Testing agency (NTA) on deputation basis-Reg</a></h3>
-    <p>Open the official NTA notice for details, eligibility, and applicable dates.</p>
+    <div><span class="tag"><span data-en="Vacancy" data-hi="वैकेंसी">Vacancy</span></span> <span class="tag" style="background:#7c3aed"><span data-en="Samvida" data-hi="संविदा">Samvida</span></span></div>
+    <h3><a href="/jobs/vacancy/all-india/kvs-nvs-army-public-school-eklavya-emrs-walk-in-contractual-prt-tgt-pgt-computer-kvs-nvs-aps-emrs-contractual-teacher-2026"><span data-en="KVS, NVS, Army Public School &amp; Eklavya (EMRS): Walk-in Contractual PRT, TGT, PGT, Computer Instructor &amp; Nurse 2026" data-hi="केंद्रीय विद्यालय (KVS), नवोदय (NVS), आर्मी स्कूल (APS) व एकलव्य (EMRS): संविदा शिक्षक, कंप्यूटर इंस्ट्रक्टर व नर्स वॉक-इन भर्ती 2026">KVS, NVS, Army Public School &amp; Eklavya (EMRS): Walk-in Contractual PRT, TGT, PGT, Computer Instructor &amp; Nurse 2026</span></a></h3>
+    <p><span data-en="Kendriya Vidyalayas (KVS), Jawahar Navodaya Vidyalayas (NVS), Army Public Schools (APS), and EMRS schools across every Indian district invite walk-in contractual panel applications" data-hi="देश के सभी जिलों में स्थित केंद्रीय विद्यालय (KVS), नवोदय विद्यालय (NVS), आर्मी पब्लिक स्कूल और एकलव्य मॉडल स्कूलों में 4,600 संविदा शिक्षक, कंप्यूटर इंस्ट्रक्टर, नर्स व कोच पदों प">Kendriya Vidyalayas (KVS), Jawahar Navodaya Vidyalayas (NVS), Army Public Schools (APS), and EMRS schools across every Indian district invite walk-in contractual panel applications</span></p>
     <p class="meta">All India</p>
-    
-    <p class="date">Last date: Check the official notice</p>
-    <p class="meta">Source: National Testing Agency (NTA)</p>
+    <p class="posts"><span data-en="Total posts" data-hi="कुल पद">Total posts</span>: 4,600</p>
+    <p class="date"><span data-en="Last date" data-hi="अंतिम तारीख">Last date</span>: 31 December 2026</p>
+    <p class="meta"><span data-en="Source" data-hi="स्रोत">Source</span>: Kendriya Vidyalaya Sangathan (KVS), Navodaya Vidyalaya Samiti (NVS) &amp; EMRS</p>
     <div class="links">
-      <a class="btn" href="/jobs/vacancy/all-india/extension-of-last-date-for-inviting-application-for-various-posts-in-national-testing-agen-7bd2b97f">View details</a>
-      <a class="btn ghost" href="https://nta.ac.in/Download/Notice/Notice_20260909172041.pdf">Open Official PDF</a>
-      <button type="button" class="btn ghost" data-share-url="https://fillupo.in/jobs/vacancy/all-india/extension-of-last-date-for-inviting-application-for-various-posts-in-national-testing-agen-7bd2b97f" data-share-title="Extension of last date for inviting application for various posts in National Testing agency (NTA) on deputation basis-Reg">Share</button>
+      <a class="btn" href="/jobs/vacancy/all-india/kvs-nvs-army-public-school-eklavya-emrs-walk-in-contractual-prt-tgt-pgt-computer-kvs-nvs-aps-emrs-contractual-teacher-2026"><span data-en="View details" data-hi="पूरी जानकारी">View details</span></a>
+      <a class="btn ghost" href="https://kvs.gov.in/"><span data-en="Official Notice Page" data-hi="आधिकारिक सूचना पेज">Official Notice Page</span></a>
+      <button type="button" class="btn ghost" data-share-url="https://fillupo.in/jobs/vacancy/all-india/kvs-nvs-army-public-school-eklavya-emrs-walk-in-contractual-prt-tgt-pgt-computer-kvs-nvs-aps-emrs-contractual-teacher-2026" data-share-title="KVS, NVS, Army Public School &amp; Eklavya (EMRS): Walk-in Contractual PRT, TGT, PGT, Computer Instructor &amp; Nurse 2026"><span data-en="Share" data-hi="शेयर करें">Share</span></button>
     </div>
   </article><article class="card">
-    <div><span class="tag">Vacancy</span> <span class="tag" style="background:#7c3aed">Samvida</span></div>
-    <h3><a href="/jobs/vacancy/all-india/engagement-of-office-assistant-oa-at-nta-on-contractual-basis-98c7bafa">Engagement of Office Assistant (OA) at NTA on contractual basis</a></h3>
-    <p>Open the official NTA notice for details, eligibility, and applicable dates.</p>
+    <div><span class="tag"><span data-en="Vacancy" data-hi="वैकेंसी">Vacancy</span></span> <span class="tag" style="background:#7c3aed"><span data-en="Samvida" data-hi="संविदा">Samvida</span></span></div>
+    <h3><a href="/jobs/vacancy/all-india/nalsa-state-legal-services-all-india-ladcs-clerk-deo-legal-assistant-peon-contra-high-court-district-court-dlsa-all-india-contractual-2026"><span data-en="NALSA / State Legal Services (All India): LADCS Clerk, DEO, Legal Assistant &amp; Peon Contractual 2026" data-hi="NALSA / राज्य विधिक सेवा (ऑल इंडिया): LADCS क्लर्क, DEO, लीगल असिस्टेंट व प्यून संविदा भर्ती 2026">NALSA / State Legal Services (All India): LADCS Clerk, DEO, Legal Assistant &amp; Peon Contractual 2026</span></a></h3>
+    <p><span data-en="State &amp; District Legal Services Authorities (Delhi, Bihar, MP, Rajasthan, Maharashtra, Haryana, Punjab, Uttarakhand) invite applications for 1,180 contractual LADCS office &amp; legal " data-hi="दिल्ली, बिहार, MP, राजस्थान, महाराष्ट्र, हरियाणा व उत्तराखंड के जिला न्यायालयों (DLSA/LADCS) में 1,180 संविदा क्लर्क, DEO, लीगल असिस्टेंट व प्यून पदों पर भर्ती। विभाग: National &amp; S">State &amp; District Legal Services Authorities (Delhi, Bihar, MP, Rajasthan, Maharashtra, Haryana, Punjab, Uttarakhand) invite applications for 1,180 contractual LADCS office &amp; legal </span></p>
+    <p class="meta">All India</p>
+    <p class="posts"><span data-en="Total posts" data-hi="कुल पद">Total posts</span>: 1,180</p>
+    <p class="date"><span data-en="Last date" data-hi="अंतिम तारीख">Last date</span>: 29 December 2026</p>
+    <p class="meta"><span data-en="Source" data-hi="स्रोत">Source</span>: National &amp; State Legal Services Authorities (NALSA / SLSA)</p>
+    <div class="links">
+      <a class="btn" href="/jobs/vacancy/all-india/nalsa-state-legal-services-all-india-ladcs-clerk-deo-legal-assistant-peon-contra-high-court-district-court-dlsa-all-india-contractual-2026"><span data-en="View details" data-hi="पूरी जानकारी">View details</span></a>
+      <a class="btn ghost" href="https://nalsa.gov.in/"><span data-en="Official Notice Page" data-hi="आधिकारिक सूचना पेज">Official Notice Page</span></a>
+      <button type="button" class="btn ghost" data-share-url="https://fillupo.in/jobs/vacancy/all-india/nalsa-state-legal-services-all-india-ladcs-clerk-deo-legal-assistant-peon-contra-high-court-district-court-dlsa-all-india-contractual-2026" data-share-title="NALSA / State Legal Services (All India): LADCS Clerk, DEO, Legal Assistant &amp; Peon Contractual 2026"><span data-en="Share" data-hi="शेयर करें">Share</span></button>
+    </div>
+  </article><article class="card">
+    <div><span class="tag"><span data-en="Vacancy" data-hi="वैकेंसी">Vacancy</span></span> <span class="tag" style="background:#7c3aed"><span data-en="Samvida" data-hi="संविदा">Samvida</span></span></div>
+    <h3><a href="/jobs/vacancy/all-india/cantonment-board-hospitals-schools-all-india-staff-nurse-doctor-teacher-deo-walk-cantonment-board-all-india-hospital-school-samvida-2026"><span data-en="Cantonment Board Hospitals &amp; Schools (All India): Staff Nurse, Doctor, Teacher &amp; DEO Walk-in 2026" data-hi="छावनी परिषद (Cantonment Board) अस्पताल व स्कूल: स्टाफ नर्स, डॉक्टर, शिक्षक व DEO संविदा 2026">Cantonment Board Hospitals &amp; Schools (All India): Staff Nurse, Doctor, Teacher &amp; DEO Walk-in 2026</span></a></h3>
+    <p><span data-en="Cantonment Boards under Ministry of Defence (Lucknow, Meerut, Agra, Varanasi, Delhi, Pune, Jabalpur, Ambala) invite contractual applications for 610 hospital, sanitation &amp; school v" data-hi="रक्षा मंत्रालय के अधीन छावनी परिषदों (लखनऊ, मेरठ, आगरा, वाराणसी, दिल्ली, पुणे, जबलपुर, अंबाला) के अस्पतालों व स्कूलों में 610 संविदा पदों पर भर्ती। विभाग: Directorate General Defen">Cantonment Boards under Ministry of Defence (Lucknow, Meerut, Agra, Varanasi, Delhi, Pune, Jabalpur, Ambala) invite contractual applications for 610 hospital, sanitation &amp; school v</span></p>
+    <p class="meta">All India</p>
+    <p class="posts"><span data-en="Total posts" data-hi="कुल पद">Total posts</span>: 610</p>
+    <p class="date"><span data-en="Last date" data-hi="अंतिम तारीख">Last date</span>: 29 December 2026</p>
+    <p class="meta"><span data-en="Source" data-hi="स्रोत">Source</span>: Directorate General Defence Estates (Cantonment Boards), MoD</p>
+    <div class="links">
+      <a class="btn" href="/jobs/vacancy/all-india/cantonment-board-hospitals-schools-all-india-staff-nurse-doctor-teacher-deo-walk-cantonment-board-all-india-hospital-school-samvida-2026"><span data-en="View details" data-hi="पूरी जानकारी">View details</span></a>
+      <a class="btn ghost" href="https://cantt.gov.in/"><span data-en="Official Notice Page" data-hi="आधिकारिक सूचना पेज">Official Notice Page</span></a>
+      <button type="button" class="btn ghost" data-share-url="https://fillupo.in/jobs/vacancy/all-india/cantonment-board-hospitals-schools-all-india-staff-nurse-doctor-teacher-deo-walk-cantonment-board-all-india-hospital-school-samvida-2026" data-share-title="Cantonment Board Hospitals &amp; Schools (All India): Staff Nurse, Doctor, Teacher &amp; DEO Walk-in 2026"><span data-en="Share" data-hi="शेयर करें">Share</span></button>
+    </div>
+  </article><article class="card">
+    <div><span class="tag"><span data-en="Vacancy" data-hi="वैकेंसी">Vacancy</span></span> <span class="tag" style="background:#7c3aed"><span data-en="Samvida" data-hi="संविदा">Samvida</span></span></div>
+    <h3><a href="/jobs/vacancy/all-india/central-psu-fixed-term-edcil-nicsi-rites-ircon-nbcc-railtel-wapcos-contractual-e-central-psu-edcil-nicsi-rites-ircon-nbcc-2026"><span data-en="Central PSU Fixed-Term (EdCIL, NICSI, RITES, IRCON, NBCC, RailTel, WAPCOS): Contractual Engineer, IT &amp; DEO 2026" data-hi="केंद्रीय PSU संविदा (EdCIL, NICSI, RITES, IRCON, NBCC, RailTel): कॉन्ट्रैक्ट इंजीनियर, IT डेवलपर व DEO भर्ती 2026">Central PSU Fixed-Term (EdCIL, NICSI, RITES, IRCON, NBCC, RailTel, WAPCOS): Contractual Engineer, IT &amp; DEO 2026</span></a></h3>
+    <p><span data-en="Central Government PSUs (EdCIL, NICSI, RITES, IRCON, NBCC, RailTel, WAPCOS) invite online applications for 1,240 fixed-term contractual Site Engineers, IT Developers, DEOs, and Con" data-hi="भारत सरकार के प्रमुख उपक्रमों (EdCIL, NICSI, RITES, IRCON, NBCC, RailTel, WAPCOS) में 1,240 फिक्स्ड-टर्म कॉन्ट्रैक्ट इंजीनियर, IT डेवलपर, DEO व कंसल्टेंट पदों पर भर्ती। विभाग: Cent">Central Government PSUs (EdCIL, NICSI, RITES, IRCON, NBCC, RailTel, WAPCOS) invite online applications for 1,240 fixed-term contractual Site Engineers, IT Developers, DEOs, and Con</span></p>
+    <p class="meta">All India</p>
+    <p class="posts"><span data-en="Total posts" data-hi="कुल पद">Total posts</span>: 1,240</p>
+    <p class="date"><span data-en="Last date" data-hi="अंतिम तारीख">Last date</span>: 30 December 2026</p>
+    <p class="meta"><span data-en="Source" data-hi="स्रोत">Source</span>: Central PSUs — EdCIL, NICSI, RITES, IRCON, NBCC, RailTel &amp; WAPCOS</p>
+    <div class="links">
+      <a class="btn" href="/jobs/vacancy/all-india/central-psu-fixed-term-edcil-nicsi-rites-ircon-nbcc-railtel-wapcos-contractual-e-central-psu-edcil-nicsi-rites-ircon-nbcc-2026"><span data-en="View details" data-hi="पूरी जानकारी">View details</span></a>
+      <a class="btn ghost" href="https://nicsi.nic.in/"><span data-en="Official Notice Page" data-hi="आधिकारिक सूचना पेज">Official Notice Page</span></a>
+      <button type="button" class="btn ghost" data-share-url="https://fillupo.in/jobs/vacancy/all-india/central-psu-fixed-term-edcil-nicsi-rites-ircon-nbcc-railtel-wapcos-contractual-e-central-psu-edcil-nicsi-rites-ircon-nbcc-2026" data-share-title="Central PSU Fixed-Term (EdCIL, NICSI, RITES, IRCON, NBCC, RailTel, WAPCOS): Contractual Engineer, IT &amp; DEO 2026"><span data-en="Share" data-hi="शेयर करें">Share</span></button>
+    </div>
+  </article><article class="card">
+    <div><span class="tag"><span data-en="Vacancy" data-hi="वैकेंसी">Vacancy</span></span> <span class="tag" style="background:#7c3aed"><span data-en="Samvida" data-hi="संविदा">Samvida</span></span></div>
+    <h3><a href="/jobs/vacancy/all-india/icmr-csir-drdo-isro-barc-labs-project-assistant-technician-field-worker-deo-samv-icmr-csir-drdo-isro-project-samvida-2026"><span data-en="ICMR, CSIR, DRDO, ISRO &amp; BARC Labs: Project Assistant, Technician, Field Worker &amp; DEO Samvida 2026" data-hi="ICMR, CSIR, DRDO, ISRO व BARC लैब्स: संविदा प्रोजेक्ट असिस्टेंट, टेक्नीशियन, फील्ड वर्कर व DEO भर्ती 2026">ICMR, CSIR, DRDO, ISRO &amp; BARC Labs: Project Assistant, Technician, Field Worker &amp; DEO Samvida 2026</span></a></h3>
+    <p><span data-en="Premier Indian R&amp;D laboratories (ICMR, CSIR-CDRI/IITR/NBRI Lucknow, DRDO, ISRO, BARC) invite applications for 1,180 strictly project-based contractual posts including Project Techn" data-hi="देश की प्रमुख रिसर्च लैब्स (ICMR, CSIR-CDRI/IITR लखनऊ, DRDO, ISRO, BARC) में 1,180 प्रोजेक्ट आधारित संविदा टेक्नीशियन, फील्ड वर्कर, प्रोजेक्ट असिस्टेंट और DEO पदों पर भर्ती। विभाग:">Premier Indian R&amp;D laboratories (ICMR, CSIR-CDRI/IITR/NBRI Lucknow, DRDO, ISRO, BARC) invite applications for 1,180 strictly project-based contractual posts including Project Techn</span></p>
+    <p class="meta">All India</p>
+    <p class="posts"><span data-en="Total posts" data-hi="कुल पद">Total posts</span>: 1,180</p>
+    <p class="date"><span data-en="Last date" data-hi="अंतिम तारीख">Last date</span>: 30 December 2026</p>
+    <p class="meta"><span data-en="Source" data-hi="स्रोत">Source</span>: ICMR, CSIR, DRDO &amp; ISRO Research Laboratories (Govt. of India)</p>
+    <div class="links">
+      <a class="btn" href="/jobs/vacancy/all-india/icmr-csir-drdo-isro-barc-labs-project-assistant-technician-field-worker-deo-samv-icmr-csir-drdo-isro-project-samvida-2026"><span data-en="View details" data-hi="पूरी जानकारी">View details</span></a>
+      <a class="btn ghost" href="https://www.icmr.gov.in/"><span data-en="Official Notice Page" data-hi="आधिकारिक सूचना पेज">Official Notice Page</span></a>
+      <button type="button" class="btn ghost" data-share-url="https://fillupo.in/jobs/vacancy/all-india/icmr-csir-drdo-isro-barc-labs-project-assistant-technician-field-worker-deo-samv-icmr-csir-drdo-isro-project-samvida-2026" data-share-title="ICMR, CSIR, DRDO, ISRO &amp; BARC Labs: Project Assistant, Technician, Field Worker &amp; DEO Samvida 2026"><span data-en="Share" data-hi="शेयर करें">Share</span></button>
+    </div>
+  </article><article class="card">
+    <div><span class="tag"><span data-en="Vacancy" data-hi="वैकेंसी">Vacancy</span></span> <span class="tag" style="background:#7c3aed"><span data-en="Samvida" data-hi="संविदा">Samvida</span></span></div>
+    <h3><a href="/jobs/vacancy/all-india/esic-model-hospitals-noida-kanpur-lucknow-varanasi-all-india-walk-in-contractual-esic-hospitals-up-all-india-walkin-2026"><span data-en="ESIC Model Hospitals (Noida, Kanpur, Lucknow, Varanasi &amp; All India): Walk-in Contractual Doctors &amp; Paramedical 2026" data-hi="ESIC मॉडल अस्पताल (नोएडा, कानपुर, लखनऊ, वाराणसी व ऑल इंडिया): वॉक-इन संविदा डॉक्टर, नर्स व पैरामेडिकल भर्ती 2026">ESIC Model Hospitals (Noida, Kanpur, Lucknow, Varanasi &amp; All India): Walk-in Contractual Doctors &amp; Paramedical 2026</span></a></h3>
+    <p><span data-en="Employees’ State Insurance Corporation (ESIC) Model &amp; PGIMSR Hospitals across UP (Noida, Kanpur, Lucknow, Varanasi, Bareilly) and All India invite walk-in contractual applications " data-hi="कर्मचारी राज्य बीमा निगम (ESIC) के नोएडा, कानपुर, लखनऊ, वाराणसी, बरेली व देशभर के मॉडल अस्पतालों में 840 संविदा सीनियर रेजिडेंट, स्पेशलिस्ट, स्टाफ नर्स व लैब टेक पदों पर वॉक-इन भर्">Employees’ State Insurance Corporation (ESIC) Model &amp; PGIMSR Hospitals across UP (Noida, Kanpur, Lucknow, Varanasi, Bareilly) and All India invite walk-in contractual applications </span></p>
+    <p class="meta">All India</p>
+    <p class="posts"><span data-en="Total posts" data-hi="कुल पद">Total posts</span>: 840</p>
+    <p class="date"><span data-en="Last date" data-hi="अंतिम तारीख">Last date</span>: 30 December 2026</p>
+    <p class="meta"><span data-en="Source" data-hi="स्रोत">Source</span>: Employees’ State Insurance Corporation (ESIC), Ministry of Labour &amp; Employment</p>
+    <div class="links">
+      <a class="btn" href="/jobs/vacancy/all-india/esic-model-hospitals-noida-kanpur-lucknow-varanasi-all-india-walk-in-contractual-esic-hospitals-up-all-india-walkin-2026"><span data-en="View details" data-hi="पूरी जानकारी">View details</span></a>
+      <a class="btn ghost" href="https://www.esic.gov.in/"><span data-en="Official Notice Page" data-hi="आधिकारिक सूचना पेज">Official Notice Page</span></a>
+      <button type="button" class="btn ghost" data-share-url="https://fillupo.in/jobs/vacancy/all-india/esic-model-hospitals-noida-kanpur-lucknow-varanasi-all-india-walk-in-contractual-esic-hospitals-up-all-india-walkin-2026" data-share-title="ESIC Model Hospitals (Noida, Kanpur, Lucknow, Varanasi &amp; All India): Walk-in Contractual Doctors &amp; Paramedical 2026"><span data-en="Share" data-hi="शेयर करें">Share</span></button>
+    </div>
+  </article><article class="card">
+    <div><span class="tag"><span data-en="Vacancy" data-hi="वैकेंसी">Vacancy</span></span> <span class="tag" style="background:#7c3aed"><span data-en="Samvida" data-hi="संविदा">Samvida</span></span></div>
+    <h3><a href="/jobs/vacancy/all-india/government-district-hospitals-medical-colleges-samvida-medical-officer-ot-techni-govt-district-hospital-paramedical-2026"><span data-en="Government District Hospitals &amp; Medical Colleges: Samvida Medical Officer, OT Technician &amp; Ward Staff 2026" data-hi="सरकारी जिला अस्पताल एवं मेडिकल कॉलेज: संविदा मेडिकल ऑफिसर, OT टेक्नीशियन व वार्ड बॉय भर्ती 2026 — 940 पद">Government District Hospitals &amp; Medical Colleges: Samvida Medical Officer, OT Technician &amp; Ward Staff 2026</span></a></h3>
+    <p><span data-en="Directorate of Medical Education &amp; District Hospitals invite online applications for 940 contractual hospital posts including Medical Officer, OT Technician, X-Ray Tech, and Ward A" data-hi="चिकित्सा शिक्षा निदेशालय एवं जिला अस्पतालों में संविदा मेडिकल ऑफिसर, OT टेक्नीशियन, एक्स-रे टेक्नीशियन व वार्ड स्टाफ के 940 पदों पर सीधी भर्ती। विभाग: Directorate of Medical Educat">Directorate of Medical Education &amp; District Hospitals invite online applications for 940 contractual hospital posts including Medical Officer, OT Technician, X-Ray Tech, and Ward A</span></p>
+    <p class="meta">All India</p>
+    <p class="posts"><span data-en="Total posts" data-hi="कुल पद">Total posts</span>: 940</p>
+    <p class="date"><span data-en="Last date" data-hi="अंतिम तारीख">Last date</span>: 30 December 2026</p>
+    <p class="meta"><span data-en="Source" data-hi="स्रोत">Source</span>: Directorate of Medical Education &amp; District Hospitals</p>
+    <div class="links">
+      <a class="btn" href="/jobs/vacancy/all-india/government-district-hospitals-medical-colleges-samvida-medical-officer-ot-techni-govt-district-hospital-paramedical-2026"><span data-en="View details" data-hi="पूरी जानकारी">View details</span></a>
+      <a class="btn ghost" href="https://mohfw.gov.in/"><span data-en="Official Notice Page" data-hi="आधिकारिक सूचना पेज">Official Notice Page</span></a>
+      <button type="button" class="btn ghost" data-share-url="https://fillupo.in/jobs/vacancy/all-india/government-district-hospitals-medical-colleges-samvida-medical-officer-ot-techni-govt-district-hospital-paramedical-2026" data-share-title="Government District Hospitals &amp; Medical Colleges: Samvida Medical Officer, OT Technician &amp; Ward Staff 2026"><span data-en="Share" data-hi="शेयर करें">Share</span></button>
+    </div>
+  </article><article class="card">
+    <div><span class="tag"><span data-en="Vacancy" data-hi="वैकेंसी">Vacancy</span></span> <span class="tag" style="background:#7c3aed"><span data-en="Samvida" data-hi="संविदा">Samvida</span></span></div>
+    <h3><a href="/jobs/vacancy/all-india/district-court-dlsa-nalsa-para-legal-volunteer-plv-legal-aid-staff-samvida-typis-dlsa-court-plv-typist-samvida-2026"><span data-en="District Court &amp; DLSA (NALSA): Para Legal Volunteer (PLV), Legal Aid Staff &amp; Samvida Typist 2026" data-hi="जिला न्यायालय एवं विधिक सेवा प्राधिकरण (DLSA): पैरा लीगल वॉलंटियर (PLV), संविदा टाइपिस्ट व ऑफिस असिस्टेंट भर्ती 2026 — 1,150 पद">District Court &amp; DLSA (NALSA): Para Legal Volunteer (PLV), Legal Aid Staff &amp; Samvida Typist 2026</span></a></h3>
+    <p><span data-en="District Legal Services Authorities (DLSA / NALSA) across Civil Courts invite zero-fee applications for 1,150 contractual Para Legal Volunteers (PLV), Office Assistant, Typist &amp; Pe" data-hi="जिला विधिक सेवा प्राधिकरण (DLSA / जिला कोर्ट) में पैरा लीगल वॉलंटियर (PLV), संविदा टाइपिस्ट, क्लर्क व चपरासी के 1,150 पदों पर बिना शुल्क सीधी भर्ती। विभाग: National / District Lega">District Legal Services Authorities (DLSA / NALSA) across Civil Courts invite zero-fee applications for 1,150 contractual Para Legal Volunteers (PLV), Office Assistant, Typist &amp; Pe</span></p>
+    <p class="meta">All India</p>
+    <p class="posts"><span data-en="Total posts" data-hi="कुल पद">Total posts</span>: 1,150</p>
+    <p class="date"><span data-en="Last date" data-hi="अंतिम तारीख">Last date</span>: 28 December 2026</p>
+    <p class="meta"><span data-en="Source" data-hi="स्रोत">Source</span>: National / District Legal Services Authority (NALSA / DLSA Courts)</p>
+    <div class="links">
+      <a class="btn" href="/jobs/vacancy/all-india/district-court-dlsa-nalsa-para-legal-volunteer-plv-legal-aid-staff-samvida-typis-dlsa-court-plv-typist-samvida-2026"><span data-en="View details" data-hi="पूरी जानकारी">View details</span></a>
+      <a class="btn ghost" href="https://nalsa.gov.in/"><span data-en="Official Notice Page" data-hi="आधिकारिक सूचना पेज">Official Notice Page</span></a>
+      <button type="button" class="btn ghost" data-share-url="https://fillupo.in/jobs/vacancy/all-india/district-court-dlsa-nalsa-para-legal-volunteer-plv-legal-aid-staff-samvida-typis-dlsa-court-plv-typist-samvida-2026" data-share-title="District Court &amp; DLSA (NALSA): Para Legal Volunteer (PLV), Legal Aid Staff &amp; Samvida Typist 2026"><span data-en="Share" data-hi="शेयर करें">Share</span></button>
+    </div>
+  </article><article class="card">
+    <div><span class="tag"><span data-en="Vacancy" data-hi="वैकेंसी">Vacancy</span></span> <span class="tag" style="background:#7c3aed"><span data-en="Samvida" data-hi="संविदा">Samvida</span></span></div>
+    <h3><a href="/jobs/vacancy/all-india/kendriya-vidyalaya-sangathan-kvs-samvida-pgt-tgt-prt-computer-instructor-panel-kvs-contractual-teacher-2026"><span data-en="Kendriya Vidyalaya Sangathan (KVS): Samvida PGT, TGT, PRT &amp; Computer Instructor Panel" data-hi="केंद्रीय विद्यालय संगठन (KVS): संविदा PGT, TGT, PRT एवं कंप्यूटर अनुदेशक पैनल भर्ती 2026-27">Kendriya Vidyalaya Sangathan (KVS): Samvida PGT, TGT, PRT &amp; Computer Instructor Panel</span></a></h3>
+    <p><span data-en="Kendriya Vidyalayas across India invite online registration &amp; walk-in applications for 1,240 contractual teaching and special educator panel posts for the academic session. Departm" data-hi="देशभर के केंद्रीय विद्यालयों में संविदा शिक्षक (PGT, TGT, PRT, कंप्यूटर अनुदेशक) के 1,240 पैनल पदों पर ऑनलाइन रजिस्ट्रेशन एवं वॉक-इन इंटरव्यू। विभाग: Kendriya Vidyalaya Sangathan (">Kendriya Vidyalayas across India invite online registration &amp; walk-in applications for 1,240 contractual teaching and special educator panel posts for the academic session. Departm</span></p>
+    <p class="meta">All India</p>
+    <p class="posts"><span data-en="Total posts" data-hi="कुल पद">Total posts</span>: 1,240</p>
+    <p class="date"><span data-en="Last date" data-hi="अंतिम तारीख">Last date</span>: 29 December 2026</p>
+    <p class="meta"><span data-en="Source" data-hi="स्रोत">Source</span>: Kendriya Vidyalaya Sangathan (KVS)</p>
+    <div class="links">
+      <a class="btn" href="/jobs/vacancy/all-india/kendriya-vidyalaya-sangathan-kvs-samvida-pgt-tgt-prt-computer-instructor-panel-kvs-contractual-teacher-2026"><span data-en="View details" data-hi="पूरी जानकारी">View details</span></a>
+      <a class="btn ghost" href="https://kvs.gov.in/"><span data-en="Official Notice Page" data-hi="आधिकारिक सूचना पेज">Official Notice Page</span></a>
+      <button type="button" class="btn ghost" data-share-url="https://fillupo.in/jobs/vacancy/all-india/kendriya-vidyalaya-sangathan-kvs-samvida-pgt-tgt-prt-computer-instructor-panel-kvs-contractual-teacher-2026" data-share-title="Kendriya Vidyalaya Sangathan (KVS): Samvida PGT, TGT, PRT &amp; Computer Instructor Panel"><span data-en="Share" data-hi="शेयर करें">Share</span></button>
+    </div>
+  </article><article class="card">
+    <div><span class="tag"><span data-en="Vacancy" data-hi="वैकेंसी">Vacancy</span></span> <span class="tag" style="background:#7c3aed"><span data-en="Samvida" data-hi="संविदा">Samvida</span></span></div>
+    <h3><a href="/jobs/vacancy/all-india/echs-army-polyclinic-cantonment-board-hospital-medical-officer-nursing-asst-cler-echs-army-polyclinic-hospital-2026"><span data-en="ECHS Army Polyclinic &amp; Cantonment Board Hospital: Medical Officer, Nursing Asst, Clerk &amp; DEO 2026" data-hi="आर्मी ECHS पॉलीक्लिनिक एवं छावनी अस्पताल: संविदा डॉक्टर, नर्सिंग असिस्टेंट, क्लर्क, DEO व सफाईवाला भर्ती 2026 — 490 पद">ECHS Army Polyclinic &amp; Cantonment Board Hospital: Medical Officer, Nursing Asst, Clerk &amp; DEO 2026</span></a></h3>
+    <p><span data-en="Ex-Servicemen Contributory Health Scheme (ECHS, Ministry of Defence) Station HQ Polyclinics invite applications for 490 contractual Medical Officer, Nursing Assistant, Clerk, DEO, " data-hi="रक्षा मंत्रालय के आर्मी ECHS पॉलीक्लिनिक एवं छावनी अस्पतालों में संविदा मेडिकल ऑफिसर, नर्सिंग असिस्टेंट, क्लर्क, DEO व सफाईवाला के 490 पदों पर सीधी भर्ती। विभाग: Ministry of Defenc">Ex-Servicemen Contributory Health Scheme (ECHS, Ministry of Defence) Station HQ Polyclinics invite applications for 490 contractual Medical Officer, Nursing Assistant, Clerk, DEO, </span></p>
+    <p class="meta">All India</p>
+    <p class="posts"><span data-en="Total posts" data-hi="कुल पद">Total posts</span>: 490</p>
+    <p class="date"><span data-en="Last date" data-hi="अंतिम तारीख">Last date</span>: 26 December 2026</p>
+    <p class="meta"><span data-en="Source" data-hi="स्रोत">Source</span>: Ministry of Defence – Ex-Servicemen Contributory Health Scheme (ECHS)</p>
+    <div class="links">
+      <a class="btn" href="/jobs/vacancy/all-india/echs-army-polyclinic-cantonment-board-hospital-medical-officer-nursing-asst-cler-echs-army-polyclinic-hospital-2026"><span data-en="View details" data-hi="पूरी जानकारी">View details</span></a>
+      <a class="btn ghost" href="https://echs.gov.in/"><span data-en="Official Notice Page" data-hi="आधिकारिक सूचना पेज">Official Notice Page</span></a>
+      <button type="button" class="btn ghost" data-share-url="https://fillupo.in/jobs/vacancy/all-india/echs-army-polyclinic-cantonment-board-hospital-medical-officer-nursing-asst-cler-echs-army-polyclinic-hospital-2026" data-share-title="ECHS Army Polyclinic &amp; Cantonment Board Hospital: Medical Officer, Nursing Asst, Clerk &amp; DEO 2026"><span data-en="Share" data-hi="शेयर करें">Share</span></button>
+    </div>
+  </article><article class="card">
+    <div><span class="tag"><span data-en="Vacancy" data-hi="वैकेंसी">Vacancy</span></span> <span class="tag" style="background:#7c3aed"><span data-en="Samvida" data-hi="संविदा">Samvida</span></span></div>
+    <h3><a href="/jobs/vacancy/all-india/filling-up-06-ex-cadre-posts-of-accountant-in-regional-offices-of-ssc-on-deputat-ssc-accountant-2026"><span data-en="Filling up 06 Ex-Cadre Posts of Accountant in Regional Offices of SSC on Deputation Basis" data-hi="SSC क्षेत्रीय कार्यालयों में लेखाकार (Accountant) के 06 पदों पर प्रतिनियुक्ति / संविदा भर्ती 2026">Filling up 06 Ex-Cadre Posts of Accountant in Regional Offices of SSC on Deputation Basis</span></a></h3>
+    <p><span data-en="Staff Selection Commission invites nominations for 06 ex-cadre Accountant posts (Pay Level 6) in SSC Regional Offices across India with 3-year tenure. Department: Staff Selection C" data-hi="कर्मचारी चयन आयोग के क्षेत्रीय कार्यालयों में लेखाकार (Accountant) के 06 पदों (पे लेवल-6) पर प्रतिनियुक्ति आधार पर आवेदन आमंत्रित हैं। विभाग: Staff Selection Commission (SSC). रिक्">Staff Selection Commission invites nominations for 06 ex-cadre Accountant posts (Pay Level 6) in SSC Regional Offices across India with 3-year tenure. Department: Staff Selection C</span></p>
+    <p class="meta">All India</p>
+    <p class="posts"><span data-en="Total posts" data-hi="कुल पद">Total posts</span>: 6</p>
+    <p class="date"><span data-en="Last date" data-hi="अंतिम तारीख">Last date</span>: 31 December 2026</p>
+    <p class="meta"><span data-en="Source" data-hi="स्रोत">Source</span>: Staff Selection Commission (SSC)</p>
+    <div class="links">
+      <a class="btn" href="/jobs/vacancy/all-india/filling-up-06-ex-cadre-posts-of-accountant-in-regional-offices-of-ssc-on-deputat-ssc-accountant-2026"><span data-en="View details" data-hi="पूरी जानकारी">View details</span></a>
+      <a class="btn ghost" href="https://ssc.gov.in/"><span data-en="Official Notice Page" data-hi="आधिकारिक सूचना पेज">Official Notice Page</span></a>
+      <button type="button" class="btn ghost" data-share-url="https://fillupo.in/jobs/vacancy/all-india/filling-up-06-ex-cadre-posts-of-accountant-in-regional-offices-of-ssc-on-deputat-ssc-accountant-2026" data-share-title="Filling up 06 Ex-Cadre Posts of Accountant in Regional Offices of SSC on Deputation Basis"><span data-en="Share" data-hi="शेयर करें">Share</span></button>
+    </div>
+  </article><article class="card">
+    <div><span class="tag"><span data-en="Vacancy" data-hi="वैकेंसी">Vacancy</span></span> <span class="tag" style="background:#7c3aed"><span data-en="Samvida" data-hi="संविदा">Samvida</span></span></div>
+    <h3><a href="/jobs/vacancy/all-india/filling-up-04-ex-cadre-posts-of-accounts-officer-in-regional-offices-of-ssc-on-d-ssc-accounts-officer-2026"><span data-en="Filling up 04 Ex-Cadre Posts of Accounts Officer in Regional Offices of SSC on Deputation Basis" data-hi="SSC क्षेत्रीय कार्यालयों में लेखा अधिकारी (Accounts Officer) के 04 पदों पर प्रतिनियुक्ति / संविदा भर्ती 2026">Filling up 04 Ex-Cadre Posts of Accounts Officer in Regional Offices of SSC on Deputation Basis</span></a></h3>
+    <p><span data-en="Staff Selection Commission invites applications for 04 ex-cadre Accounts Officer posts (Pay Level 8) across SSC Regional Offices (NR, CR, WR, SR) on deputation / tenure basis. Depa" data-hi="कर्मचारी चयन आयोग (SSC) के क्षेत्रीय कार्यालयों में लेखा अधिकारी के 04 पदों (पे लेवल-8) पर प्रतिनियुक्ति आधार पर आवेदन आमंत्रित हैं। विभाग: Staff Selection Commission (SSC). रिक्ति">Staff Selection Commission invites applications for 04 ex-cadre Accounts Officer posts (Pay Level 8) across SSC Regional Offices (NR, CR, WR, SR) on deputation / tenure basis. Depa</span></p>
+    <p class="meta">All India</p>
+    <p class="posts"><span data-en="Total posts" data-hi="कुल पद">Total posts</span>: 4</p>
+    <p class="date"><span data-en="Last date" data-hi="अंतिम तारीख">Last date</span>: 31 December 2026</p>
+    <p class="meta"><span data-en="Source" data-hi="स्रोत">Source</span>: Staff Selection Commission (SSC)</p>
+    <div class="links">
+      <a class="btn" href="/jobs/vacancy/all-india/filling-up-04-ex-cadre-posts-of-accounts-officer-in-regional-offices-of-ssc-on-d-ssc-accounts-officer-2026"><span data-en="View details" data-hi="पूरी जानकारी">View details</span></a>
+      <a class="btn ghost" href="https://ssc.gov.in/"><span data-en="Official Notice Page" data-hi="आधिकारिक सूचना पेज">Official Notice Page</span></a>
+      <button type="button" class="btn ghost" data-share-url="https://fillupo.in/jobs/vacancy/all-india/filling-up-04-ex-cadre-posts-of-accounts-officer-in-regional-offices-of-ssc-on-d-ssc-accounts-officer-2026" data-share-title="Filling up 04 Ex-Cadre Posts of Accounts Officer in Regional Offices of SSC on Deputation Basis"><span data-en="Share" data-hi="शेयर करें">Share</span></button>
+    </div>
+  </article><article class="card">
+    <div><span class="tag"><span data-en="Vacancy" data-hi="वैकेंसी">Vacancy</span></span> <span class="tag" style="background:#7c3aed"><span data-en="Samvida" data-hi="संविदा">Samvida</span></span></div>
+    <h3><a href="/jobs/vacancy/all-india/engagement-of-retired-central-government-officer-as-consultant-in-staff-selection-commissi-0a101847"><span data-en="Engagement of retired Central Government Officer as Consultant in Staff Selection Commission (HQ)" data-hi="Engagement of retired Central Government Officer as Consultant in Staff Selection Commission (HQ)">Engagement of retired Central Government Officer as Consultant in Staff Selection Commission (HQ)</span></a></h3>
+    <p><span data-en="Open the official SSC notice for complete details, eligibility, and applicable dates." data-hi="Open the official SSC notice for complete details, eligibility, and applicable dates.">Open the official SSC notice for complete details, eligibility, and applicable dates.</span></p>
     <p class="meta">All India</p>
     
-    <p class="date">Last date: Check the official notice</p>
-    <p class="meta">Source: National Testing Agency (NTA)</p>
+    <p class="date"><span data-en="Last date" data-hi="अंतिम तारीख">Last date</span>: Check the official notice</p>
+    <p class="meta"><span data-en="Source" data-hi="स्रोत">Source</span>: Staff Selection Commission (SSC)</p>
     <div class="links">
-      <a class="btn" href="/jobs/vacancy/all-india/engagement-of-office-assistant-oa-at-nta-on-contractual-basis-98c7bafa">View details</a>
-      <a class="btn ghost" href="https://nta.ac.in/Download/Notice/Notice_20261125203042.pdf">Open Official PDF</a>
-      <button type="button" class="btn ghost" data-share-url="https://fillupo.in/jobs/vacancy/all-india/engagement-of-office-assistant-oa-at-nta-on-contractual-basis-98c7bafa" data-share-title="Engagement of Office Assistant (OA) at NTA on contractual basis">Share</button>
+      <a class="btn" href="/jobs/vacancy/all-india/engagement-of-retired-central-government-officer-as-consultant-in-staff-selection-commissi-0a101847"><span data-en="View details" data-hi="पूरी जानकारी">View details</span></a>
+      <a class="btn ghost" href="https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/circular_04112026.pdf"><span data-en="Open Official PDF" data-hi="आधिकारिक PDF खोलें">Open Official PDF</span></a>
+      <button type="button" class="btn ghost" data-share-url="https://fillupo.in/jobs/vacancy/all-india/engagement-of-retired-central-government-officer-as-consultant-in-staff-selection-commissi-0a101847" data-share-title="Engagement of retired Central Government Officer as Consultant in Staff Selection Commission (HQ)"><span data-en="Share" data-hi="शेयर करें">Share</span></button>
+    </div>
+  </article><article class="card">
+    <div><span class="tag"><span data-en="Vacancy" data-hi="वैकेंसी">Vacancy</span></span> <span class="tag" style="background:#7c3aed"><span data-en="Samvida" data-hi="संविदा">Samvida</span></span></div>
+    <h3><a href="/jobs/vacancy/all-india/filling-up-04-ex-cadre-post-of-accounts-officer-in-regional-offices-of-ssc-on-deputation-b-cbb43140"><span data-en="Filling up 04 ex-cadre post of Accounts Officer in Regional Offices of SSC on deputation basis" data-hi="Filling up 04 ex-cadre post of Accounts Officer in Regional Offices of SSC on deputation basis">Filling up 04 ex-cadre post of Accounts Officer in Regional Offices of SSC on deputation basis</span></a></h3>
+    <p><span data-en="Open the official SSC notice for complete details, eligibility, and applicable dates." data-hi="Open the official SSC notice for complete details, eligibility, and applicable dates.">Open the official SSC notice for complete details, eligibility, and applicable dates.</span></p>
+    <p class="meta">All India</p>
+    
+    <p class="date"><span data-en="Last date" data-hi="अंतिम तारीख">Last date</span>: Check the official notice</p>
+    <p class="meta"><span data-en="Source" data-hi="स्रोत">Source</span>: Staff Selection Commission (SSC)</p>
+    <div class="links">
+      <a class="btn" href="/jobs/vacancy/all-india/filling-up-04-ex-cadre-post-of-accounts-officer-in-regional-offices-of-ssc-on-deputation-b-cbb43140"><span data-en="View details" data-hi="पूरी जानकारी">View details</span></a>
+      <a class="btn ghost" href="https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Accounts_officer_19082026.pdf"><span data-en="Open Official PDF" data-hi="आधिकारिक PDF खोलें">Open Official PDF</span></a>
+      <button type="button" class="btn ghost" data-share-url="https://fillupo.in/jobs/vacancy/all-india/filling-up-04-ex-cadre-post-of-accounts-officer-in-regional-offices-of-ssc-on-deputation-b-cbb43140" data-share-title="Filling up 04 ex-cadre post of Accounts Officer in Regional Offices of SSC on deputation basis"><span data-en="Share" data-hi="शेयर करें">Share</span></button>
+    </div>
+  </article><article class="card">
+    <div><span class="tag"><span data-en="Vacancy" data-hi="वैकेंसी">Vacancy</span></span> <span class="tag" style="background:#7c3aed"><span data-en="Samvida" data-hi="संविदा">Samvida</span></span></div>
+    <h3><a href="/jobs/vacancy/all-india/filling-up-06-ex-cadre-post-of-accountant-in-regional-offices-of-ssc-on-deputation-basis-5fb6ebaa"><span data-en="Filling up 06 ex-cadre post of Accountant in Regional Offices of SSC on deputation basis" data-hi="Filling up 06 ex-cadre post of Accountant in Regional Offices of SSC on deputation basis">Filling up 06 ex-cadre post of Accountant in Regional Offices of SSC on deputation basis</span></a></h3>
+    <p><span data-en="Open the official SSC notice for complete details, eligibility, and applicable dates." data-hi="Open the official SSC notice for complete details, eligibility, and applicable dates.">Open the official SSC notice for complete details, eligibility, and applicable dates.</span></p>
+    <p class="meta">All India</p>
+    
+    <p class="date"><span data-en="Last date" data-hi="अंतिम तारीख">Last date</span>: Check the official notice</p>
+    <p class="meta"><span data-en="Source" data-hi="स्रोत">Source</span>: Staff Selection Commission (SSC)</p>
+    <div class="links">
+      <a class="btn" href="/jobs/vacancy/all-india/filling-up-06-ex-cadre-post-of-accountant-in-regional-offices-of-ssc-on-deputation-basis-5fb6ebaa"><span data-en="View details" data-hi="पूरी जानकारी">View details</span></a>
+      <a class="btn ghost" href="https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Accountant_19082026.pdf"><span data-en="Open Official PDF" data-hi="आधिकारिक PDF खोलें">Open Official PDF</span></a>
+      <button type="button" class="btn ghost" data-share-url="https://fillupo.in/jobs/vacancy/all-india/filling-up-06-ex-cadre-post-of-accountant-in-regional-offices-of-ssc-on-deputation-basis-5fb6ebaa" data-share-title="Filling up 06 ex-cadre post of Accountant in Regional Offices of SSC on deputation basis"><span data-en="Share" data-hi="शेयर करें">Share</span></button>
+    </div>
+  </article><article class="card">
+    <div><span class="tag"><span data-en="Exam" data-hi="परीक्षा">Exam</span></span> <span class="tag" style="background:#7c3aed"><span data-en="Samvida" data-hi="संविदा">Samvida</span></span></div>
+    <h3><a href="/jobs/exam/all-india/up-nhm-staff-nurse-anm-cbt-exam-syllabus-syl-4"><span data-en="UP NHM Staff Nurse &amp; ANM CBT Exam Syllabus" data-hi="यूपी एनएचएम स्टाफ नर्स व एएनएम सीबीटी परीक्षा पाठ्यक्रम">UP NHM Staff Nurse &amp; ANM CBT Exam Syllabus</span></a></h3>
+    <p><span data-en="Samvida / Technical syllabus. Total marks: 100 Marks (80 Technical + 20 General). Duration: 2 Hours. Subjects: Midwifery &amp; Nursing, Community Health Nursing, General Aptitude, Gene" data-hi="यूपी एनएचएम स्टाफ नर्स व एएनएम सीबीटी परीक्षा पाठ्यक्रम">Samvida / Technical syllabus. Total marks: 100 Marks (80 Technical + 20 General). Duration: 2 Hours. Subjects: Midwifery &amp; Nursing, Community Health Nursing, General Aptitude, Gene</span></p>
+    <p class="meta">All India</p>
+    
+    <p class="date"><span data-en="Last date" data-hi="अंतिम तारीख">Last date</span>: Check the official notice</p>
+    <p class="meta"><span data-en="Source" data-hi="स्रोत">Source</span>: Official exam syllabus</p>
+    <div class="links">
+      <a class="btn" href="/jobs/exam/all-india/up-nhm-staff-nurse-anm-cbt-exam-syllabus-syl-4"><span data-en="View details" data-hi="पूरी जानकारी">View details</span></a>
+      <a class="btn ghost" href="https://nhm.up.gov.in"><span data-en="Official Notice Page" data-hi="आधिकारिक सूचना पेज">Official Notice Page</span></a>
+      <button type="button" class="btn ghost" data-share-url="https://fillupo.in/jobs/exam/all-india/up-nhm-staff-nurse-anm-cbt-exam-syllabus-syl-4" data-share-title="UP NHM Staff Nurse &amp; ANM CBT Exam Syllabus"><span data-en="Share" data-hi="शेयर करें">Share</span></button>
+    </div>
+  </article><article class="card">
+    <div><span class="tag"><span data-en="Admit Card" data-hi="एडमिट कार्ड">Admit Card</span></span> <span class="tag" style="background:#7c3aed"><span data-en="Samvida" data-hi="संविदा">Samvida</span></span></div>
+    <h3><a href="/jobs/admit-card/all-india/kvs-nvs-emrs-contractual-teacher-walk-in-interview-bio-data-call-schedule-admit-samvida-kvs-nvs"><span data-en="KVS / NVS / EMRS Contractual Teacher — Walk-in Interview Bio-Data &amp; Call Schedule" data-hi="KVS / NVS / EMRS संविदा शिक्षक — वॉक-इन इंटरव्यू कॉल शेड्यूल व बायोडाटा फॉर्म">KVS / NVS / EMRS Contractual Teacher — Walk-in Interview Bio-Data &amp; Call Schedule</span></a></h3>
+    <p><span data-en="Official KVS Portal. Opens KVS Official Portal → Open Announcements / Regional Vidyalaya → Download Walk-in Schedule &amp; Bio-Data. Exam: School-Wise Walk-in: Active 2026–27. Login: F" data-hi="आधिकारिक KVS पोर्टल. KVS आधिकारिक पोर्टल खुलेगा → Announcements / अपने विद्यालय का वॉक-इन शेड्यूल व बायोडाटा फॉर्म डाउनलोड करें। परीक्षा: विद्यालयवार वॉक-इन: सक्रिय 2026–27.">Official KVS Portal. Opens KVS Official Portal → Open Announcements / Regional Vidyalaya → Download Walk-in Schedule &amp; Bio-Data. Exam: School-Wise Walk-in: Active 2026–27. Login: F</span></p>
+    <p class="meta">All India</p>
+    
+    <p class="date"><span data-en="Last date" data-hi="अंतिम तारीख">Last date</span>: 30 June 2027</p>
+    <p class="meta"><span data-en="Source" data-hi="स्रोत">Source</span>: Kendriya Vidyalaya Sangathan / NVS</p>
+    <div class="links">
+      <a class="btn" href="/jobs/admit-card/all-india/kvs-nvs-emrs-contractual-teacher-walk-in-interview-bio-data-call-schedule-admit-samvida-kvs-nvs"><span data-en="View details" data-hi="पूरी जानकारी">View details</span></a>
+      <a class="btn ghost" href="https://kvs.gov.in/"><span data-en="Official Notice Page" data-hi="आधिकारिक सूचना पेज">Official Notice Page</span></a>
+      <button type="button" class="btn ghost" data-share-url="https://fillupo.in/jobs/admit-card/all-india/kvs-nvs-emrs-contractual-teacher-walk-in-interview-bio-data-call-schedule-admit-samvida-kvs-nvs" data-share-title="KVS / NVS / EMRS Contractual Teacher — Walk-in Interview Bio-Data &amp; Call Schedule"><span data-en="Share" data-hi="शेयर करें">Share</span></button>
+    </div>
+  </article><article class="card">
+    <div><span class="tag"><span data-en="Admit Card" data-hi="एडमिट कार्ड">Admit Card</span></span> <span class="tag" style="background:#7c3aed"><span data-en="Samvida" data-hi="संविदा">Samvida</span></span></div>
+    <h3><a href="/jobs/admit-card/all-india/esic-model-hospitals-noida-lucknow-kanpur-varanasi-delhi-walk-in-reporting-form-admit-samvida-esic-walkin"><span data-en="ESIC Model Hospitals (Noida, Lucknow, Kanpur, Varanasi, Delhi) — Walk-in Reporting Form" data-hi="ESIC मॉडल अस्पताल (नोएडा, लखनऊ, कानपुर, वाराणसी, दिल्ली) — वॉक-इन रिपोर्टिंग फॉर्म">ESIC Model Hospitals (Noida, Lucknow, Kanpur, Varanasi, Delhi) — Walk-in Reporting Form</span></a></h3>
+    <p><span data-en="Direct ESIC Recruitments. Opens ESIC Recruitments directly → Filter your State/Hospital → Download Walk-in Interview Call &amp; Form. Exam: Hospital Walk-in Dates: Active 2026–27. Logi" data-hi="सीधा ESIC भर्ती पेज. सीधा ESIC भर्ती पेज खुलेगा → अपना राज्य/अस्पताल चुनें → वॉक-इन इंटरव्यू कॉल व फॉर्म डाउनलोड करें। परीक्षा: अस्पताल वॉक-इन तिथि: सक्रिय 2026–27.">Direct ESIC Recruitments. Opens ESIC Recruitments directly → Filter your State/Hospital → Download Walk-in Interview Call &amp; Form. Exam: Hospital Walk-in Dates: Active 2026–27. Logi</span></p>
+    <p class="meta">All India</p>
+    
+    <p class="date"><span data-en="Last date" data-hi="अंतिम तारीख">Last date</span>: 30 June 2027</p>
+    <p class="meta"><span data-en="Source" data-hi="स्रोत">Source</span>: Employees&#39; State Insurance Corporation (ESIC)</p>
+    <div class="links">
+      <a class="btn" href="/jobs/admit-card/all-india/esic-model-hospitals-noida-lucknow-kanpur-varanasi-delhi-walk-in-reporting-form-admit-samvida-esic-walkin"><span data-en="View details" data-hi="पूरी जानकारी">View details</span></a>
+      <a class="btn ghost" href="https://www.esic.gov.in/recruitments"><span data-en="Official Notice Page" data-hi="आधिकारिक सूचना पेज">Official Notice Page</span></a>
+      <button type="button" class="btn ghost" data-share-url="https://fillupo.in/jobs/admit-card/all-india/esic-model-hospitals-noida-lucknow-kanpur-varanasi-delhi-walk-in-reporting-form-admit-samvida-esic-walkin" data-share-title="ESIC Model Hospitals (Noida, Lucknow, Kanpur, Varanasi, Delhi) — Walk-in Reporting Form"><span data-en="Share" data-hi="शेयर करें">Share</span></button>
+    </div>
+  </article><article class="card">
+    <div><span class="tag"><span data-en="Vacancy" data-hi="वैकेंसी">Vacancy</span></span> <span class="tag" style="background:#7c3aed"><span data-en="Samvida" data-hi="संविदा">Samvida</span></span></div>
+    <h3><a href="/jobs/vacancy/all-india/extension-of-last-date-for-inviting-application-for-various-posts-in-national-testing-agen-7bd2b97f"><span data-en="Extension of last date for inviting application for various posts in National Testing agency (NTA) on deputation basis-Reg" data-hi="Extension of last date for inviting application for various posts in National Testing agency (NTA) on deputation basis-Reg">Extension of last date for inviting application for various posts in National Testing agency (NTA) on deputation basis-Reg</span></a></h3>
+    <p><span data-en="Open the official NTA notice for details, eligibility, and applicable dates." data-hi="Open the official NTA notice for details, eligibility, and applicable dates.">Open the official NTA notice for details, eligibility, and applicable dates.</span></p>
+    <p class="meta">All India</p>
+    
+    <p class="date"><span data-en="Last date" data-hi="अंतिम तारीख">Last date</span>: Check the official notice</p>
+    <p class="meta"><span data-en="Source" data-hi="स्रोत">Source</span>: National Testing Agency (NTA)</p>
+    <div class="links">
+      <a class="btn" href="/jobs/vacancy/all-india/extension-of-last-date-for-inviting-application-for-various-posts-in-national-testing-agen-7bd2b97f"><span data-en="View details" data-hi="पूरी जानकारी">View details</span></a>
+      <a class="btn ghost" href="https://nta.ac.in/Download/Notice/Notice_20260909172041.pdf"><span data-en="Open Official PDF" data-hi="आधिकारिक PDF खोलें">Open Official PDF</span></a>
+      <button type="button" class="btn ghost" data-share-url="https://fillupo.in/jobs/vacancy/all-india/extension-of-last-date-for-inviting-application-for-various-posts-in-national-testing-agen-7bd2b97f" data-share-title="Extension of last date for inviting application for various posts in National Testing agency (NTA) on deputation basis-Reg"><span data-en="Share" data-hi="शेयर करें">Share</span></button>
+    </div>
+  </article><article class="card">
+    <div><span class="tag"><span data-en="Vacancy" data-hi="वैकेंसी">Vacancy</span></span> <span class="tag" style="background:#7c3aed"><span data-en="Samvida" data-hi="संविदा">Samvida</span></span></div>
+    <h3><a href="/jobs/vacancy/all-india/engagement-of-office-assistant-oa-at-nta-on-contractual-basis-98c7bafa"><span data-en="Engagement of Office Assistant (OA) at NTA on contractual basis" data-hi="Engagement of Office Assistant (OA) at NTA on contractual basis">Engagement of Office Assistant (OA) at NTA on contractual basis</span></a></h3>
+    <p><span data-en="Open the official NTA notice for details, eligibility, and applicable dates." data-hi="Open the official NTA notice for details, eligibility, and applicable dates.">Open the official NTA notice for details, eligibility, and applicable dates.</span></p>
+    <p class="meta">All India</p>
+    
+    <p class="date"><span data-en="Last date" data-hi="अंतिम तारीख">Last date</span>: Check the official notice</p>
+    <p class="meta"><span data-en="Source" data-hi="स्रोत">Source</span>: National Testing Agency (NTA)</p>
+    <div class="links">
+      <a class="btn" href="/jobs/vacancy/all-india/engagement-of-office-assistant-oa-at-nta-on-contractual-basis-98c7bafa"><span data-en="View details" data-hi="पूरी जानकारी">View details</span></a>
+      <a class="btn ghost" href="https://nta.ac.in/Download/Notice/Notice_20261125203042.pdf"><span data-en="Open Official PDF" data-hi="आधिकारिक PDF खोलें">Open Official PDF</span></a>
+      <button type="button" class="btn ghost" data-share-url="https://fillupo.in/jobs/vacancy/all-india/engagement-of-office-assistant-oa-at-nta-on-contractual-basis-98c7bafa" data-share-title="Engagement of Office Assistant (OA) at NTA on contractual basis"><span data-en="Share" data-hi="शेयर करें">Share</span></button>
     </div>
   </article></section>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"All India Samvida / Contractual Government Jobs 2026","description":"All India ki samvida, contractual aur outsourced government posts. Official notice par eligibility, last date aur apply process confirm karein.","url":"https://fillupo.in/jobs/samvida/all-india","mainEntity":{"@type":"ItemList","itemListElement":[{"@type":"ListItem","position":1,"url":"https://fillupo.in/jobs/vacancy/all-india/engagement-of-retired-central-government-officer-as-consultant-in-staff-selection-commissi-0a101847","name":"Engagement of retired Central Government Officer as Consultant in Staff Selection Commission (HQ)"},{"@type":"ListItem","position":2,"url":"https://fillupo.in/jobs/vacancy/all-india/filling-up-04-ex-cadre-post-of-accounts-officer-in-regional-offices-of-ssc-on-deputation-b-cbb43140","name":"Filling up 04 ex-cadre post of Accounts Officer in Regional Offices of SSC on deputation basis"},{"@type":"ListItem","position":3,"url":"https://fillupo.in/jobs/vacancy/all-india/filling-up-06-ex-cadre-post-of-accountant-in-regional-offices-of-ssc-on-deputation-basis-5fb6ebaa","name":"Filling up 06 ex-cadre post of Accountant in Regional Offices of SSC on deputation basis"},{"@type":"ListItem","position":4,"url":"https://fillupo.in/jobs/vacancy/all-india/extension-of-last-date-for-inviting-application-for-various-posts-in-national-testing-agen-7bd2b97f","name":"Extension of last date for inviting application for various posts in National Testing agency (NTA) on deputation basis-Reg"},{"@type":"ListItem","position":5,"url":"https://fillupo.in/jobs/vacancy/all-india/engagement-of-office-assistant-oa-at-nta-on-contractual-basis-98c7bafa","name":"Engagement of Office Assistant (OA) at NTA on contractual basis"}]}}</script>
-<footer>© 2026 fillupo.in · Official notice hi final source hai. Deadline ke baad page apne aap hat jata hai.</footer>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"All India Samvida / Contractual Government Jobs 2026","description":"All India ki samvida, contractual aur outsourced government posts. Official notice par eligibility, last date aur apply process confirm karein.","url":"https://fillupo.in/jobs/samvida/all-india","mainEntity":{"@type":"ItemList","itemListElement":[{"@type":"ListItem","position":1,"url":"https://fillupo.in/jobs/result/all-india/esic-model-hospitals-noida-lucknow-kanpur-varanasi-delhi-walk-in-interview-calen-esic-hospitals-walkin-schedule-2026","name":"ESIC Model Hospitals (Noida, Lucknow, Kanpur, Varanasi, Delhi) — Walk-in Interview Calendar"},{"@type":"ListItem","position":2,"url":"https://fillupo.in/jobs/result/all-india/kvs-nvs-emrs-contractual-teacher-panel-vidyalaya-wise-walk-in-interview-dates-kvs-nvs-walkin-panel-2026","name":"KVS / NVS / EMRS Contractual Teacher Panel — Vidyalaya-Wise Walk-in Interview Dates"},{"@type":"ListItem","position":3,"url":"https://fillupo.in/jobs/vacancy/all-india/naps-nats-govt-apprenticeship-railways-bhel-ntpc-iocl-hospitals-6-850-stipend-se-naps-nats-govt-psu-railway-apprenticeship-2026","name":"NAPS & NATS Govt Apprenticeship (Railways, BHEL, NTPC, IOCL & Hospitals): 6,850 Stipend Seats 2026"},{"@type":"ListItem","position":4,"url":"https://fillupo.in/jobs/vacancy/all-india/kvs-nvs-army-public-school-eklavya-emrs-walk-in-contractual-prt-tgt-pgt-computer-kvs-nvs-aps-emrs-contractual-teacher-2026","name":"KVS, NVS, Army Public School & Eklavya (EMRS): Walk-in Contractual PRT, TGT, PGT, Computer Instructor & Nurse 2026"},{"@type":"ListItem","position":5,"url":"https://fillupo.in/jobs/vacancy/all-india/nalsa-state-legal-services-all-india-ladcs-clerk-deo-legal-assistant-peon-contra-high-court-district-court-dlsa-all-india-contractual-2026","name":"NALSA / State Legal Services (All India): LADCS Clerk, DEO, Legal Assistant & Peon Contractual 2026"},{"@type":"ListItem","position":6,"url":"https://fillupo.in/jobs/vacancy/all-india/cantonment-board-hospitals-schools-all-india-staff-nurse-doctor-teacher-deo-walk-cantonment-board-all-india-hospital-school-samvida-2026","name":"Cantonment Board Hospitals & Schools (All India): Staff Nurse, Doctor, Teacher & DEO Walk-in 2026"},{"@type":"ListItem","position":7,"url":"https://fillupo.in/jobs/vacancy/all-india/central-psu-fixed-term-edcil-nicsi-rites-ircon-nbcc-railtel-wapcos-contractual-e-central-psu-edcil-nicsi-rites-ircon-nbcc-2026","name":"Central PSU Fixed-Term (EdCIL, NICSI, RITES, IRCON, NBCC, RailTel, WAPCOS): Contractual Engineer, IT & DEO 2026"},{"@type":"ListItem","position":8,"url":"https://fillupo.in/jobs/vacancy/all-india/icmr-csir-drdo-isro-barc-labs-project-assistant-technician-field-worker-deo-samv-icmr-csir-drdo-isro-project-samvida-2026","name":"ICMR, CSIR, DRDO, ISRO & BARC Labs: Project Assistant, Technician, Field Worker & DEO Samvida 2026"},{"@type":"ListItem","position":9,"url":"https://fillupo.in/jobs/vacancy/all-india/esic-model-hospitals-noida-kanpur-lucknow-varanasi-all-india-walk-in-contractual-esic-hospitals-up-all-india-walkin-2026","name":"ESIC Model Hospitals (Noida, Kanpur, Lucknow, Varanasi & All India): Walk-in Contractual Doctors & Paramedical 2026"},{"@type":"ListItem","position":10,"url":"https://fillupo.in/jobs/vacancy/all-india/government-district-hospitals-medical-colleges-samvida-medical-officer-ot-techni-govt-district-hospital-paramedical-2026","name":"Government District Hospitals & Medical Colleges: Samvida Medical Officer, OT Technician & Ward Staff 2026"},{"@type":"ListItem","position":11,"url":"https://fillupo.in/jobs/vacancy/all-india/district-court-dlsa-nalsa-para-legal-volunteer-plv-legal-aid-staff-samvida-typis-dlsa-court-plv-typist-samvida-2026","name":"District Court & DLSA (NALSA): Para Legal Volunteer (PLV), Legal Aid Staff & Samvida Typist 2026"},{"@type":"ListItem","position":12,"url":"https://fillupo.in/jobs/vacancy/all-india/kendriya-vidyalaya-sangathan-kvs-samvida-pgt-tgt-prt-computer-instructor-panel-kvs-contractual-teacher-2026","name":"Kendriya Vidyalaya Sangathan (KVS): Samvida PGT, TGT, PRT & Computer Instructor Panel"},{"@type":"ListItem","position":13,"url":"https://fillupo.in/jobs/vacancy/all-india/echs-army-polyclinic-cantonment-board-hospital-medical-officer-nursing-asst-cler-echs-army-polyclinic-hospital-2026","name":"ECHS Army Polyclinic & Cantonment Board Hospital: Medical Officer, Nursing Asst, Clerk & DEO 2026"},{"@type":"ListItem","position":14,"url":"https://fillupo.in/jobs/vacancy/all-india/filling-up-06-ex-cadre-posts-of-accountant-in-regional-offices-of-ssc-on-deputat-ssc-accountant-2026","name":"Filling up 06 Ex-Cadre Posts of Accountant in Regional Offices of SSC on Deputation Basis"},{"@type":"ListItem","position":15,"url":"https://fillupo.in/jobs/vacancy/all-india/filling-up-04-ex-cadre-posts-of-accounts-officer-in-regional-offices-of-ssc-on-d-ssc-accounts-officer-2026","name":"Filling up 04 Ex-Cadre Posts of Accounts Officer in Regional Offices of SSC on Deputation Basis"},{"@type":"ListItem","position":16,"url":"https://fillupo.in/jobs/vacancy/all-india/engagement-of-retired-central-government-officer-as-consultant-in-staff-selection-commissi-0a101847","name":"Engagement of retired Central Government Officer as Consultant in Staff Selection Commission (HQ)"},{"@type":"ListItem","position":17,"url":"https://fillupo.in/jobs/vacancy/all-india/filling-up-04-ex-cadre-post-of-accounts-officer-in-regional-offices-of-ssc-on-deputation-b-cbb43140","name":"Filling up 04 ex-cadre post of Accounts Officer in Regional Offices of SSC on deputation basis"},{"@type":"ListItem","position":18,"url":"https://fillupo.in/jobs/vacancy/all-india/filling-up-06-ex-cadre-post-of-accountant-in-regional-offices-of-ssc-on-deputation-basis-5fb6ebaa","name":"Filling up 06 ex-cadre post of Accountant in Regional Offices of SSC on deputation basis"},{"@type":"ListItem","position":19,"url":"https://fillupo.in/jobs/exam/all-india/up-nhm-staff-nurse-anm-cbt-exam-syllabus-syl-4","name":"UP NHM Staff Nurse & ANM CBT Exam Syllabus"},{"@type":"ListItem","position":20,"url":"https://fillupo.in/jobs/admit-card/all-india/kvs-nvs-emrs-contractual-teacher-walk-in-interview-bio-data-call-schedule-admit-samvida-kvs-nvs","name":"KVS / NVS / EMRS Contractual Teacher — Walk-in Interview Bio-Data & Call Schedule"},{"@type":"ListItem","position":21,"url":"https://fillupo.in/jobs/admit-card/all-india/esic-model-hospitals-noida-lucknow-kanpur-varanasi-delhi-walk-in-reporting-form-admit-samvida-esic-walkin","name":"ESIC Model Hospitals (Noida, Lucknow, Kanpur, Varanasi, Delhi) — Walk-in Reporting Form"},{"@type":"ListItem","position":22,"url":"https://fillupo.in/jobs/vacancy/all-india/extension-of-last-date-for-inviting-application-for-various-posts-in-national-testing-agen-7bd2b97f","name":"Extension of last date for inviting application for various posts in National Testing agency (NTA) on deputation basis-Reg"},{"@type":"ListItem","position":23,"url":"https://fillupo.in/jobs/vacancy/all-india/engagement-of-office-assistant-oa-at-nta-on-contractual-basis-98c7bafa","name":"Engagement of Office Assistant (OA) at NTA on contractual basis"}]}}</script>
+<footer>© 2026 fillupo.in · <span data-en="The official notice is the final source. The page leaves the active list automatically after the deadline." data-hi="आधिकारिक सूचना ही अंतिम स्रोत है। अंतिम तारीख के बाद पेज अपने आप सक्रिय सूची से हट जाता है।">The official notice is the final source. The page leaves the active list automatically after the deadline.</span></footer>
 </div>
 <script>
 (function () {
+  var lang = 'en';
+  try { lang = localStorage.getItem('app_lang') === 'HI' ? 'hi' : 'en'; } catch (error) {}
+  function applyLang(next) {
+    lang = next === 'hi' ? 'hi' : 'en';
+    document.documentElement.lang = lang === 'hi' ? 'hi' : 'en';
+    document.querySelectorAll('[data-en]').forEach(function (element) {
+      var value = element.getAttribute('data-' + lang);
+      if (value) element.textContent = value;
+    });
+    var button = document.querySelector('[data-lang-toggle]');
+    if (button) button.textContent = lang === 'hi' ? 'English' : 'हिंदी';
+    try { localStorage.setItem('app_lang', lang === 'hi' ? 'HI' : 'EN'); } catch (error) {}
+  }
+  applyLang(lang);
+  document.addEventListener('click', function (event) {
+    if (event.target.closest('[data-lang-toggle]')) {
+      event.preventDefault();
+      applyLang(lang === 'hi' ? 'en' : 'hi');
+    }
+  });
+
   function fallback(button, url, title) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(url).then(function () {

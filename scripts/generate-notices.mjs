@@ -15,12 +15,12 @@ import path from 'node:path';
 import { extractPdfNoticeFacts, NOTICE_FACTS_VERSION } from '../shared/noticeFacts.mjs';
 
 export const NOTICE_CATEGORIES = [
-  { key: 'job', slug: 'vacancy', title: 'Vacancy / Sarkari Naukri', short: 'Vacancy' },
-  { key: 'result', slug: 'result', title: 'Sarkari Result', short: 'Result' },
-  { key: 'admit-card', slug: 'admit-card', title: 'Admit Card', short: 'Admit Card' },
-  { key: 'exam', slug: 'exam', title: 'Exam', short: 'Exam' },
-  { key: 'admission', slug: 'admission', title: 'Admission', short: 'Admission' },
-  { key: 'scholarship', slug: 'scholarship', title: 'Scholarship', short: 'Scholarship' }
+  { key: 'job', slug: 'vacancy', title: 'Vacancy / Sarkari Naukri', titleHi: 'वैकेंसी / सरकारी नौकरी', short: 'Vacancy', shortHi: 'वैकेंसी' },
+  { key: 'result', slug: 'result', title: 'Sarkari Result', titleHi: 'सरकारी रिजल्ट', short: 'Result', shortHi: 'रिजल्ट' },
+  { key: 'admit-card', slug: 'admit-card', title: 'Admit Card', titleHi: 'एडमिट कार्ड', short: 'Admit Card', shortHi: 'एडमिट कार्ड' },
+  { key: 'exam', slug: 'exam', title: 'Exam', titleHi: 'परीक्षा', short: 'Exam', shortHi: 'परीक्षा' },
+  { key: 'admission', slug: 'admission', title: 'Admission', titleHi: 'एडमिशन', short: 'Admission', shortHi: 'एडमिशन' },
+  { key: 'scholarship', slug: 'scholarship', title: 'Scholarship', titleHi: 'स्कॉलरशिप', short: 'Scholarship', shortHi: 'स्कॉलरशिप' }
 ];
 
 const SITE = 'https://fillupo.in';
@@ -150,6 +150,15 @@ function esc(value) {
     .replace(/'/g, '&#39;');
 }
 
+// Every visible English string carries its Hindi version in data attributes.
+// The small script at the bottom of pageHtml() swaps them when the visitor
+// clicks the हिंदी / English button (the choice is remembered in localStorage).
+function bi(en, hi) {
+  const english = String(en ?? '');
+  const hindi = String(hi || en || '');
+  return `<span data-en="${esc(english)}" data-hi="${esc(hindi)}">${esc(english)}</span>`;
+}
+
 function slugify(value) {
   return String(value || '')
     .toLowerCase()
@@ -189,7 +198,9 @@ const SAMVIDA_META = {
   key: 'samvida',
   slug: 'samvida',
   title: 'Samvida / Contractual Jobs',
-  short: 'Samvida'
+  titleHi: 'संविदा / कॉन्ट्रैक्ट जॉब्स',
+  short: 'Samvida',
+  shortHi: 'संविदा'
 };
 
 // Never show a raw API/feed URL as the "official website" link.
@@ -255,7 +266,7 @@ function officialDocumentLabel(notice) {
 // English summary and official links. The small script in pageHtml() uses the
 // native share sheet when available and falls back to copying the link.
 function shareButton(notice) {
-  return `<button type="button" class="btn ghost" data-share-url="${esc(detailUrl(notice))}" data-share-title="${esc(notice.title)}">Share</button>`;
+  return `<button type="button" class="btn ghost" data-share-url="${esc(detailUrl(notice))}" data-share-title="${esc(notice.title)}">${bi('Share', 'शेयर करें')}</button>`;
 }
 
 function detailPath(notice) {
@@ -316,6 +327,9 @@ a{color:#67e8f9;text-decoration:none}a:hover{color:#fff}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
 .brand{display:flex;align-items:center;gap:8px;font-weight:900;color:#fff}.brand span{color:#22d3ee}.brand-i{position:relative;display:inline-block}.brand-i:after{content:'';position:absolute;top:.08em;left:50%;width:.18em;height:.18em;transform:translateX(-50%);border-radius:50%;background:#f58220}
 .back{font-size:12px;font-weight:700}
+.top-actions{display:flex;align-items:center;gap:10px}
+.lang{min-height:34px;padding:0 12px;border:1px solid #334155;border-radius:10px;background:#0b1220;color:#e2e8f0;font:700 12px system-ui,-apple-system,sans-serif;cursor:pointer}
+.lang:hover{border-color:#0891b2;color:#fff}
 .hero{padding:26px;border:1px solid #164e63;border-radius:24px;background:linear-gradient(135deg,#0f2436,#0b1020);margin-bottom:18px}
 .kicker{margin:0 0 8px;color:#67e8f9;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.1em}
 h1{margin:0;font-size:clamp(26px,5vw,42px);line-height:1.15}
@@ -347,13 +361,37 @@ footer{margin-top:28px;text-align:center;font-size:11px;color:#64748b}
 <div class="wrap">
 <div class="top">
   <a class="brand" href="/"><img src="/icon-512.png" alt="fillupo.in" width="28" height="28" /><span class="brand-wordmark"><span class="brand-i" aria-hidden="true">&#305;</span>llupo</span><small>.in</small></a>
-  <a class="back" href="/jobs">All updates</a>
+  <div class="top-actions">
+    <button type="button" class="lang" data-lang-toggle aria-label="Switch language">हिंदी</button>
+    <a class="back" href="/jobs">${bi('All updates', 'सभी अपडेट')}</a>
+  </div>
 </div>
 ${body}
-<footer>© ${new Date().getFullYear()} fillupo.in · Official notice hi final source hai. Deadline ke baad page apne aap hat jata hai.</footer>
+<footer>© ${new Date().getFullYear()} fillupo.in · ${bi('The official notice is the final source. The page leaves the active list automatically after the deadline.', 'आधिकारिक सूचना ही अंतिम स्रोत है। अंतिम तारीख के बाद पेज अपने आप सक्रिय सूची से हट जाता है।')}</footer>
 </div>
 <script>
 (function () {
+  var lang = 'en';
+  try { lang = localStorage.getItem('app_lang') === 'HI' ? 'hi' : 'en'; } catch (error) {}
+  function applyLang(next) {
+    lang = next === 'hi' ? 'hi' : 'en';
+    document.documentElement.lang = lang === 'hi' ? 'hi' : 'en';
+    document.querySelectorAll('[data-en]').forEach(function (element) {
+      var value = element.getAttribute('data-' + lang);
+      if (value) element.textContent = value;
+    });
+    var button = document.querySelector('[data-lang-toggle]');
+    if (button) button.textContent = lang === 'hi' ? 'English' : 'हिंदी';
+    try { localStorage.setItem('app_lang', lang === 'hi' ? 'HI' : 'EN'); } catch (error) {}
+  }
+  applyLang(lang);
+  document.addEventListener('click', function (event) {
+    if (event.target.closest('[data-lang-toggle]')) {
+      event.preventDefault();
+      applyLang(lang === 'hi' ? 'en' : 'hi');
+    }
+  });
+
   function fallback(button, url, title) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(url).then(function () {
@@ -389,39 +427,39 @@ function noticeCard(notice) {
   const meta = categoryByKey(noticeCategory(notice));
   const samvida = isSamvidaNotice(notice);
   return `<article class="card">
-    <div><span class="tag">${esc(meta.short)}</span>${samvida ? ' <span class="tag" style="background:#7c3aed">Samvida</span>' : ''}</div>
-    <h3><a href="${esc(detailPath(notice))}">${esc(notice.title)}</a></h3>
-    ${notice.description ? `<p>${esc(String(notice.description).slice(0, 180))}</p>` : ''}
+    <div><span class="tag">${bi(meta.short, meta.shortHi)}</span>${samvida ? ` <span class="tag" style="background:#7c3aed">${bi('Samvida', 'संविदा')}</span>` : ''}</div>
+    <h3><a href="${esc(detailPath(notice))}">${bi(notice.title, notice.titleHi)}</a></h3>
+    ${notice.description ? `<p>${bi(String(notice.description).slice(0, 180), String(notice.descriptionHi || notice.description).slice(0, 180))}</p>` : ''}
     <p class="meta">${esc(notice.state || 'India')}</p>
-    ${notice.vacancyCount ? `<p class="posts">Total posts: ${esc(Number(notice.vacancyCount).toLocaleString('en-IN'))}</p>` : ''}
-    <p class="date">Last date: ${esc(formatDate(notice.lastDate))}</p>
-    <p class="meta">Source: ${esc(notice.sourceName || 'Government department')}</p>
+    ${notice.vacancyCount ? `<p class="posts">${bi('Total posts', 'कुल पद')}: ${esc(Number(notice.vacancyCount).toLocaleString('en-IN'))}</p>` : ''}
+    <p class="date">${bi('Last date', 'अंतिम तारीख')}: ${esc(formatDate(notice.lastDate))}</p>
+    <p class="meta">${bi('Source', 'स्रोत')}: ${esc(notice.sourceName || 'Government department')}</p>
     <div class="links">
-      <a class="btn" href="${esc(detailPath(notice))}">View details</a>
-      <a class="btn ghost" href="${esc(notice.applyUrl || notice.sourceUrl || '#')}">${esc(officialDocumentLabel(notice))}</a>
+      <a class="btn" href="${esc(detailPath(notice))}">${bi('View details', 'पूरी जानकारी')}</a>
+      <a class="btn ghost" href="${esc(notice.applyUrl || notice.sourceUrl || '#')}">${bi(officialDocumentLabel(notice), isDirectPdfUrl(notice.applyUrl || notice.sourceUrl) ? 'आधिकारिक PDF खोलें' : 'आधिकारिक सूचना पेज')}</a>
       ${shareButton(notice)}
     </div>
   </article>`;
 }
 
-function listingBody(notices, { title, lead, canonical, breadcrumb, activeCategory = '', activeState = '' }) {
+function listingBody(notices, { title, titleHi, lead, leadHi, canonical, breadcrumb, activeCategory = '', activeState = '' }) {
   const tabs = NOTICE_CATEGORIES.map(meta => {
     const href = activeState ? `/jobs/${meta.slug}/${activeState}` : `/jobs/${meta.slug}`;
-    return `<a class="tab${activeCategory === meta.slug ? ' active' : ''}" href="${esc(href)}">${esc(meta.short)}</a>`;
+    return `<a class="tab${activeCategory === meta.slug ? ' active' : ''}" href="${esc(href)}">${bi(meta.short, meta.shortHi)}</a>`;
   }).join('');
   const samvidaHref = activeState ? `/jobs/samvida/${activeState}` : '/jobs/samvida';
-  const samvidaTab = `<a class="tab${activeCategory === SAMVIDA_META.slug ? ' active' : ''}" href="${esc(samvidaHref)}">${esc(SAMVIDA_META.short)}</a>`;
+  const samvidaTab = `<a class="tab${activeCategory === SAMVIDA_META.slug ? ' active' : ''}" href="${esc(samvidaHref)}">${bi(SAMVIDA_META.short, SAMVIDA_META.shortHi)}</a>`;
   const cards = notices.map(noticeCard).join('');
   return `<nav class="crumbs">${breadcrumb.map((item, index) =>
     item.href ? `<a href="${esc(item.href)}">${esc(item.label)}</a>${index < breadcrumb.length - 1 ? '<span>›</span>' : ''}` : `<span>${esc(item.label)}</span>`
   ).join('')}</nav>
   <header class="hero">
-    <p class="kicker">Official-source updates</p>
-    <h1>${esc(title)}</h1>
-    <p>${esc(lead)}</p>
+    <p class="kicker">${bi('Official-source updates', 'आधिकारिक स्रोत से अपडेट')}</p>
+    <h1>${bi(title, titleHi)}</h1>
+    <p>${bi(lead, leadHi)}</p>
   </header>
-  <div class="tabs"><a class="tab${!activeCategory ? ' active' : ''}" href="${activeState ? `/jobs/${activeState}` : '/jobs'}">All</a>${tabs}${samvidaTab}</div>
-  <section class="grid">${cards || '<p class="empty">Is category/state me abhi koi active notice nahi hai. Naya notice aate hi yahan apne aap dikhega.</p>'}</section>
+  <div class="tabs"><a class="tab${!activeCategory ? ' active' : ''}" href="${activeState ? `/jobs/${activeState}` : '/jobs'}">${bi('All', 'सभी')}</a>${tabs}${samvidaTab}</div>
+  <section class="grid">${cards || `<p class="empty">${bi('No active notice in this category/state right now. New notices appear here automatically.', 'इस श्रेणी/राज्य में अभी कोई सक्रिय सूचना नहीं है। नई सूचना आते ही यहाँ अपने आप दिखेगी।')}</p>`}</section>
   <script type="application/ld+json">${JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
@@ -474,34 +512,40 @@ function detailPage(notice) {
         author: { '@type': 'Organization', name: notice.sourceName || 'Government department', url: notice.websiteUrl || officialHomepage(notice.sourceUrl) },
         publisher: { '@type': 'Organization', name: 'fillupo.in', url: SITE }
       };
-  const body = `<nav class="crumbs"><a href="/">Home</a><span>›</span><a href="/jobs">Jobs</a><span>›</span><a href="/jobs/${esc(meta.slug)}">${esc(meta.short)}</a><span>›</span><a href="/jobs/${esc(meta.slug)}/${esc(slugify(notice.state))}">${esc(notice.state || 'India')}</a></nav>
+  const missing = (value) => value
+    ? esc(value)
+    : bi('Not mentioned in the official notice', 'आधिकारिक सूचना में नहीं दिया गया है');
+  const body = `<nav class="crumbs"><a href="/">${bi('Home', 'होम')}</a><span>›</span><a href="/jobs">${bi('Jobs', 'नौकरियाँ')}</a><span>›</span><a href="/jobs/${esc(meta.slug)}">${bi(meta.short, meta.shortHi)}</a><span>›</span><a href="/jobs/${esc(meta.slug)}/${esc(slugify(notice.state))}">${esc(notice.state || 'India')}</a></nav>
   <article class="detail">
-    <p class="kicker">${esc(meta.title)} · ${esc(notice.state || 'India')}</p>
-    <h1>${esc(notice.title)}</h1>
-    ${notice.description ? `<p>${esc(notice.description)}</p>` : ''}
+    <p class="kicker">${bi(meta.title, meta.titleHi)} · ${esc(notice.state || 'India')}</p>
+    <h1>${bi(notice.title, notice.titleHi)}</h1>
+    ${notice.description ? `<p>${bi(notice.description, notice.descriptionHi)}</p>` : ''}
   </article>
   <section class="facts">
-    <h2>At a glance (English)</h2>
-    <p><strong>Post name:</strong> ${esc(notice.title)}</p>
-    <p><strong>Department:</strong> ${esc(notice.sourceName || 'Government department')}</p>
-    <p><strong>State:</strong> ${esc(notice.state || 'India')}</p>
-    <p><strong>Category:</strong> ${esc(meta.title)}</p>
-    <p><strong>Total vacancies:</strong> ${notice.vacancyCount ? esc(Number(notice.vacancyCount).toLocaleString('en-IN')) : 'Not mentioned in the official notice'}</p>
-    <p><strong>Qualification:</strong> ${esc(noticeValueOrMissing(notice.qualification))}</p>
-    <p><strong>Age limit:</strong> ${esc(noticeValueOrMissing(notice.ageLimit))}</p>
-    <p><strong>Application fee:</strong> ${esc(noticeValueOrMissing(notice.applicationFee))}</p>
-    <p><strong>Application start:</strong> ${esc(formatDateOrMissing(notice.applicationStartDate))}</p>
-    <p class="date"><strong>Last date:</strong> ${esc(formatDateOrMissing(notice.lastDate))}</p>
-    <p><strong>Apply online:</strong> ${notice.applicationUrl ? `<a href="${esc(notice.applicationUrl)}">Open official application</a>` : 'Not mentioned in the official notice'}</p>
-    <p><strong>Syllabus:</strong> ${notice.syllabusUrl ? `<a href="${esc(notice.syllabusUrl)}">Official syllabus / guidelines</a>` : 'Not mentioned in the official notice'}</p>
-    <p><strong>Official website:</strong> <a href="${esc(notice.websiteUrl || officialHomepage(notice.sourceUrl))}">${esc(notice.websiteUrl || officialHomepage(notice.sourceUrl))}</a></p>
-    <p><strong>Last checked:</strong> ${esc(formatDateOrMissing(notice.updatedAt || notice.publishedAt))}</p>
-    <p class="note">Fields marked "Not mentioned in the official notice" were not published in the source. Always confirm eligibility, syllabus, fee and corrections on the official document. Official page kholne ke baad browser ka back button is page par wapas le aayega.</p>
+    <h2>${bi('At a glance', 'एक नज़र में')}</h2>
+    <p><strong>${bi('Post name', 'पद का नाम')}:</strong> ${bi(notice.title, notice.titleHi)}</p>
+    <p><strong>${bi('Department', 'विभाग')}:</strong> ${esc(notice.sourceName || 'Government department')}</p>
+    <p><strong>${bi('State', 'राज्य')}:</strong> ${esc(notice.state || 'India')}</p>
+    <p><strong>${bi('Category', 'श्रेणी')}:</strong> ${bi(meta.title, meta.titleHi)}</p>
+    <p><strong>${bi('Total vacancies', 'कुल रिक्तियाँ')}:</strong> ${notice.vacancyCount ? esc(Number(notice.vacancyCount).toLocaleString('en-IN')) : bi('Not mentioned in the official notice', 'आधिकारिक सूचना में नहीं दिया गया है')}</p>
+    <p><strong>${bi('Qualification', 'योग्यता')}:</strong> ${missing(notice.qualification)}</p>
+    <p><strong>${bi('Age limit', 'आयु सीमा')}:</strong> ${missing(notice.ageLimit)}</p>
+    <p><strong>${bi('Application fee', 'आवेदन शुल्क')}:</strong> ${missing(notice.applicationFee)}</p>
+    <p><strong>${bi('Application start', 'आवेदन शुरू')}:</strong> ${notice.applicationStartDate ? esc(formatDateOrMissing(notice.applicationStartDate)) : bi('Not mentioned in the official notice', 'आधिकारिक सूचना में नहीं दिया गया है')}</p>
+    <p class="date"><strong>${bi('Last date', 'अंतिम तारीख')}:</strong> ${esc(formatDateOrMissing(notice.lastDate))}</p>
+    <p><strong>${bi('Apply online', 'ऑनलाइन आवेदन')}:</strong> ${notice.applicationUrl ? `<a href="${esc(notice.applicationUrl)}">${bi('Open official application', 'आधिकारिक आवेदन खोलें')}</a>` : bi('Not mentioned in the official notice', 'आधिकारिक सूचना में नहीं दिया गया है')}</p>
+    <p><strong>${bi('Syllabus', 'सिलेबस')}:</strong> ${notice.syllabusUrl ? `<a href="${esc(notice.syllabusUrl)}">${bi('Official syllabus / guidelines', 'आधिकारिक सिलेबस / दिशानिर्देश')}</a>` : bi('Not mentioned in the official notice', 'आधिकारिक सूचना में नहीं दिया गया है')}</p>
+    <p><strong>${bi('Official website', 'आधिकारिक वेबसाइट')}:</strong> <a href="${esc(notice.websiteUrl || officialHomepage(notice.sourceUrl))}">${esc(notice.websiteUrl || officialHomepage(notice.sourceUrl))}</a></p>
+    <p><strong>${bi('Last checked', 'अंतिम जाँच')}:</strong> ${esc(formatDateOrMissing(notice.updatedAt || notice.publishedAt))}</p>
+    <p class="note">${bi(
+      'Fields marked "Not mentioned in the official notice" were not published in the source. Always confirm eligibility, syllabus, fee and corrections on the official document. The browser back button returns to this page after opening the official link.',
+      '“आधिकारिक सूचना में नहीं दिया गया है” वाले फ़ील्ड स्रोत में नहीं छपे थे। योग्यता, सिलेबस, शुल्क और सुधार के लिए आधिकारिक दस्तावेज़ ही अंतिम प्रमाण है। आधिकारिक लिंक खोलने के बाद ब्राउज़र का बैक बटन इस पेज पर वापस लाएगा।'
+    )}</p>
     <div class="links">
-      <a class="btn" href="${esc(notice.applyUrl || notice.sourceUrl || '#')}">${esc(officialDocumentLabel(notice))}</a>
+      <a class="btn" href="${esc(notice.applyUrl || notice.sourceUrl || '#')}">${bi(officialDocumentLabel(notice), isDirectPdfUrl(notice.applyUrl || notice.sourceUrl) ? 'आधिकारिक PDF खोलें' : 'आधिकारिक सूचना पेज')}</a>
       ${shareButton(notice)}
-      ${notice.syllabusUrl ? `<a class="btn ghost" href="${esc(notice.syllabusUrl)}">Official Syllabus</a>` : ''}
-      <a class="btn ghost" href="${esc(notice.websiteUrl || officialHomepage(notice.sourceUrl))}">Official Website</a>
+      ${notice.syllabusUrl ? `<a class="btn ghost" href="${esc(notice.syllabusUrl)}">${bi('Official Syllabus', 'आधिकारिक सिलेबस')}</a>` : ''}
+      <a class="btn ghost" href="${esc(notice.websiteUrl || officialHomepage(notice.sourceUrl))}">${bi('Official Website', 'आधिकारिक वेबसाइट')}</a>
     </div>
   </section>`;
   return pageHtml({ title, description, canonical, body, jsonLd: jobPosting });
@@ -563,7 +607,9 @@ export async function generateNoticePages({ publicDir, noticesApi } = {}) {
     canonical: allUrl,
     body: listingBody(notices, {
       title: 'Government Jobs, Result & Admit Card',
+      titleHi: 'सरकारी नौकरी, रिजल्ट और एडमिट कार्ड',
       lead: 'Vacancy, sarkari result, admit card, exam, admission aur scholarship ki latest updates. Har notice ka link official source par jata hai.',
+      leadHi: 'वैकेंसी, रिजल्ट, एडमिट कार्ड, परीक्षा, एडमिशन और स्कॉलरशिप की नई जानकारी। हर सूचना का लिंक आधिकारिक स्रोत पर जाता है।',
       canonical: allUrl,
       breadcrumb: [{ label: 'Home', href: '/' }, { label: 'Jobs' }]
     }),
@@ -580,7 +626,9 @@ export async function generateNoticePages({ publicDir, noticesApi } = {}) {
       canonical: url,
       body: listingBody(items, {
         title: `${meta.title} 2026`,
+        titleHi: `${meta.titleHi} 2026`,
         lead: `${meta.title} ki latest active updates. State ke hisaab se notice kholkar official source par details confirm karein.`,
+        leadHi: `${meta.titleHi} की नई अपडेट। राज्य के अनुसार सूचना खोलकर आधिकारिक स्रोत पर जानकारी जाँचें।`,
         canonical: url,
         breadcrumb: [{ label: 'Home', href: '/' }, { label: 'Jobs', href: '/jobs' }, { label: meta.short }],
         activeCategory: meta.slug
@@ -599,7 +647,9 @@ export async function generateNoticePages({ publicDir, noticesApi } = {}) {
     canonical: samvidaUrl,
     body: listingBody(samvidaNotices, {
       title: 'Samvida / Contractual Government Jobs 2026',
+      titleHi: 'संविदा / कॉन्ट्रैक्ट सरकारी नौकरी 2026',
       lead: 'Samvida, contractual, deputation aur outsourced government posts ki active updates. State ke hisaab se official notice kholkar dates confirm karein.',
+      leadHi: 'संविदा, कॉन्ट्रैक्ट, डेपुटेशन और आउटसोर्स सरकारी पदों की सक्रिय अपडेट। राज्य के अनुसार आधिकारिक सूचना खोलकर तारीखें जाँचें।',
       canonical: samvidaUrl,
       breadcrumb: [{ label: 'Home', href: '/' }, { label: 'Jobs', href: '/jobs' }, { label: 'Samvida' }],
       activeCategory: SAMVIDA_META.slug
@@ -620,7 +670,9 @@ export async function generateNoticePages({ publicDir, noticesApi } = {}) {
       canonical: url,
       body: listingBody(items, {
         title: `${state} Samvida / Contractual Government Jobs 2026`,
+        titleHi: `${state} संविदा / कॉन्ट्रैक्ट सरकारी नौकरी 2026`,
         lead: `${state} ki samvida, contractual aur outsourced government posts. Official notice par eligibility, last date aur apply process confirm karein.`,
+        leadHi: `${state} के संविदा, कॉन्ट्रैक्ट और आउटसोर्स सरकारी पद। आधिकारिक सूचना पर योग्यता, अंतिम तारीख और आवेदन प्रक्रिया जाँचें।`,
         canonical: url,
         breadcrumb: [{ label: 'Home', href: '/' }, { label: 'Jobs', href: '/jobs' }, { label: 'Samvida', href: '/jobs/samvida' }, { label: state }],
         activeCategory: SAMVIDA_META.slug,
@@ -642,7 +694,9 @@ export async function generateNoticePages({ publicDir, noticesApi } = {}) {
       canonical: stateUrl,
       body: listingBody(stateItems, {
         title: `${state} Government Jobs, Result & Admit Card`,
+        titleHi: `${state} सरकारी नौकरी, रिजल्ट और एडमिट कार्ड`,
         lead: `${state} ki latest active government job, result aur admit card updates. Official notice par eligibility aur dates confirm karein.`,
+        leadHi: `${state} की नई सरकारी नौकरी, रिजल्ट और एडमिट कार्ड अपडेट। आधिकारिक सूचना पर योग्यता और तारीखें जाँचें।`,
         canonical: stateUrl,
         breadcrumb: [{ label: 'Home', href: '/' }, { label: 'Jobs', href: '/jobs' }, { label: state }],
         activeState: stateSlug
@@ -660,7 +714,9 @@ export async function generateNoticePages({ publicDir, noticesApi } = {}) {
         canonical: url,
         body: listingBody(items, {
           title: `${state} ${meta.title} 2026`,
+          titleHi: `${state} ${meta.titleHi} 2026`,
           lead: `${state} ki ${meta.title} updates. Official notice par poora vivran check karein.`,
+          leadHi: `${state} की ${meta.titleHi} अपडेट। आधिकारिक सूचना पर पूरा विवरण जाँचें।`,
           canonical: url,
           breadcrumb: [{ label: 'Home', href: '/' }, { label: 'Jobs', href: '/jobs' }, { label: state, href: `/jobs/${stateSlug}` }, { label: meta.short }],
           activeCategory: meta.slug,

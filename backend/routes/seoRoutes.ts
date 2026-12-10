@@ -215,6 +215,34 @@ ${urls.map(item => `  <url>
     }
   });
 
+  // A notice page is deleted from the static output once its deadline passes.
+  // Without this route the old URL would fall through to the SPA shell. Serve
+  // the same honest "expired" page (with noindex) instead, so old Google and
+  // WhatsApp links keep working and never show a bare 404.
+  router.get(
+    ['/jobs/:category/:state/:slug', '/en/jobs/:category/:state/:slug'],
+    async (req, res, next) => {
+      if (!options.isProduction) return next();
+      const category = normalizeSlugParam(req.params.category);
+      const state = normalizeSlugParam(req.params.state);
+      const slug = normalizeSlugParam(req.params.slug);
+      const staticFile = path.join(options.distPath, 'jobs', category, state, slug, 'index.html');
+      if (fs.existsSync(staticFile)) return next();
+      if (!isMongoConnected()) return next();
+      const baseHtml = readBaseHtml();
+      if (!baseHtml) return next();
+      try {
+        const result = await getGovernmentNoticeBySlug(slug);
+        if (!result.expired) return next();
+        res.status(410).type('html').setHeader('cache-control', 'no-store');
+        return res.send(renderExpiredGovernmentNoticeHtml(baseHtml, siteUrl));
+      } catch (error) {
+        console.error('[SEO] Expired notice render failed:', error);
+        return next();
+      }
+    }
+  );
+
   const handleHtml = (
     req: Request,
     res: Response,

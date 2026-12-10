@@ -20,11 +20,18 @@ export function readStoredLanguage(fallback: AppLanguage = 'EN'): AppLanguage {
   return fallback;
 }
 
+export const LANGUAGE_CHANGE_EVENT = 'fillupo:language';
+
 export function storeLanguage(language: AppLanguage): void {
   try {
     localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
   } catch {
     // Ignore storage failures; the in-memory state still works.
+  }
+  try {
+    window.dispatchEvent(new CustomEvent(LANGUAGE_CHANGE_EVENT, { detail: language }));
+  } catch {
+    // Non-browser environments (tests/SSR) simply skip the event.
   }
 }
 

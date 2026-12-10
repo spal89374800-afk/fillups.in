@@ -21,6 +21,9 @@ a{color:#67e8f9;text-decoration:none}a:hover{color:#fff}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
 .brand{display:flex;align-items:center;gap:8px;font-weight:900;color:#fff}.brand span{color:#22d3ee}.brand-i{position:relative;display:inline-block}.brand-i:after{content:'';position:absolute;top:.08em;left:50%;width:.18em;height:.18em;transform:translateX(-50%);border-radius:50%;background:#f58220}
 .back{font-size:12px;font-weight:700}
+.top-actions{display:flex;align-items:center;gap:10px}
+.lang{min-height:34px;padding:0 12px;border:1px solid #334155;border-radius:10px;background:#0b1220;color:#e2e8f0;font:700 12px system-ui,-apple-system,sans-serif;cursor:pointer}
+.lang:hover{border-color:#0891b2;color:#fff}
 .hero{padding:26px;border:1px solid #164e63;border-radius:24px;background:linear-gradient(135deg,#0f2436,#0b1020);margin-bottom:18px}
 .kicker{margin:0 0 8px;color:#67e8f9;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.1em}
 h1{margin:0;font-size:clamp(26px,5vw,42px);line-height:1.15}
@@ -52,34 +55,123 @@ footer{margin-top:28px;text-align:center;font-size:11px;color:#64748b}
 <div class="wrap">
 <div class="top">
   <a class="brand" href="/"><img src="/icon-512.png" alt="fillupo.in" width="28" height="28" /><span class="brand-wordmark"><span class="brand-i" aria-hidden="true">&#305;</span>llupo</span><small>.in</small></a>
-  <a class="back" href="/jobs">All updates</a>
+  <div class="top-actions">
+    <button type="button" class="lang" data-lang-toggle aria-label="Switch language">हिंदी</button>
+    <a class="back" href="/jobs"><span data-en="All updates" data-hi="सभी अपडेट">All updates</span></a>
+  </div>
 </div>
 <nav class="crumbs"><a href="/">Home</a><span>›</span><a href="/jobs">Jobs</a><span>›</span><a href="/jobs/madhya-pradesh">Madhya Pradesh</a><span>›</span><span>Vacancy</span></nav>
   <header class="hero">
-    <p class="kicker">Official-source updates</p>
-    <h1>Madhya Pradesh Vacancy / Sarkari Naukri 2026</h1>
-    <p>Madhya Pradesh ki Vacancy / Sarkari Naukri updates. Official notice par poora vivran check karein.</p>
+    <p class="kicker"><span data-en="Official-source updates" data-hi="आधिकारिक स्रोत से अपडेट">Official-source updates</span></p>
+    <h1><span data-en="Madhya Pradesh Vacancy / Sarkari Naukri 2026" data-hi="Madhya Pradesh वैकेंसी / सरकारी नौकरी 2026">Madhya Pradesh Vacancy / Sarkari Naukri 2026</span></h1>
+    <p><span data-en="Madhya Pradesh ki Vacancy / Sarkari Naukri updates. Official notice par poora vivran check karein." data-hi="Madhya Pradesh की वैकेंसी / सरकारी नौकरी अपडेट। आधिकारिक सूचना पर पूरा विवरण जाँचें।">Madhya Pradesh ki Vacancy / Sarkari Naukri updates. Official notice par poora vivran check karein.</span></p>
   </header>
-  <div class="tabs"><a class="tab" href="/jobs/madhya-pradesh">All</a><a class="tab active" href="/jobs/vacancy/madhya-pradesh">Vacancy</a><a class="tab" href="/jobs/result/madhya-pradesh">Result</a><a class="tab" href="/jobs/admit-card/madhya-pradesh">Admit Card</a><a class="tab" href="/jobs/exam/madhya-pradesh">Exam</a><a class="tab" href="/jobs/admission/madhya-pradesh">Admission</a><a class="tab" href="/jobs/scholarship/madhya-pradesh">Scholarship</a><a class="tab" href="/jobs/samvida/madhya-pradesh">Samvida</a></div>
+  <div class="tabs"><a class="tab" href="/jobs/madhya-pradesh"><span data-en="All" data-hi="सभी">All</span></a><a class="tab active" href="/jobs/vacancy/madhya-pradesh"><span data-en="Vacancy" data-hi="वैकेंसी">Vacancy</span></a><a class="tab" href="/jobs/result/madhya-pradesh"><span data-en="Result" data-hi="रिजल्ट">Result</span></a><a class="tab" href="/jobs/admit-card/madhya-pradesh"><span data-en="Admit Card" data-hi="एडमिट कार्ड">Admit Card</span></a><a class="tab" href="/jobs/exam/madhya-pradesh"><span data-en="Exam" data-hi="परीक्षा">Exam</span></a><a class="tab" href="/jobs/admission/madhya-pradesh"><span data-en="Admission" data-hi="एडमिशन">Admission</span></a><a class="tab" href="/jobs/scholarship/madhya-pradesh"><span data-en="Scholarship" data-hi="स्कॉलरशिप">Scholarship</span></a><a class="tab" href="/jobs/samvida/madhya-pradesh"><span data-en="Samvida" data-hi="संविदा">Samvida</span></a></div>
   <section class="grid"><article class="card">
-    <div><span class="tag">Vacancy</span> <span class="tag" style="background:#7c3aed">Samvida</span></div>
-    <h3><a href="/jobs/vacancy/madhya-pradesh/nhm-hr-9900ee2d">NHM-HR: संविदा स्‍टॉफ नर्स की ऑनलाईन आवेदन भरने की तिथि में समय वृद्वि करने के संबंध में सूचना पत्र</a></h3>
-    <p>Official vacancy notice published by the National Health Mission, Madhya Pradesh. Open the PDF for complete details.</p>
+    <div><span class="tag"><span data-en="Vacancy" data-hi="वैकेंसी">Vacancy</span></span> <span class="tag" style="background:#7c3aed"><span data-en="Samvida" data-hi="संविदा">Samvida</span></span></div>
+    <h3><a href="/jobs/vacancy/madhya-pradesh/nhm-hr-sanvidaa-s-topha-narsa-kee-onalaaeena-aavedana-bharane-kee-tithi-men-samaya-vridvi-9900ee2d"><span data-en="NHM-HR: संविदा स्‍टॉफ नर्स की ऑनलाईन आवेदन भरने की तिथि में समय वृद्वि करने के संबंध में सूचना पत्र" data-hi="NHM-HR: संविदा स्‍टॉफ नर्स की ऑनलाईन आवेदन भरने की तिथि में समय वृद्वि करने के संबंध में सूचना पत्र">NHM-HR: संविदा स्‍टॉफ नर्स की ऑनलाईन आवेदन भरने की तिथि में समय वृद्वि करने के संबंध में सूचना पत्र</span></a></h3>
+    <p><span data-en="Official vacancy notice published by the National Health Mission, Madhya Pradesh. Open the PDF for complete details." data-hi="Official vacancy notice published by the National Health Mission, Madhya Pradesh. Open the PDF for complete details.">Official vacancy notice published by the National Health Mission, Madhya Pradesh. Open the PDF for complete details.</span></p>
     <p class="meta">Madhya Pradesh</p>
     
-    <p class="date">Last date: 15 December 2026</p>
-    <p class="meta">Source: National Health Mission, Madhya Pradesh</p>
+    <p class="date"><span data-en="Last date" data-hi="अंतिम तारीख">Last date</span>: 15 December 2026</p>
+    <p class="meta"><span data-en="Source" data-hi="स्रोत">Source</span>: National Health Mission, Madhya Pradesh</p>
     <div class="links">
-      <a class="btn" href="/jobs/vacancy/madhya-pradesh/nhm-hr-9900ee2d">View details</a>
-      <a class="btn ghost" href="https://nhmmp.gov.in/WebContent/Vacancy/20261208131830410_Staff_Narse.pdf">Open Official PDF</a>
-      <button type="button" class="btn ghost" data-share-url="https://fillupo.in/jobs/vacancy/madhya-pradesh/nhm-hr-9900ee2d" data-share-title="NHM-HR: संविदा स्‍टॉफ नर्स की ऑनलाईन आवेदन भरने की तिथि में समय वृद्वि करने के संबंध में सूचना पत्र">Share</button>
+      <a class="btn" href="/jobs/vacancy/madhya-pradesh/nhm-hr-sanvidaa-s-topha-narsa-kee-onalaaeena-aavedana-bharane-kee-tithi-men-samaya-vridvi-9900ee2d"><span data-en="View details" data-hi="पूरी जानकारी">View details</span></a>
+      <a class="btn ghost" href="https://nhmmp.gov.in/WebContent/Vacancy/20261208131830410_Staff_Narse.pdf"><span data-en="Open Official PDF" data-hi="आधिकारिक PDF खोलें">Open Official PDF</span></a>
+      <button type="button" class="btn ghost" data-share-url="https://fillupo.in/jobs/vacancy/madhya-pradesh/nhm-hr-sanvidaa-s-topha-narsa-kee-onalaaeena-aavedana-bharane-kee-tithi-men-samaya-vridvi-9900ee2d" data-share-title="NHM-HR: संविदा स्‍टॉफ नर्स की ऑनलाईन आवेदन भरने की तिथि में समय वृद्वि करने के संबंध में सूचना पत्र"><span data-en="Share" data-hi="शेयर करें">Share</span></button>
+    </div>
+  </article><article class="card">
+    <div><span class="tag"><span data-en="Vacancy" data-hi="वैकेंसी">Vacancy</span></span> <span class="tag" style="background:#7c3aed"><span data-en="Samvida" data-hi="संविदा">Samvida</span></span></div>
+    <h3><a href="/jobs/vacancy/madhya-pradesh/icds-nhm-mp-bihar-rajasthan-anganwadi-karyakarti-mini-worker-asha-honorarium-202-mp-bihar-rajasthan-anganwadi-asha-samvida-2026"><span data-en="ICDS &amp; NHM (MP / Bihar / Rajasthan): Anganwadi Karyakarti, Mini Worker &amp; ASHA Honorarium 2026" data-hi="ICDS व NHM (MP / बिहार / राजस्थान): आंगनबाड़ी कार्यकत्री, सहायिका व आशा मानदेय भर्ती 2026">ICDS &amp; NHM (MP / Bihar / Rajasthan): Anganwadi Karyakarti, Mini Worker &amp; ASHA Honorarium 2026</span></a></h3>
+    <p><span data-en="District Women &amp; Child Development (WCD / ICDS) and Health Societies invite applications for 4,620 honorarium-based Anganwadi Worker, Helper &amp; ASHA Facilitator posts. Department: D" data-hi="मध्य प्रदेश, बिहार व राजस्थान के महिला एवं बाल विकास (ICDS) और स्वास्थ्य मिशन द्वारा 4,620 आंगनबाड़ी कार्यकत्री, सहायिका व आशा मानदेय पदों पर भर्ती। विभाग: Directorate of Women &amp; C">District Women &amp; Child Development (WCD / ICDS) and Health Societies invite applications for 4,620 honorarium-based Anganwadi Worker, Helper &amp; ASHA Facilitator posts. Department: D</span></p>
+    <p class="meta">Madhya Pradesh</p>
+    <p class="posts"><span data-en="Total posts" data-hi="कुल पद">Total posts</span>: 4,620</p>
+    <p class="date"><span data-en="Last date" data-hi="अंतिम तारीख">Last date</span>: 30 December 2026</p>
+    <p class="meta"><span data-en="Source" data-hi="स्रोत">Source</span>: Directorate of Women &amp; Child Development (WCD / ICDS)</p>
+    <div class="links">
+      <a class="btn" href="/jobs/vacancy/madhya-pradesh/icds-nhm-mp-bihar-rajasthan-anganwadi-karyakarti-mini-worker-asha-honorarium-202-mp-bihar-rajasthan-anganwadi-asha-samvida-2026"><span data-en="View details" data-hi="पूरी जानकारी">View details</span></a>
+      <a class="btn ghost" href="https://mpwcdmis.gov.in/"><span data-en="Official Notice Page" data-hi="आधिकारिक सूचना पेज">Official Notice Page</span></a>
+      <button type="button" class="btn ghost" data-share-url="https://fillupo.in/jobs/vacancy/madhya-pradesh/icds-nhm-mp-bihar-rajasthan-anganwadi-karyakarti-mini-worker-asha-honorarium-202-mp-bihar-rajasthan-anganwadi-asha-samvida-2026" data-share-title="ICDS &amp; NHM (MP / Bihar / Rajasthan): Anganwadi Karyakarti, Mini Worker &amp; ASHA Honorarium 2026"><span data-en="Share" data-hi="शेयर करें">Share</span></button>
+    </div>
+  </article><article class="card">
+    <div><span class="tag"><span data-en="Vacancy" data-hi="वैकेंसी">Vacancy</span></span> <span class="tag" style="background:#7c3aed"><span data-en="Samvida" data-hi="संविदा">Samvida</span></span></div>
+    <h3><a href="/jobs/vacancy/madhya-pradesh/krishi-pashupalan-vibhag-kvk-animal-husbandry-krishi-mitra-pashu-sakhi-veterinar-krishi-pashupalan-kvk-samvida-2026"><span data-en="Krishi &amp; Pashupalan Vibhag (KVK / Animal Husbandry): Krishi Mitra, Pashu Sakhi &amp; Veterinary Asst 2026" data-hi="कृषि एवं पशुपालन विभाग (KVK): संविदा कृषि मित्र, पशु सखी, वेटरनरी फील्ड असिस्टेंट व ब्लॉक मैनेजर भर्ती 2026 — 1,890 पद">Krishi &amp; Pashupalan Vibhag (KVK / Animal Husbandry): Krishi Mitra, Pashu Sakhi &amp; Veterinary Asst 2026</span></a></h3>
+    <p><span data-en="State Agriculture &amp; Animal Husbandry Mission (ATMA / KVK / NRLM) invites online forms for 1,890 contractual Krishi Mitra, Pashu Sakhi, Veterinary Field Assistant &amp; Block Tech Manag" data-hi="कृषि एवं पशुपालन मिशन (ATMA / KVK) द्वारा संविदा कृषि मित्र, पशु सखी, वेटरनरी फील्ड असिस्टेंट व ब्लॉक टेक्नोलॉजी मैनेजर के 1,890 पदों पर भर्ती। विभाग: Dept. of Agriculture, Animal ">State Agriculture &amp; Animal Husbandry Mission (ATMA / KVK / NRLM) invites online forms for 1,890 contractual Krishi Mitra, Pashu Sakhi, Veterinary Field Assistant &amp; Block Tech Manag</span></p>
+    <p class="meta">Madhya Pradesh</p>
+    <p class="posts"><span data-en="Total posts" data-hi="कुल पद">Total posts</span>: 1,890</p>
+    <p class="date"><span data-en="Last date" data-hi="अंतिम तारीख">Last date</span>: 04 January 2027</p>
+    <p class="meta"><span data-en="Source" data-hi="स्रोत">Source</span>: Dept. of Agriculture, Animal Husbandry &amp; KVK (ATMA Mission)</p>
+    <div class="links">
+      <a class="btn" href="/jobs/vacancy/madhya-pradesh/krishi-pashupalan-vibhag-kvk-animal-husbandry-krishi-mitra-pashu-sakhi-veterinar-krishi-pashupalan-kvk-samvida-2026"><span data-en="View details" data-hi="पूरी जानकारी">View details</span></a>
+      <a class="btn ghost" href="https://dahd.nic.in/"><span data-en="Official Notice Page" data-hi="आधिकारिक सूचना पेज">Official Notice Page</span></a>
+      <button type="button" class="btn ghost" data-share-url="https://fillupo.in/jobs/vacancy/madhya-pradesh/krishi-pashupalan-vibhag-kvk-animal-husbandry-krishi-mitra-pashu-sakhi-veterinar-krishi-pashupalan-kvk-samvida-2026" data-share-title="Krishi &amp; Pashupalan Vibhag (KVK / Animal Husbandry): Krishi Mitra, Pashu Sakhi &amp; Veterinary Asst 2026"><span data-en="Share" data-hi="शेयर करें">Share</span></button>
+    </div>
+  </article><article class="card">
+    <div><span class="tag"><span data-en="Vacancy" data-hi="वैकेंसी">Vacancy</span></span> <span class="tag" style="background:#7c3aed"><span data-en="Samvida" data-hi="संविदा">Samvida</span></span></div>
+    <h3><a href="/jobs/vacancy/madhya-pradesh/mp-district-collectorate-e-governance-samvida-computer-operator-office-assistant-mp-district-samvida-deo-2026"><span data-en="MP District Collectorate &amp; e-Governance: Samvida Computer Operator &amp; Office Assistant" data-hi="मध्य प्रदेश जिला कलेक्ट्रेट एवं ई-गवर्नेंस: संविदा कंप्यूटर ऑपरेटर व कार्यालय सहायक भर्ती 2026">MP District Collectorate &amp; e-Governance: Samvida Computer Operator &amp; Office Assistant</span></a></h3>
+    <p><span data-en="Madhya Pradesh State Electronics Development Corporation (MPSeDC) invites online applications via MPOnline for 620 district-level contractual Office Assistant &amp; DEO positions. Depa" data-hi="मध्य प्रदेश ई-गवर्नेंस सोसायटी (MPSeDC) द्वारा जिलों में संविदा कंप्यूटर ऑपरेटर व कार्यालय सहायक के 620 पदों पर MPOnline से आवेदन आमंत्रित हैं। विभाग: MP State Electronics Dev. Cor">Madhya Pradesh State Electronics Development Corporation (MPSeDC) invites online applications via MPOnline for 620 district-level contractual Office Assistant &amp; DEO positions. Depa</span></p>
+    <p class="meta">Madhya Pradesh</p>
+    <p class="posts"><span data-en="Total posts" data-hi="कुल पद">Total posts</span>: 620</p>
+    <p class="date"><span data-en="Last date" data-hi="अंतिम तारीख">Last date</span>: 26 December 2026</p>
+    <p class="meta"><span data-en="Source" data-hi="स्रोत">Source</span>: MP State Electronics Dev. Corp. (MPSeDC / e-Governance)</p>
+    <div class="links">
+      <a class="btn" href="/jobs/vacancy/madhya-pradesh/mp-district-collectorate-e-governance-samvida-computer-operator-office-assistant-mp-district-samvida-deo-2026"><span data-en="View details" data-hi="पूरी जानकारी">View details</span></a>
+      <a class="btn ghost" href="https://mpsedc.mp.gov.in/"><span data-en="Official Notice Page" data-hi="आधिकारिक सूचना पेज">Official Notice Page</span></a>
+      <button type="button" class="btn ghost" data-share-url="https://fillupo.in/jobs/vacancy/madhya-pradesh/mp-district-collectorate-e-governance-samvida-computer-operator-office-assistant-mp-district-samvida-deo-2026" data-share-title="MP District Collectorate &amp; e-Governance: Samvida Computer Operator &amp; Office Assistant"><span data-en="Share" data-hi="शेयर करें">Share</span></button>
+    </div>
+  </article><article class="card">
+    <div><span class="tag"><span data-en="Vacancy" data-hi="वैकेंसी">Vacancy</span></span> <span class="tag" style="background:#7c3aed"><span data-en="Samvida" data-hi="संविदा">Samvida</span></span></div>
+    <h3><a href="/jobs/vacancy/madhya-pradesh/nhm-mp-samvida-staff-nurse-recruitment-2026-date-extended-notice-nhm-mp-staff-nurse-2026"><span data-en="NHM-MP: Samvida Staff Nurse Recruitment 2026 (Date Extended Notice)" data-hi="NHM-HR: संविदा स्टॉफ नर्स की ऑनलाइन आवेदन भरने की तिथि में समय वृद्धि एवं सीधी भर्ती 2026">NHM-MP: Samvida Staff Nurse Recruitment 2026 (Date Extended Notice)</span></a></h3>
+    <p><span data-en="National Health Mission Madhya Pradesh invites online applications for 2,877 contractual Staff Nurse posts across district hospitals and CHCs. Application deadline extended up to 1" data-hi="राष्ट्रीय स्वास्थ्य मिशन (NHM) मध्य प्रदेश द्वारा संविदा स्टॉफ नर्स के 2,877 पदों पर ऑनलाइन आवेदन आमंत्रित हैं। आवेदन की अंतिम तिथि बढ़ाकर 15 दिसंबर 2026 कर दी गई है। विभाग: Nation">National Health Mission Madhya Pradesh invites online applications for 2,877 contractual Staff Nurse posts across district hospitals and CHCs. Application deadline extended up to 1</span></p>
+    <p class="meta">Madhya Pradesh</p>
+    <p class="posts"><span data-en="Total posts" data-hi="कुल पद">Total posts</span>: 2,877</p>
+    <p class="date"><span data-en="Last date" data-hi="अंतिम तारीख">Last date</span>: 15 December 2026</p>
+    <p class="meta"><span data-en="Source" data-hi="स्रोत">Source</span>: National Health Mission, Madhya Pradesh (NHM-MP)</p>
+    <div class="links">
+      <a class="btn" href="/jobs/vacancy/madhya-pradesh/nhm-mp-samvida-staff-nurse-recruitment-2026-date-extended-notice-nhm-mp-staff-nurse-2026"><span data-en="View details" data-hi="पूरी जानकारी">View details</span></a>
+      <a class="btn ghost" href="https://www.nhmmp.gov.in/"><span data-en="Official Notice Page" data-hi="आधिकारिक सूचना पेज">Official Notice Page</span></a>
+      <button type="button" class="btn ghost" data-share-url="https://fillupo.in/jobs/vacancy/madhya-pradesh/nhm-mp-samvida-staff-nurse-recruitment-2026-date-extended-notice-nhm-mp-staff-nurse-2026" data-share-title="NHM-MP: Samvida Staff Nurse Recruitment 2026 (Date Extended Notice)"><span data-en="Share" data-hi="शेयर करें">Share</span></button>
+    </div>
+  </article><article class="card">
+    <div><span class="tag"><span data-en="Vacancy" data-hi="वैकेंसी">Vacancy</span></span></div>
+    <h3><a href="/jobs/vacancy/madhya-pradesh/madhya-pradesh-permanent-bharti-mppsc-mpesb-vyapam-police-patwari-varg-1-2-3-tea-perm-state-mp"><span data-en="Madhya Pradesh Permanent Bharti — MPPSC, MPESB (Vyapam) Police, Patwari, Varg 1/2/3 Teacher &amp; Group 2/4/5" data-hi="मध्य प्रदेश परमानेंट भर्ती — MPPSC, MPESB (व्यापम) पुलिस, पटवारी, वर्ग 1/2/3 शिक्षक व ग्रुप 2/4/5">Madhya Pradesh Permanent Bharti — MPPSC, MPESB (Vyapam) Police, Patwari, Varg 1/2/3 Teacher &amp; Group 2/4/5</span></a></h3>
+    <p><span data-en="MPPSC State Service, MP Police Constable/SI, MP Patwari, Varg 1/2/3 Shikshak, Group 2/4/5 Staff Nurse. Vacancies: 40,000+ MP Permanent Govt Posts. Qualification: 10th/12th (Police/" data-hi="MPPSC राज्य सेवा, MP पुलिस सिपाही/SI, पटवारी, वर्ग 1/2/3 शिक्षक, ग्रुप 2/4/5 स्टाफ नर्स. रिक्तियाँ: 40,000+ MP Permanent Govt Posts. योग्यता: 10वीं/12वीं (पुलिस/ग्रुप 4), स्नातक (M">MPPSC State Service, MP Police Constable/SI, MP Patwari, Varg 1/2/3 Shikshak, Group 2/4/5 Staff Nurse. Vacancies: 40,000+ MP Permanent Govt Posts. Qualification: 10th/12th (Police/</span></p>
+    <p class="meta">Madhya Pradesh</p>
+    <p class="posts"><span data-en="Total posts" data-hi="कुल पद">Total posts</span>: 40,000</p>
+    <p class="date"><span data-en="Last date" data-hi="अंतिम तारीख">Last date</span>: 31 May 2027</p>
+    <p class="meta"><span data-en="Source" data-hi="स्रोत">Source</span>: MPPSC &amp; MP Employees Selection Board (MPESB / Vyapam)</p>
+    <div class="links">
+      <a class="btn" href="/jobs/vacancy/madhya-pradesh/madhya-pradesh-permanent-bharti-mppsc-mpesb-vyapam-police-patwari-varg-1-2-3-tea-perm-state-mp"><span data-en="View details" data-hi="पूरी जानकारी">View details</span></a>
+      <a class="btn ghost" href="https://esb.mponline.gov.in/Portal/Examinations/Vyapam/examsList.aspx"><span data-en="Official Notice Page" data-hi="आधिकारिक सूचना पेज">Official Notice Page</span></a>
+      <button type="button" class="btn ghost" data-share-url="https://fillupo.in/jobs/vacancy/madhya-pradesh/madhya-pradesh-permanent-bharti-mppsc-mpesb-vyapam-police-patwari-varg-1-2-3-tea-perm-state-mp" data-share-title="Madhya Pradesh Permanent Bharti — MPPSC, MPESB (Vyapam) Police, Patwari, Varg 1/2/3 Teacher &amp; Group 2/4/5"><span data-en="Share" data-hi="शेयर करें">Share</span></button>
     </div>
   </article></section>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"Madhya Pradesh Vacancy / Sarkari Naukri 2026","description":"Madhya Pradesh ki Vacancy / Sarkari Naukri updates. Official notice par poora vivran check karein.","url":"https://fillupo.in/jobs/vacancy/madhya-pradesh","mainEntity":{"@type":"ItemList","itemListElement":[{"@type":"ListItem","position":1,"url":"https://fillupo.in/jobs/vacancy/madhya-pradesh/nhm-hr-9900ee2d","name":"NHM-HR: संविदा स्‍टॉफ नर्स की ऑनलाईन आवेदन भरने की तिथि में समय वृद्वि करने के संबंध में सूचना पत्र"}]}}</script>
-<footer>© 2026 fillupo.in · Official notice hi final source hai. Deadline ke baad page apne aap hat jata hai.</footer>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"Madhya Pradesh Vacancy / Sarkari Naukri 2026","description":"Madhya Pradesh ki Vacancy / Sarkari Naukri updates. Official notice par poora vivran check karein.","url":"https://fillupo.in/jobs/vacancy/madhya-pradesh","mainEntity":{"@type":"ItemList","itemListElement":[{"@type":"ListItem","position":1,"url":"https://fillupo.in/jobs/vacancy/madhya-pradesh/nhm-hr-sanvidaa-s-topha-narsa-kee-onalaaeena-aavedana-bharane-kee-tithi-men-samaya-vridvi-9900ee2d","name":"NHM-HR: संविदा स्‍टॉफ नर्स की ऑनलाईन आवेदन भरने की तिथि में समय वृद्वि करने के संबंध में सूचना पत्र"},{"@type":"ListItem","position":2,"url":"https://fillupo.in/jobs/vacancy/madhya-pradesh/icds-nhm-mp-bihar-rajasthan-anganwadi-karyakarti-mini-worker-asha-honorarium-202-mp-bihar-rajasthan-anganwadi-asha-samvida-2026","name":"ICDS & NHM (MP / Bihar / Rajasthan): Anganwadi Karyakarti, Mini Worker & ASHA Honorarium 2026"},{"@type":"ListItem","position":3,"url":"https://fillupo.in/jobs/vacancy/madhya-pradesh/krishi-pashupalan-vibhag-kvk-animal-husbandry-krishi-mitra-pashu-sakhi-veterinar-krishi-pashupalan-kvk-samvida-2026","name":"Krishi & Pashupalan Vibhag (KVK / Animal Husbandry): Krishi Mitra, Pashu Sakhi & Veterinary Asst 2026"},{"@type":"ListItem","position":4,"url":"https://fillupo.in/jobs/vacancy/madhya-pradesh/mp-district-collectorate-e-governance-samvida-computer-operator-office-assistant-mp-district-samvida-deo-2026","name":"MP District Collectorate & e-Governance: Samvida Computer Operator & Office Assistant"},{"@type":"ListItem","position":5,"url":"https://fillupo.in/jobs/vacancy/madhya-pradesh/nhm-mp-samvida-staff-nurse-recruitment-2026-date-extended-notice-nhm-mp-staff-nurse-2026","name":"NHM-MP: Samvida Staff Nurse Recruitment 2026 (Date Extended Notice)"},{"@type":"ListItem","position":6,"url":"https://fillupo.in/jobs/vacancy/madhya-pradesh/madhya-pradesh-permanent-bharti-mppsc-mpesb-vyapam-police-patwari-varg-1-2-3-tea-perm-state-mp","name":"Madhya Pradesh Permanent Bharti — MPPSC, MPESB (Vyapam) Police, Patwari, Varg 1/2/3 Teacher & Group 2/4/5"}]}}</script>
+<footer>© 2026 fillupo.in · <span data-en="The official notice is the final source. The page leaves the active list automatically after the deadline." data-hi="आधिकारिक सूचना ही अंतिम स्रोत है। अंतिम तारीख के बाद पेज अपने आप सक्रिय सूची से हट जाता है।">The official notice is the final source. The page leaves the active list automatically after the deadline.</span></footer>
 </div>
 <script>
 (function () {
+  var lang = 'en';
+  try { lang = localStorage.getItem('app_lang') === 'HI' ? 'hi' : 'en'; } catch (error) {}
+  function applyLang(next) {
+    lang = next === 'hi' ? 'hi' : 'en';
+    document.documentElement.lang = lang === 'hi' ? 'hi' : 'en';
+    document.querySelectorAll('[data-en]').forEach(function (element) {
+      var value = element.getAttribute('data-' + lang);
+      if (value) element.textContent = value;
+    });
+    var button = document.querySelector('[data-lang-toggle]');
+    if (button) button.textContent = lang === 'hi' ? 'English' : 'हिंदी';
+    try { localStorage.setItem('app_lang', lang === 'hi' ? 'HI' : 'EN'); } catch (error) {}
+  }
+  applyLang(lang);
+  document.addEventListener('click', function (event) {
+    if (event.target.closest('[data-lang-toggle]')) {
+      event.preventDefault();
+      applyLang(lang === 'hi' ? 'en' : 'hi');
+    }
+  });
+
   function fallback(button, url, title) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(url).then(function () {

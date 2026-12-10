@@ -22,6 +22,15 @@ function escapeHtml(value: unknown): string {
     .replace(/'/g, '&#39;');
 }
 
+// Same idea as the static notice pages: keep both languages in the markup and
+// let the visitor switch with one click. Search engines still see the English
+// text first, so the indexed title and description do not change.
+function bi(en: unknown, hi?: unknown): string {
+  const english = String(en ?? '');
+  const hindi = String(hi || en || '');
+  return `<span data-en="${escapeHtml(english)}" data-hi="${escapeHtml(hindi)}">${escapeHtml(english)}</span>`;
+}
+
 function escapeJson(value: unknown): string {
   return JSON.stringify(value)
     .replace(/</g, '\\u003c')
@@ -495,6 +504,17 @@ function noticeCategoryLabel(category: GovernmentNoticePublic['category']): stri
   } as const)[category];
 }
 
+function noticeCategoryLabelHi(category: GovernmentNoticePublic['category']): string {
+  return ({
+    job: 'सरकारी नौकरी',
+    result: 'सरकारी रिजल्ट',
+    'admit-card': 'एडमिट कार्ड',
+    exam: 'परीक्षा',
+    admission: 'एडमिशन',
+    scholarship: 'स्कॉलरशिप'
+  } as const)[category];
+}
+
 function formatNoticeDate(value?: string): string {
   if (!value) return 'Check the official notice';
   return new Date(value).toLocaleDateString('en-IN', {
@@ -591,38 +611,64 @@ export function renderGovernmentNoticePageHtml(
   <div class="seo-page">
     <header class="seo-header">
       <a class="seo-brand" href="/"><img src="/favicon.svg" alt="fillupo.in logo" width="34" height="34" /><span class="seo-brand-name">fillupo<span>.in</span></span></a>
-      <nav><a href="/updates">All updates</a><a href="${escapeHtml(notice.sourceUrl)}" rel="noopener noreferrer">Official source</a></nav>
+      <nav><a href="/updates">${bi('All updates', 'सभी अपडेट')}</a><a href="${escapeHtml(notice.sourceUrl)}" rel="noopener noreferrer">${bi('Official source', 'आधिकारिक स्रोत')}</a><button type="button" data-lang-toggle aria-label="Switch language" style="min-height:32px;padding:0 12px;border:1px solid #334155;border-radius:9px;background:#0b1220;color:#e2e8f0;font:700 12px system-ui,sans-serif;cursor:pointer">हिंदी</button></nav>
     </header>
     <main class="seo-main">
-      <nav class="seo-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span>›</span><a href="/updates">Updates</a><span>›</span><span>${escapeHtml(notice.title)}</span></nav>
+      <nav class="seo-breadcrumb" aria-label="Breadcrumb"><a href="/">${bi('Home', 'होम')}</a><span>›</span><a href="/updates">${bi('Updates', 'अपडेट')}</a><span>›</span><span>${bi(notice.title, notice.titleHi)}</span></nav>
       <section class="seo-hero">
-        <p class="seo-kicker">${escapeHtml(noticeCategoryLabel(notice.category))} · ${escapeHtml(notice.state)}</p>
-        <h1>${escapeHtml(notice.title)}</h1>
-        <p class="seo-lead">${escapeHtml(description)}</p>
-        <div class="seo-actions"><a class="seo-button" href="${escapeHtml(notice.applyUrl)}">${escapeHtml(officialDocumentLabel(notice))}</a></div>
-        <p class="seo-note">Official source: <a href="${escapeHtml(notice.sourceUrl)}">${escapeHtml(notice.sourceName)}</a></p>
+        <p class="seo-kicker">${bi(noticeCategoryLabel(notice.category), noticeCategoryLabelHi(notice.category))} · ${escapeHtml(notice.state)}</p>
+        <h1>${bi(notice.title, notice.titleHi)}</h1>
+        <p class="seo-lead">${bi(description, notice.descriptionHi)}</p>
+        <div class="seo-actions"><a class="seo-button" href="${escapeHtml(notice.applyUrl)}">${bi(officialDocumentLabel(notice), isDirectPdfUrl(notice.applyUrl) ? 'आधिकारिक PDF खोलें' : 'आधिकारिक सूचना पेज')}</a></div>
+        <p class="seo-note">${bi('Official source', 'आधिकारिक स्रोत')}: <a href="${escapeHtml(notice.sourceUrl)}">${escapeHtml(notice.sourceName)}</a></p>
       </section>
       <section class="seo-card">
-        <h2>At a glance (English)</h2>
-        <p><strong>Post name:</strong> ${escapeHtml(notice.title)}</p>
-        <p><strong>Department:</strong> ${escapeHtml(notice.sourceName)}</p>
-        <p><strong>State:</strong> ${escapeHtml(notice.state)}</p>
-        <p><strong>Category:</strong> ${escapeHtml(noticeCategoryLabel(notice.category))}</p>
-        <p><strong>Total vacancies:</strong> ${notice.vacancyCount ? escapeHtml(notice.vacancyCount.toLocaleString('en-IN')) : 'Not mentioned in the official notice'}</p>
-        <p><strong>Qualification:</strong> ${escapeHtml(noticeValueOrMissing(notice.qualification))}</p>
-        <p><strong>Age limit:</strong> ${escapeHtml(noticeValueOrMissing(notice.ageLimit))}</p>
-        <p><strong>Application fee:</strong> ${escapeHtml(noticeValueOrMissing(notice.applicationFee))}</p>
-        <p><strong>Application start:</strong> ${escapeHtml(formatNoticeDateOrMissing(notice.applicationStartDate))}</p>
-        <p><strong>Last date:</strong> ${escapeHtml(formatNoticeDateOrMissing(notice.lastDate))}</p>
-        <p><strong>Official document:</strong> <a href="${escapeHtml(notice.applyUrl)}">${escapeHtml(officialDocumentLabel(notice))}</a></p>
-        <p><strong>Apply online:</strong> ${notice.applicationUrl ? `<a href="${escapeHtml(notice.applicationUrl)}">Open official application</a>` : 'Not mentioned in the official notice'}</p>
-        <p><strong>Syllabus:</strong> ${notice.syllabusUrl ? `<a href="${escapeHtml(notice.syllabusUrl)}">Official syllabus / guidelines</a>` : 'Not mentioned in the official notice'}</p>
-        <p><strong>Official website:</strong> <a href="${escapeHtml(notice.websiteUrl || notice.sourceUrl)}">${escapeHtml(notice.websiteUrl || notice.sourceUrl)}</a></p>
-        <p><strong>Last checked:</strong> ${escapeHtml(formatNoticeDateOrMissing(notice.updatedAt || notice.publishedAt))}</p>
-        <p class="seo-muted">Fields marked "Not mentioned in the official notice" were not published in the source. The official document is the final authority for eligibility, syllabus, application steps, and corrections. Fillupo does not replace the issuing authority's notification.</p>
+        <h2>${bi('At a glance', 'एक नज़र में')}</h2>
+        <p><strong>${bi('Post name', 'पद का नाम')}:</strong> ${bi(notice.title, notice.titleHi)}</p>
+        <p><strong>${bi('Department', 'विभाग')}:</strong> ${escapeHtml(notice.sourceName)}</p>
+        <p><strong>${bi('State', 'राज्य')}:</strong> ${escapeHtml(notice.state)}</p>
+        <p><strong>${bi('Category', 'श्रेणी')}:</strong> ${bi(noticeCategoryLabel(notice.category), noticeCategoryLabelHi(notice.category))}</p>
+        <p><strong>${bi('Total vacancies', 'कुल रिक्तियाँ')}:</strong> ${notice.vacancyCount ? escapeHtml(notice.vacancyCount.toLocaleString('en-IN')) : bi('Not mentioned in the official notice', 'आधिकारिक सूचना में नहीं दिया गया है')}</p>
+        <p><strong>${bi('Qualification', 'योग्यता')}:</strong> ${bi(noticeValueOrMissing(notice.qualification), notice.qualification)}</p>
+        <p><strong>${bi('Age limit', 'आयु सीमा')}:</strong> ${bi(noticeValueOrMissing(notice.ageLimit), notice.ageLimit)}</p>
+        <p><strong>${bi('Application fee', 'आवेदन शुल्क')}:</strong> ${bi(noticeValueOrMissing(notice.applicationFee), notice.applicationFee)}</p>
+        <p><strong>${bi('Application start', 'आवेदन शुरू')}:</strong> ${bi(formatNoticeDateOrMissing(notice.applicationStartDate), notice.applicationStartDate ? formatNoticeDate(notice.applicationStartDate) : 'आधिकारिक सूचना में नहीं दिया गया है')}</p>
+        <p><strong>${bi('Last date', 'अंतिम तारीख')}:</strong> ${bi(formatNoticeDateOrMissing(notice.lastDate), notice.lastDate ? formatNoticeDate(notice.lastDate) : 'आधिकारिक सूचना में नहीं दिया गया है')}</p>
+        <p><strong>${bi('Official document', 'आधिकारिक दस्तावेज़')}:</strong> <a href="${escapeHtml(notice.applyUrl)}">${bi(officialDocumentLabel(notice), isDirectPdfUrl(notice.applyUrl) ? 'आधिकारिक PDF खोलें' : 'आधिकारिक सूचना पेज')}</a></p>
+        <p><strong>${bi('Apply online', 'ऑनलाइन आवेदन')}:</strong> ${notice.applicationUrl ? `<a href="${escapeHtml(notice.applicationUrl)}">${bi('Open official application', 'आधिकारिक आवेदन खोलें')}</a>` : bi('Not mentioned in the official notice', 'आधिकारिक सूचना में नहीं दिया गया है')}</p>
+        <p><strong>${bi('Syllabus', 'सिलेबस')}:</strong> ${notice.syllabusUrl ? `<a href="${escapeHtml(notice.syllabusUrl)}">${bi('Official syllabus / guidelines', 'आधिकारिक सिलेबस / दिशानिर्देश')}</a>` : bi('Not mentioned in the official notice', 'आधिकारिक सूचना में नहीं दिया गया है')}</p>
+        <p><strong>${bi('Official website', 'आधिकारिक वेबसाइट')}:</strong> <a href="${escapeHtml(notice.websiteUrl || notice.sourceUrl)}">${escapeHtml(notice.websiteUrl || notice.sourceUrl)}</a></p>
+        <p><strong>${bi('Last checked', 'अंतिम जाँच')}:</strong> ${bi(formatNoticeDateOrMissing(notice.updatedAt || notice.publishedAt), notice.updatedAt || notice.publishedAt ? formatNoticeDate(notice.updatedAt || notice.publishedAt) : 'आधिकारिक सूचना में नहीं दिया गया है')}</p>
+        <p class="seo-muted">${bi(
+          'Fields marked "Not mentioned in the official notice" were not published in the source. The official document is the final authority for eligibility, syllabus, application steps, and corrections. Fillupo does not replace the issuing authority\'s notification.',
+          '“आधिकारिक सूचना में नहीं दिया गया है” वाले फ़ील्ड स्रोत में नहीं छपे थे। योग्यता, सिलेबस, आवेदन प्रक्रिया और सुधार के लिए आधिकारिक दस्तावेज़ ही अंतिम प्रमाण है। फिलअपो संबंधित विभाग की सूचना का विकल्प नहीं है।'
+        )}</p>
       </section>
     </main>
-    <footer class="seo-footer"><span>© ${new Date().getFullYear()} fillupo.in</span><span><a href="/updates">Browse current updates</a></span></footer>
+    <footer class="seo-footer"><span>© ${new Date().getFullYear()} fillupo.in</span><span><a href="/updates">${bi('Browse current updates', 'नए अपडेट देखें')}</a></span></footer>
+    <script>
+    (function () {
+      var lang = 'en';
+      try { lang = localStorage.getItem('app_lang') === 'HI' ? 'hi' : 'en'; } catch (error) {}
+      function applyLang(next) {
+        lang = next === 'hi' ? 'hi' : 'en';
+        document.documentElement.lang = lang;
+        document.querySelectorAll('[data-en]').forEach(function (element) {
+          var value = element.getAttribute('data-' + lang);
+          if (value) element.textContent = value;
+        });
+        var button = document.querySelector('[data-lang-toggle]');
+        if (button) button.textContent = lang === 'hi' ? 'English' : 'हिंदी';
+        try { localStorage.setItem('app_lang', lang === 'hi' ? 'HI' : 'EN'); } catch (error) {}
+      }
+      applyLang(lang);
+      document.addEventListener('click', function (event) {
+        if (!event.target.closest('[data-lang-toggle]')) return;
+        event.preventDefault();
+        applyLang(lang === 'hi' ? 'en' : 'hi');
+      });
+    })();
+    </script>
   </div>`;
   const head = headTags({
     title,

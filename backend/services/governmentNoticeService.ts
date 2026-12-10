@@ -132,7 +132,9 @@ export interface GovernmentNoticePublic {
   id: string;
   slug: string;
   title: string;
+  titleHi?: string;
   description: string;
+  descriptionHi?: string;
   category: GovernmentNoticeCategory;
   state: string;
   sourceName: string;
@@ -991,7 +993,11 @@ function publicNotice(notice: any): GovernmentNoticePublic {
     id: String(notice.id),
     slug: String(notice.slug),
     title: String(notice.title),
+    titleHi: typeof notice.titleHi === 'string' && notice.titleHi ? notice.titleHi : undefined,
     description: String(notice.description || ''),
+    descriptionHi: typeof notice.descriptionHi === 'string' && notice.descriptionHi
+      ? notice.descriptionHi
+      : undefined,
     category: notice.category,
     state: String(notice.state),
     sourceName: String(notice.sourceName),
