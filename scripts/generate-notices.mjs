@@ -282,6 +282,40 @@ function write(file, content) {
   fs.writeFileSync(file, content, 'utf8');
 }
 
+// The committed archive is the source of the Hindi titles/descriptions. If a
+// backend deploy is still pending (or an older API is answering), the static
+// pages must not silently lose their Hindi text, otherwise the 30-minute SEO
+// sync would overwrite the translated pages with English-only ones.
+function archiveTranslations() {
+  try {
+    const file = new URL('./archive-content.json', import.meta.url);
+    const data = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const map = new Map();
+    for (const item of Array.isArray(data?.items) ? data.items : []) {
+      if (!item?.slug || !item.titleHi) continue;
+      map.set(item.slug, { titleHi: item.titleHi, descriptionHi: item.descriptionHi });
+    }
+    return map;
+  } catch {
+    return new Map();
+  }
+}
+
+function withArchiveTranslations(notices) {
+  const translations = archiveTranslations();
+  if (!translations.size) return notices;
+  return notices.map(notice => {
+    if (notice.titleHi) return notice;
+    const match = translations.get(notice.slug);
+    if (!match) return notice;
+    return {
+      ...notice,
+      titleHi: match.titleHi,
+      descriptionHi: notice.descriptionHi || match.descriptionHi
+    };
+  });
+}
+
 export async function loadNotices(api = process.env.SEO_NOTICES_URL || DEFAULT_NOTICES_API) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 15000);
@@ -295,9 +329,9 @@ export async function loadNotices(api = process.env.SEO_NOTICES_URL || DEFAULT_N
     if (!response.ok) throw new Error(`notices HTTP ${response.status}`);
     const data = await response.json();
     const notices = Array.isArray(data?.notices) ? data.notices : [];
-    return notices.filter(notice =>
+    return withArchiveTranslations(notices.filter(notice =>
       notice && /^[a-z0-9-]+$/.test(String(notice.slug || ''))
-    );
+    ));
   } finally {
     clearTimeout(timer);
   }

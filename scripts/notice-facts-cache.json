@@ -865,6 +865,20 @@
       "facts": {
         "pageCount": 1
       }
+    },
+    "https://nhmmp.gov.in/WebContent/Vacancy/20261208131830410_Staff_Narse.pdf": {
+      "version": 5,
+      "extractedAt": "2026-12-10T08:54:30.628Z",
+      "facts": {
+        "pageCount": 1
+      }
+    },
+    "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/JE_Telecommunication_tentative_answer%20key_09122026.pdf": {
+      "version": 5,
+      "extractedAt": "2026-12-10T08:54:31.627Z",
+      "facts": {
+        "pageCount": 2
+      }
     }
   }
 }
