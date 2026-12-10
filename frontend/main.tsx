@@ -1,5 +1,6 @@
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
+import OriginalJobsApp from './original/App.tsx';
 import PublicServicePage from './components/PublicServicePage.tsx';
 import PublicServicesIndexPage from './components/PublicServicesIndexPage.tsx';
 import ToolLandingPage from './components/tools/ToolLandingPage.tsx';
@@ -38,6 +39,15 @@ if (isToolPage && toolSlug) {
       initialServices={Array.isArray(boot) && boot.length > 0 ? boot : null}
     />
   );
-} else {
+} else if (pathname === '/portal') {
   root.render(<App />);
+} else {
+  // The original exported fillupo app is the public site: Samvida home plus
+  // Permanent, Admission, Scholarship, Admit Card, Results, Answer Key and
+  // Syllabus sections, all driven by the exported dataset.
+  root.render(
+    <div className="fillupo-app">
+      <OriginalJobsApp />
+    </div>
+  );
 }

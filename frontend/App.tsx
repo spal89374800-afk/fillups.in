@@ -1606,7 +1606,7 @@ function AppShell() {
       setClientPortalTab('home');
       setStep('client_portal');
     }
-    try { window.history.replaceState({}, '', '/'); } catch {}
+    try { window.history.replaceState({}, '', '/portal'); } catch {}
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -1624,7 +1624,7 @@ function AppShell() {
     setStep('client_portal');
     setPendingPublicService(null);
     try { sessionStorage.removeItem('digiseva_pending_public_service'); } catch {}
-    try { window.history.replaceState({}, '', '/'); } catch {}
+    try { window.history.replaceState({}, '', '/portal'); } catch {}
     setTimeout(() => {
       const target = pendingPublicService.scope === 'online_form'
         ? document.getElementById('form-filling-section')

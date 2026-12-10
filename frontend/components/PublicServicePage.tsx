@@ -75,8 +75,8 @@ export function PublicServicePage({ slug, lang, initialService }: PublicServiceP
   }, [slug, initialService]);
 
   const applyUrl = useMemo(() => {
-    if (!service) return '/';
-    return `/?service=${encodeURIComponent(service.slug)}&apply=1&name=${encodeURIComponent(service.name)}&scope=${encodeURIComponent(service.scope)}`;
+    if (!service) return '/portal';
+    return `/portal?service=${encodeURIComponent(service.slug)}&apply=1&name=${encodeURIComponent(service.name)}&scope=${encodeURIComponent(service.scope)}`;
   }, [service]);
 
   // Fair weekly rotation with a Jan Seva priority: up to 3 VLE slots first, the

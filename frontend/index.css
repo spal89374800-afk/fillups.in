@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* The ported fillupo export app switches dark mode with a `.dark` class on
+   <html> (same as the original), instead of the system preference. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @layer base {
   * {
     -webkit-font-smoothing: antialiased;
@@ -2656,4 +2660,34 @@ html.theme-light .vle-aurora .vle-bid .text-amber-300 {
 .landing-home.theme-light > footer > div > div:nth-child(2) > div > button:first-of-type:hover {
   border-color: #7dd3fc !important;
   background: linear-gradient(110deg, #e0faff, #e8eaff) !important;
+}
+
+/* ==========================================================================
+   Ported original fillupo jobs app
+   Scoped so the Jan Seva portal keeps its own typography.
+   ========================================================================== */
+.fillupo-app {
+  --font-display: "Plus Jakarta Sans", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-body: "DM Sans", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  font-family: var(--font-body);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+.fillupo-app h1,
+.fillupo-app h2,
+.fillupo-app h3,
+.fillupo-app h4 {
+  font-family: var(--font-display);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.fillupo-app .font-display {
+  font-family: var(--font-display);
+}
+
+.fillupo-app .font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
