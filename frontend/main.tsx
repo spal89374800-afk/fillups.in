@@ -39,12 +39,13 @@ if (isToolPage && toolSlug) {
       initialServices={Array.isArray(boot) && boot.length > 0 ? boot : null}
     />
   );
-} else if (pathname === '/portal') {
+} else if (pathname === '/' || pathname === '/portal') {
+  // The full Jan Seva / cyber cafe portal stays on the home page. Its cards
+  // open the ported fillupo export sections instead of the old notice pages.
   root.render(<App />);
 } else {
-  // The original exported fillupo app is the public site: Samvida home plus
-  // Permanent, Admission, Scholarship, Admit Card, Results, Answer Key and
-  // Syllabus sections, all driven by the exported dataset.
+  // The original exported fillupo app: Samvida home plus Permanent, Admission,
+  // Scholarship, Admit Card, Results, Answer Key and Syllabus sections.
   root.render(
     <div className="fillupo-app">
       <OriginalJobsApp />

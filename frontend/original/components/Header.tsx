@@ -16,7 +16,7 @@ export function Header({ activeTab, onNavigate, lang }: HeaderProps) {
   const showLocalSync = isLocalhostAdmin();
 
   const navItems: { id: ActiveTab; labelEn: string; labelHi: string; href: string }[] = [
-    { id: 'jobs', labelEn: 'Samvida', labelHi: 'संविदा', href: '/' },
+    { id: 'jobs', labelEn: 'Samvida', labelHi: 'संविदा', href: '/samvida-jobs' },
     { id: 'permanent', labelEn: 'Permanent', labelHi: 'परमानेंट', href: '/permanent-jobs' },
     { id: 'admissions', labelEn: 'Admission', labelHi: 'एडमिशन', href: '/admissions' },
     { id: 'scholarships', labelEn: 'Scholarships', labelHi: 'छात्रवृत्ति', href: '/scholarships' },
@@ -36,7 +36,7 @@ export function Header({ activeTab, onNavigate, lang }: HeaderProps) {
       <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-3 sm:gap-6 md:gap-8">
         {/* Zone 1: Single-line Brand Wordmark */}
         <a
-          href="/"
+          href="/samvida-jobs"
           onClick={(e) => {
             e.preventDefault();
             handleNav('jobs');

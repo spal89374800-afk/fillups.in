@@ -375,10 +375,21 @@ function NoticeCard({ notice, lang }: { notice: GovernmentNotice; lang: AppLangu
   );
 }
 
+// Home cards open the full exported fillupo section for that category, not the
+// old server-notice listing. `exam` opens the answer-key + syllabus material.
+const HOME_CARD_PATH: Record<NoticeCategory, string> = {
+  job: '/samvida-jobs',
+  result: '/results-merit',
+  'admit-card': '/admit-card',
+  exam: '/answer-keys',
+  admission: '/admissions',
+  scholarship: '/scholarships'
+};
+
 function CategoryHomeCard({ meta, notice, lang }: { meta: CategoryMeta; notice?: GovernmentNotice; lang: AppLanguage }) {
   return (
     <a
-      href={`/jobs/${meta.slug}`}
+      href={HOME_CARD_PATH[meta.key]}
       className="group flex h-full flex-col rounded-2xl border border-cyan-400/15 bg-slate-950/70 p-4 shadow-lg shadow-black/20 transition hover:border-cyan-300/40 hover:bg-slate-900"
     >
       <div className="mb-2 flex items-center justify-between gap-2">
@@ -455,27 +466,26 @@ export function GovernmentNoticesSection() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2 self-start sm:self-auto">
-          <a href="/jobs/samvida" className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-violet-300/20 bg-violet-300/10 px-4 py-2.5 text-xs font-bold text-violet-100 hover:bg-violet-300/20">
+          <a href="/samvida-jobs" className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-violet-300/20 bg-violet-300/10 px-4 py-2.5 text-xs font-bold text-violet-100 hover:bg-violet-300/20">
             {tr(lang, 'Samvida Jobs', 'संविदा जॉब्स')}
           </a>
-          <a href="/jobs" className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-cyan-300/20 bg-cyan-300/10 px-4 py-2.5 text-xs font-bold text-cyan-100 hover:bg-cyan-300/20">
+          <a href="/updates" className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-cyan-300/20 bg-cyan-300/10 px-4 py-2.5 text-xs font-bold text-cyan-100 hover:bg-cyan-300/20">
             {tr(lang, 'All Updates', 'सभी अपडेट')} <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </a>
         </div>
       </div>
       {loading ? (
-        <p role="status" className="flex items-center gap-2 py-5 text-xs text-slate-400">
+        <p role="status" className="mb-3 flex items-center gap-2 text-xs text-slate-400">
           <RefreshCw className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> {tr(lang, 'Loading official updates…', 'आधिकारिक अपडेट लोड हो रहे हैं…')}
         </p>
       ) : error ? (
-        <p role="alert" className="rounded-xl border border-rose-400/20 bg-rose-400/5 p-4 text-xs text-rose-200">{error}</p>
-      ) : (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {CATEGORY_META.map(meta => (
-            <CategoryHomeCard key={meta.key} meta={meta} notice={latestByCategory.get(meta.key)} lang={lang} />
-          ))}
-        </div>
-      )}
+        <p role="alert" className="mb-3 rounded-xl border border-rose-400/20 bg-rose-400/5 p-3 text-xs text-rose-200">{error}</p>
+      ) : null}
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {CATEGORY_META.map(meta => (
+          <CategoryHomeCard key={meta.key} meta={meta} notice={latestByCategory.get(meta.key)} lang={lang} />
+        ))}
+      </div>
     </section>
   );
 }

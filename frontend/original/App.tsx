@@ -414,7 +414,7 @@ export default function App() {
         description: isStateFiltered
           ? `Latest ${stateFilter} Samvida & contractual government jobs with extracted Start Date, Last Date, Vacancies, Fees, Official PDF & direct Apply Online links.`
           : 'Latest All-India Samvida & contractual government jobs across Hospital, NHM, AIIMS, SSC, Railways, Teaching, Power & IT with direct Apply Online & Official PDF links.',
-        path: isStateFiltered ? `/state/${slugifyText(stateFilter)}` : '/',
+        path: isStateFiltered ? `/state/${slugifyText(stateFilter)}` : '/samvida-jobs',
         jsonLd: buildListingJsonLd(
           isStateFiltered ? jobs.filter((j) => j.state === stateFilter) : jobs,
           origin,
@@ -566,7 +566,7 @@ export default function App() {
       setAdmitCardInitialSection('permanent');
     }
     const routeMap: Record<ActiveTab, string> = {
-      jobs: '/',
+      jobs: '/samvida-jobs',
       permanent: '/permanent-jobs',
       admissions: '/admissions',
       scholarships: '/scholarships',
@@ -602,7 +602,7 @@ export default function App() {
     } else if (stateFilter !== 'All') {
       pushUrl(`/state/${slugifyText(stateFilter)}`);
     } else {
-      pushUrl('/');
+      pushUrl('/samvida-jobs');
     }
   };
 
@@ -612,7 +612,7 @@ export default function App() {
     setQualificationFilter('All');
     setSelectedSlug(null);
     setActiveTab('jobs');
-    pushUrl(newState === 'All' ? '/' : `/state/${slugifyText(newState)}`);
+    pushUrl(newState === 'All' ? '/samvida-jobs' : `/state/${slugifyText(newState)}`);
   };
 
   const handleQualificationChange = (newQual: 'All' | QualificationLevel) => {
@@ -620,7 +620,7 @@ export default function App() {
     setSelectedSlug(null);
     setActiveTab('jobs');
     setQuickListMode('all');
-    pushUrl(newQual === 'All' ? '/' : buildQualificationPath(newQual));
+    pushUrl(newQual === 'All' ? '/samvida-jobs' : buildQualificationPath(newQual));
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -629,7 +629,7 @@ export default function App() {
     setSelectedSlug(null);
     setActiveTab('jobs');
     setQuickListMode('all');
-    pushUrl(newDist === 'All' ? '/' : buildDistrictPath(newDist));
+    pushUrl(newDist === 'All' ? '/samvida-jobs' : buildDistrictPath(newDist));
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -730,7 +730,7 @@ export default function App() {
     setWalkInOnly(false);
     setShowExpiredArchive(false);
     setSortMode('default');
-    pushUrl('/');
+    pushUrl('/samvida-jobs');
   };
 
   const heroHeading = useMemo(() => {

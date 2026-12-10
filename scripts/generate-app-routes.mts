@@ -24,6 +24,7 @@ if (!fs.existsSync(indexHtml)) {
 }
 
 const routes = new Set<string>([
+  '/samvida-jobs',
   '/permanent-jobs',
   '/admissions',
   '/scholarships',
