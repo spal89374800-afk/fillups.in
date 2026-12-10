@@ -7,7 +7,7 @@
     "dev": "tsx server.ts",
     "start": "tsx server.ts",
     "seo:generate": "node scripts/generate-seo.mjs",
-    "build": "npm run seo:generate && vite build --config frontend/vite.config.ts && node scripts/generate-tool-pages.mjs && node frontend/sync-dist.mjs",
+    "build": "npm run seo:generate && vite build --config frontend/vite.config.ts && node scripts/generate-tool-pages.mjs && tsx scripts/generate-app-routes.mts && node frontend/sync-dist.mjs",
     "postinstall": "npm run build",
     "preview": "vite preview",
     "clean": "rm -rf dist frontend/dist server.js",
