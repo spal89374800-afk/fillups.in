@@ -908,13 +908,81 @@ async function fetchOfficialSource(
   throw new Error('Official feed redirect limit exceeded.');
 }
 
+// Hindi titles are common on state boards, and slugs made by stripping
+// non-ASCII characters collapse to "0-0-2023" or a bare fallback. A small
+// Devanagari transliteration keeps those URLs readable and stable.
+const DEVANAGARI_VOWELS: Record<string, string> = {
+  'अ': 'a', 'आ': 'aa', 'इ': 'i', 'ई': 'ee', 'उ': 'u', 'ऊ': 'oo', 'ऋ': 'ri',
+  'ए': 'e', 'ऐ': 'ai', 'ओ': 'o', 'औ': 'au', 'ऍ': 'e', 'ऑ': 'o', 'ऎ': 'e', 'ऒ': 'o',
+  'ॲ': 'a', 'ॳ': 'a', 'ॴ': 'a', 'ॵ': 'o', 'ॶ': 'u', 'ॷ': 'u'
+};
+const DEVANAGARI_CONSONANTS: Record<string, string> = {
+  'क': 'k', 'ख': 'kh', 'ग': 'g', 'घ': 'gh', 'ङ': 'ng',
+  'च': 'ch', 'छ': 'chh', 'ज': 'j', 'झ': 'jh', 'ञ': 'n',
+  'ट': 't', 'ठ': 'th', 'ड': 'd', 'ढ': 'dh', 'ण': 'n',
+  'त': 't', 'थ': 'th', 'द': 'd', 'ध': 'dh', 'न': 'n',
+  'प': 'p', 'फ': 'ph', 'ब': 'b', 'भ': 'bh', 'म': 'm',
+  'य': 'y', 'र': 'r', 'ल': 'l', 'व': 'v', 'ळ': 'l',
+  'श': 'sh', 'ष': 'sh', 'स': 's', 'ह': 'h',
+  'क़': 'q', 'ख़': 'kh', 'ग़': 'g', 'ज़': 'z', 'ड़': 'r', 'ढ़': 'rh', 'फ़': 'f', 'य़': 'y',
+  'क़': 'q', 'ख़': 'kh', 'ग़': 'g', 'ज़': 'z', 'ड़': 'r', 'ढ़': 'rh', 'फ़': 'f', 'य़': 'y'
+};
+const DEVANAGARI_MATRAS: Record<string, string> = {
+  'ा': 'aa', 'ि': 'i', 'ी': 'ee', 'ु': 'u', 'ू': 'oo', 'ृ': 'ri',
+  'े': 'e', 'ै': 'ai', 'ो': 'o', 'ौ': 'au', 'ॅ': 'e', 'ॉ': 'o', 'ॆ': 'e', 'ॊ': 'o',
+  'ॢ': 'li', 'ॣ': 'li'
+};
+const DEVANAGARI_MARKS: Record<string, string> = {
+  'ं': 'n', 'ँ': 'n', 'ः': 'h', '्': '', 'ऽ': '', '।': ' ', '॥': ' ',
+  '०': '0', '१': '1', '२': '2', '३': '3', '४': '4',
+  '५': '5', '६': '6', '७': '7', '८': '8', '९': '9'
+};
+
+export function transliterateDevanagari(value: string): string {
+  const characters = [...String(value || '')];
+  let output = '';
+  for (let index = 0; index < characters.length; index++) {
+    const character = characters[index];
+    const consonant = DEVANAGARI_CONSONANTS[character];
+    if (consonant !== undefined) {
+      output += consonant;
+      const next = characters[index + 1];
+      const matra = next ? DEVANAGARI_MATRAS[next] : undefined;
+      if (matra !== undefined) {
+        output += matra;
+        index++;
+      } else if (next === '्') {
+        index++;
+      } else {
+        output += 'a';
+      }
+      continue;
+    }
+    if (DEVANAGARI_VOWELS[character] !== undefined) {
+      output += DEVANAGARI_VOWELS[character];
+      continue;
+    }
+    if (DEVANAGARI_MATRAS[character] !== undefined) {
+      output += DEVANAGARI_MATRAS[character];
+      continue;
+    }
+    if (DEVANAGARI_MARKS[character] !== undefined) {
+      output += DEVANAGARI_MARKS[character];
+      continue;
+    }
+    output += character;
+  }
+  return output;
+}
+
 function makeSlug(title: string, sourceKey: string): string {
-  const base = title.toLowerCase()
+  const base = transliterateDevanagari(title).toLowerCase()
     .normalize('NFKD')
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '')
-    .slice(0, 90) || 'government-notice';
+    .slice(0, 90)
+    .replace(/-$/, '') || 'government-notice';
   return `${base}-${sourceKey.slice(0, 8)}`;
 }
 

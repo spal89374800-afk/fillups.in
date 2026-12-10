@@ -14,7 +14,8 @@ import {
   parseNtaNoticeBoardHtml,
   parseShsBiharAdvertisementHtml,
   parseSscNoticeBoardPage,
-  parseUppbpbNoticeJson
+  parseUppbpbNoticeJson,
+  transliterateDevanagari
 } from '../services/governmentNoticeService.ts';
 
 test('parses RSS entries and labeled application deadlines', () => {
@@ -250,4 +251,13 @@ test('registers verified state sources for Bihar, Uttar Pradesh, and Madhya Prad
   assert.equal(byId.get('bssc-notice-board')?.state, 'Bihar');
   assert.equal(byId.get('uppbpb-notice-board')?.state, 'Uttar Pradesh');
   assert.equal(byId.get('nhm-mp-vacancy')?.state, 'Madhya Pradesh');
+});
+
+test('transliterates Devanagari so Hindi notice URLs stay readable', () => {
+  assert.equal(
+    transliterateDevanagari('संविदा स्टाफ नर्स भर्ती 2026'),
+    'sanvidaa staapha narsa bhartee 2026'
+  );
+  assert.equal(transliterateDevanagari('मेरिट सूची'), 'merita soochee');
+  assert.equal(transliterateDevanagari('उ0प्र0 पुलिस'), 'u0pra0 pulisa');
 });
