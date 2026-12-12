@@ -13,7 +13,7 @@ export const BrandEmblem3D = ({
 }) => {
   const isCol = layout === 'col';
   const markClass = size === 'sm' ? 'w-8 h-8 sm:w-10 sm:h-10' : size === 'md' ? 'w-10 h-10 sm:w-12 sm:h-12' : 'w-16 h-16 sm:w-20 sm:h-20';
-  const illupTextClass = size === 'sm' ? 'text-xs sm:text-sm' : size === 'md' ? 'text-sm sm:text-lg' : 'text-xl sm:text-2xl';
+  const illupTextClass = size === 'sm' ? 'text-base sm:text-lg' : size === 'md' ? 'text-lg sm:text-xl' : 'text-2xl sm:text-3xl';
   const subtitleClass = size === 'sm' ? 'text-[9px]' : size === 'lg' ? 'text-xs' : 'text-[10px]';
   const isBrandTagline = subtitle === 'Trusted by India';
 
@@ -24,7 +24,7 @@ export const BrandEmblem3D = ({
     >
       <div className="flex items-center gap-1.5">
         <img src="/icon-512.png" alt="" className={`${markClass} shrink-0 object-contain`} />
-        <FillupoWordmark className={`${illupTextClass} leading-none font-black tracking-[0.12em] text-white font-['Poppins',sans-serif]`} />
+        <FillupoWordmark className={`${illupTextClass} text-white`} />
       </div>
       {subtitle && (
         <p

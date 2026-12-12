@@ -1616,10 +1616,7 @@ html.theme-light .vle-aurora .vle-bid .text-amber-300 {
   grid-row: 1;
   padding: 0;
   color: #eef8ff;
-  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
-  font-size: 16px;
-  font-weight: 950;
-  letter-spacing: 0.15em;
+  font-size: 20px;
   white-space: nowrap;
 }
 

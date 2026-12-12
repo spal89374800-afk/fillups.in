@@ -49,7 +49,7 @@ export function Header({ activeTab, onNavigate, lang }: HeaderProps) {
             alt=""
             className="h-7 w-7 shrink-0 object-contain sm:h-8 sm:w-8"
           />
-          <FillupoWordmark className="text-lg leading-none font-black tracking-[0.12em] text-slate-900 font-['Poppins',sans-serif] dark:text-white sm:text-xl" />
+          <FillupoWordmark className="text-xl text-slate-900 dark:text-white sm:text-2xl" />
         </a>
 
         {/* Zone 2: Single-line Crawl-friendly Navigation Links */}
