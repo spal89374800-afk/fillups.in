@@ -119,7 +119,7 @@ function noticeToJob(notice: LiveNotice): SamvidaJob {
 
   return {
     id: `live-${notice.id || notice.slug}`,
-    slug: `live-${notice.slug}`.slice(0, 120),
+    slug: `live-${notice.slug}`,
     titleEn: title,
     titleHi: notice.titleHi?.trim() || title,
     shortSummaryEn: description || 'New vacancy published by the official source.',
