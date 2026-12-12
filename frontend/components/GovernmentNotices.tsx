@@ -410,7 +410,7 @@ function CategoryHomeCard({ meta, notice, lang }: { meta: CategoryMeta; notice?:
         <ArrowRight className="h-4 w-4 text-slate-500 transition group-hover:text-cyan-300" aria-hidden="true" />
       </div>
       <h3 className="text-sm font-extrabold leading-snug text-white">
-        {notice ? noticeTitle(notice, lang) : tr(lang, 'Abhi koi naya update nahi', 'अभी कोई नया अपडेट नहीं')}
+        {notice ? noticeTitle(notice, lang) : (lang === 'HI' ? meta.titleHi : meta.title)}
       </h3>
       {notice ? (
         <>
@@ -434,16 +434,45 @@ function CategoryHomeCard({ meta, notice, lang }: { meta: CategoryMeta; notice?:
 
 export function GovernmentNoticesSection() {
   const [lang] = useNoticeLanguage();
-  const [notices, setNotices] = useState<GovernmentNotice[]>([]);
+  const [latest, setLatest] = useState<Map<NoticeCategory, GovernmentNotice>>(() => new Map());
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
-    requestNoticeList(new URLSearchParams({ limit: '300' }))
-      .then(result => {
-        if (active) setNotices(result.notices.filter(isCleanNotice));
-      })
+
+    const load = async () => {
+      // One broad request covers the busy categories. The main feed is capped,
+      // so quieter categories (admission/scholarship) can fall outside it; ask
+      // for those directly so every home card shows its real latest notice.
+      const result = await requestNoticeList(new URLSearchParams({ limit: '300' }));
+      const map = new Map<NoticeCategory, GovernmentNotice>();
+      for (const notice of result.notices.filter(isCleanNotice)) {
+        const category = displayCategory(notice);
+        if (!map.has(category)) map.set(category, notice);
+      }
+
+      const missing = CATEGORY_META.map(meta => meta.key).filter(key => !map.has(key));
+      if (missing.length) {
+        const extras = await Promise.all(
+          missing.map(async key => {
+            try {
+              const list = await requestNoticeList(new URLSearchParams({ category: key, limit: '20' }));
+              return [key, list.notices.filter(isCleanNotice)[0]] as const;
+            } catch {
+              return [key, undefined] as const;
+            }
+          })
+        );
+        for (const [key, notice] of extras) {
+          if (notice) map.set(key, notice);
+        }
+      }
+
+      if (active) setLatest(map);
+    };
+
+    load()
       .catch(cause => {
         console.error('Could not load government updates:', cause);
         if (active) setError(cause instanceof Error ? cause.message : 'Could not load government updates.');
@@ -454,15 +483,7 @@ export function GovernmentNoticesSection() {
     return () => { active = false; };
   }, []);
 
-  // Latest active notice for each of the six categories.
-  const latestByCategory = useMemo(() => {
-    const map = new Map<NoticeCategory, GovernmentNotice>();
-    for (const notice of notices) {
-      const category = displayCategory(notice);
-      if (!map.has(category)) map.set(category, notice);
-    }
-    return map;
-  }, [notices]);
+  const latestByCategory = latest;
 
   return (
     <section className="my-8 rounded-3xl border border-cyan-400/20 bg-gradient-to-br from-slate-900 via-[#0b1524] to-slate-950 p-4 shadow-2xl sm:p-6">
