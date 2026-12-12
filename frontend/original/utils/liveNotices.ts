@@ -1,0 +1,259 @@
+import type { JobSector, SamvidaJob } from '../types/job';
+import { sanitizeExternalUrl } from './jobHelpers';
+
+// Live vacancies from the official-source feed that the backend syncs every few
+// hours. These are merged into the exported catalog so new notices appear on
+// the site automatically, without losing the exported dataset.
+export interface LiveNotice {
+  id: string;
+  slug: string;
+  title: string;
+  titleHi?: string;
+  description?: string;
+  state?: string;
+  sourceName?: string;
+  sourceUrl?: string;
+  websiteUrl?: string;
+  applyUrl?: string;
+  applicationUrl?: string;
+  vacancyCount?: number | null;
+  qualification?: string | null;
+  ageLimit?: string | null;
+  applicationFee?: string | null;
+  applicationStartDate?: string | null;
+  samvida?: boolean;
+  publishedAt?: string;
+  lastDate?: string;
+}
+
+const CACHE_KEY = 'fillupo-live-samvida-jobs-v1';
+export const LIVE_REFRESH_INTERVAL_MS = 30 * 60 * 1000;
+
+const MISSING_EN = 'Not mentioned in the official notice';
+
+function readEnvOrigin(): string {
+  const env = (import.meta as unknown as { env?: Record<string, string | undefined> }).env;
+  return (env?.VITE_API_ORIGIN || '').trim();
+}
+
+function apiOrigin(): string {
+  const configured = readEnvOrigin();
+  if (configured) return configured.replace(/\/+$/, '');
+  if (typeof window === 'undefined') return '';
+  const host = window.location.hostname;
+  if (host === 'localhost' || host === '127.0.0.1') return 'http://localhost:5000';
+  return 'https://fillups-in.onrender.com';
+}
+
+function formatDate(value?: string | null): string {
+  if (!value) return '';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+function isoDate(value?: string | null): string {
+  if (!value) return '';
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? '' : date.toISOString().slice(0, 10);
+}
+
+function safeUrl(value?: string | null): string {
+  const trimmed = (value || '').trim();
+  if (!trimmed) return '';
+  return sanitizeExternalUrl(trimmed);
+}
+
+const SECTOR_RULES: Array<[JobSector, RegExp]> = [
+  ['Anganwadi & ICDS', /anganwadi|icds|\basha\b|mini worker/i],
+  ['Health & NHM', /\bnhm\b|health mission|\bcho\b|community health/i],
+  [
+    'Hospital & Medical',
+    /nurse|nursing|hospital|medical officer|aiims|pharmacist|lab tech|paramedic|polyclinic|dresser|dental|ayush/i,
+  ],
+  ['Defence & ECHS Hospital', /\bechs\b|army|defence|capf|agniveer|soldier/i],
+  ['Railways & Transport', /railway|\brrb\b|roadways|conductor|driver|transport/i],
+  ['Banking & PSU', /\bbank\b|ibps|\bsbi\b|\brbi\b|\bpsu\b|nabard/i],
+  ['Court & Legal (DLSA)', /court|legal|dlsa|slsa|nalsa|pleader/i],
+  [
+    'Teaching & Education',
+    /teacher|teaching|professor|lecturer|\bprt\b|\btgt\b|\bpgt\b|school|education|fellow/i,
+  ],
+  ['Electricity & Engineering', /electric|power|jvvnl|engineering|lineman|engineer/i],
+  ['Municipal & Panchayat', /municipal|nagar|panchayat|collectorate|e-district/i],
+  ['Agriculture & Pashupalan', /agriculture|forest|pashu|gardener|watcher|irrigation/i],
+  ['Outsourcing (Sewayojan / HKRN / UPNL)', /outsourc|sewayojan|hkrn|upnl/i],
+  ['IT & Data Entry', /data entry|computer operator|\bdeo\b|clerk|steno|typist/i],
+  ['Central Govt & SSC', /\bssc\b|\bupsc\b|central govt|apprentice|\bnaps\b|\bnats\b/i],
+];
+
+function inferSector(title: string, description: string): JobSector {
+  const blob = `${title} ${description}`;
+  for (const [sector, pattern] of SECTOR_RULES) {
+    if (pattern.test(blob)) return sector;
+  }
+  return 'Central Govt & SSC';
+}
+
+function shortDepartment(source: string): string {
+  const sourceName = source.trim() || 'Govt Department';
+  const paren = sourceName.match(/\(([^)]{2,18})\)/);
+  if (paren) return paren[1];
+  return sourceName.replace(/\([^)]*\)/g, '').trim().slice(0, 28).trim();
+}
+
+function noticeToJob(notice: LiveNotice): SamvidaJob {
+  const title = notice.title.trim();
+  const description = (notice.description || '').trim();
+  const source = (notice.sourceName || 'Official source').trim();
+  const website = safeUrl(notice.websiteUrl) || safeUrl(notice.sourceUrl);
+  const pdf = safeUrl(notice.applyUrl);
+  const apply = safeUrl(notice.applicationUrl) || pdf || website;
+  const published = formatDate(notice.publishedAt);
+  const lastDate = formatDate(notice.lastDate);
+  const startDate = formatDate(notice.applicationStartDate);
+  const vacancies =
+    typeof notice.vacancyCount === 'number' && notice.vacancyCount > 0
+      ? `${notice.vacancyCount.toLocaleString('en-IN')} Posts`
+      : MISSING_EN;
+
+  return {
+    id: `live-${notice.id || notice.slug}`,
+    slug: `live-${notice.slug}`.slice(0, 120),
+    titleEn: title,
+    titleHi: notice.titleHi?.trim() || title,
+    shortSummaryEn: description || 'New vacancy published by the official source.',
+    shortSummaryHi: description || 'आधिकारिक स्रोत द्वारा जारी नई भर्ती।',
+    department: source,
+    departmentShort: shortDepartment(source),
+    state: notice.state?.trim() || 'All India',
+    sector: inferSector(title, description),
+    employmentType: 'Contractual (Samvida)',
+    totalVacancies: vacancies,
+    qualificationSummary: notice.qualification?.trim() || MISSING_EN,
+    salarySummary: MISSING_EN,
+    dates: {
+      notificationDate: published || MISSING_EN,
+      startDate: startDate || MISSING_EN,
+      lastDate: lastDate || MISSING_EN,
+      feeLastDate: lastDate || MISSING_EN,
+      examOrInterviewDate: MISSING_EN,
+      isoDeadline: isoDate(notice.lastDate) || undefined,
+    },
+    fees: {
+      summary: notice.applicationFee?.trim() || MISSING_EN,
+      generalObc: MISSING_EN,
+      scStPwd: MISSING_EN,
+      female: MISSING_EN,
+      paymentMode: MISSING_EN,
+    },
+    ageLimit: {
+      minAge: MISSING_EN,
+      maxAge: notice.ageLimit?.trim() || MISSING_EN,
+      asOnDate: MISSING_EN,
+      relaxation: MISSING_EN,
+    },
+    selectionProcess: MISSING_EN,
+    syllabus: MISSING_EN,
+    officialWebsiteUrl: website || apply || 'https://www.india.gov.in/',
+    officialPdfUrl: pdf || website || apply || 'https://www.india.gov.in/',
+    applyOnlineUrl: apply || website || 'https://www.india.gov.in/',
+    applyMode: 'Online',
+    vacancyBreakdown: [],
+    importantInstructions: [
+      'This vacancy was added automatically from the official source feed. Verify every detail on the official notice before applying.',
+    ],
+    lastChecked: formatDate(new Date().toISOString()),
+    isNew: true,
+    sourceMethod: 'live-web-sync',
+    groundingSources: notice.sourceUrl
+      ? [{ title: source, uri: safeUrl(notice.sourceUrl) }]
+      : undefined,
+  };
+}
+
+function normaliseTitle(value?: string): string {
+  return (value || '')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, '')
+    .slice(0, 60);
+}
+
+function isSamvidaNotice(notice: LiveNotice): boolean {
+  return notice.samvida === true;
+}
+
+export async function fetchLiveSamvidaJobs(): Promise<SamvidaJob[]> {
+  if (typeof window === 'undefined') return [];
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 20000);
+  try {
+    const origin = apiOrigin();
+    const response = await fetch(`${origin}/api/public/notices?category=job&limit=1000`, {
+      signal: controller.signal,
+      headers: { accept: 'application/json' },
+    });
+    if (!response.ok) return [];
+    const data = (await response.json()) as { notices?: LiveNotice[] };
+    const notices = Array.isArray(data?.notices) ? data.notices : [];
+    return notices
+      .filter((notice) => notice && notice.title && isSamvidaNotice(notice))
+      .map(noticeToJob);
+  } catch {
+    return [];
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+export function mergeLiveJobs(base: SamvidaJob[], live: SamvidaJob[]): SamvidaJob[] {
+  if (live.length === 0) return base;
+  const slugs = new Set(base.map((job) => job.slug));
+  const titles = new Set<string>();
+  for (const job of base) {
+    const en = normaliseTitle(job.titleEn);
+    const hi = normaliseTitle(job.titleHi);
+    if (en) titles.add(en);
+    if (hi) titles.add(hi);
+  }
+  const additions: SamvidaJob[] = [];
+  for (const job of live) {
+    if (!job.slug || slugs.has(job.slug)) continue;
+    const en = normaliseTitle(job.titleEn);
+    const hi = normaliseTitle(job.titleHi);
+    if ((en && titles.has(en)) || (hi && titles.has(hi))) continue;
+    additions.push(job);
+    slugs.add(job.slug);
+    if (en) titles.add(en);
+    if (hi) titles.add(hi);
+  }
+  return additions.length > 0 ? [...additions, ...base] : base;
+}
+
+export function readCachedLiveJobs(): SamvidaJob[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = window.localStorage.getItem(CACHE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (item): item is SamvidaJob =>
+        Boolean(item) &&
+        typeof item === 'object' &&
+        typeof (item as SamvidaJob).slug === 'string' &&
+        typeof (item as SamvidaJob).titleEn === 'string'
+    );
+  } catch {
+    return [];
+  }
+}
+
+export function writeCachedLiveJobs(jobs: SamvidaJob[]): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(CACHE_KEY, JSON.stringify(jobs));
+  } catch {
+    // Storage can be full or blocked; live jobs still render for this session.
+  }
+}

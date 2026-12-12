@@ -35,6 +35,13 @@ import { OfficialNoticeModal } from './components/OfficialNoticeModal';
 import { SyllabusModal, type SyllabusModalTarget } from './components/SyllabusModal';
 import { isLocalhostAdmin } from './utils/adminEnv';
 import { INITIAL_SAMVIDA_JOBS } from './data/samvidaJobs';
+import {
+  fetchLiveSamvidaJobs,
+  mergeLiveJobs,
+  readCachedLiveJobs,
+  writeCachedLiveJobs,
+  LIVE_REFRESH_INTERVAL_MS,
+} from './utils/liveNotices';
 import type {
   AutoSyncStatus,
   GroundingSource,
@@ -156,7 +163,9 @@ function parseRouteFromPathname(pathname: string, jobsList: SamvidaJob[]): {
 }
 
 export default function App() {
-  const [jobs, setJobs] = useState<SamvidaJob[]>(INITIAL_SAMVIDA_JOBS);
+  const [jobs, setJobs] = useState<SamvidaJob[]>(() =>
+    mergeLiveJobs(INITIAL_SAMVIDA_JOBS, readCachedLiveJobs())
+  );
   const [syncStatus, setSyncStatus] = useState<AutoSyncStatus>(DEFAULT_SYNC_STATUS);
   const [activeTab, setActiveTab] = useState<ActiveTab>('jobs');
   const [admitCardInitialSection, setAdmitCardInitialSection] = useState<'samvida' | 'permanent'>('permanent');
@@ -279,7 +288,45 @@ export default function App() {
     // The exported dataset is the only source of truth. The old backend
     // `/api/jobs` store is intentionally not called, otherwise database notices
     // would replace the original export catalog.
-    applyRoute(INITIAL_SAMVIDA_JOBS);
+    applyRoute(jobs);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Live vacancies: the backend syncs official sources every few hours. Pull
+  // that feed on load and refresh it in the background so new notices appear
+  // automatically without disturbing the exported catalog.
+  useEffect(() => {
+    let cancelled = false;
+    const refresh = async () => {
+      const live = await fetchLiveSamvidaJobs();
+      if (cancelled || live.length === 0) return;
+      writeCachedLiveJobs(live);
+      setJobs((prev) =>
+        mergeLiveJobs(
+          prev.filter((job) => !job.slug.startsWith('live-')),
+          live
+        )
+      );
+      // A shared link can point directly at a live vacancy that was not in the
+      // build-time catalog. Once the feed arrives, open it instead of falling
+      // back to the listing.
+      const path = window.location.pathname.replace(/\/+$/, '');
+      if (path.startsWith('/samvida-jobs/')) {
+        const slug = decodeURIComponent(path.slice('/samvida-jobs/'.length));
+        if (live.some((job) => job.slug === slug)) {
+          setSelectedSlug(slug);
+          setActiveTab('jobs');
+        }
+      }
+    };
+    void refresh();
+    const timer = window.setInterval(() => {
+      void refresh();
+    }, LIVE_REFRESH_INTERVAL_MS);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
   }, []);
 
   // Browser Back / Forward support for Multi-URL Routing

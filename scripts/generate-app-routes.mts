@@ -24,6 +24,7 @@ if (!fs.existsSync(indexHtml)) {
 }
 
 const routes = new Set<string>([
+  '/updates',
   '/samvida-jobs',
   '/permanent-jobs',
   '/admissions',
@@ -59,6 +60,11 @@ for (const route of routes) {
 }
 
 console.log(`[app-routes] wrote ${written} static route shells for the original app.`);
+
+// Live vacancies arrive from the feed after the build, so their detail URLs
+// cannot be pre-generated. A 404 shell lets static hosts boot the app for those
+// shared links instead of showing a bare "Not Found" page.
+fs.copyFileSync(indexHtml, path.join(distDir, '404.html'));
 
 // Include the new client routes in the deployed sitemap (public sitemap is
 // regenerated on every build, so appending here never duplicates entries).
