@@ -240,6 +240,69 @@ function formatDateOrMissing(value) {
   return formatDate(value);
 }
 
+function seoDate(value) {
+  if (!value) return '';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  return new Intl.DateTimeFormat('en-IN', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'Asia/Kolkata'
+  }).format(date);
+}
+
+function clipSeo(value, max) {
+  const text = String(value || '').replace(/\s+/g, ' ').trim();
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max + 1);
+  const space = cut.lastIndexOf(' ');
+  return `${(space > max * 0.55 ? cut.slice(0, space) : text.slice(0, max)).replace(/[\s,;:|/–-]+$/g, '')}…`;
+}
+
+function shortNoticeTitle(notice) {
+  let title = String(notice.title || '').replace(/\s+/g, ' ').trim();
+  title = title.replace(/\((?:[^)]*(?:notice|extended|corrigendum|advt|adv\.?|addendum)[^)]*)\)/gi, '');
+  title = title.replace(/\b(?:date extended notice|extended notice|corrigendum|addendum)\b/gi, '');
+  title = title.replace(/\s*[-–|]\s*$/g, '');
+  return clipSeo(title, 52);
+}
+
+function noticeSeoTitle(notice) {
+  const meta = categoryByKey(noticeCategory(notice));
+  const posts = notice.vacancyCount ? `${Number(notice.vacancyCount).toLocaleString('en-IN')} Posts` : '';
+  const date = seoDate(notice.lastDate);
+  const name = shortNoticeTitle(notice);
+  const action = meta.key === 'job' || meta.key === 'admission' || meta.key === 'scholarship'
+    ? 'Apply Online'
+    : meta.key === 'result'
+      ? 'Result & Cut Off'
+      : meta.key === 'admit-card'
+        ? 'Download Admit Card'
+        : 'Exam Date & Pattern';
+
+  if (posts && date) return `${posts}, Last Date ${date} – ${name} | ${action}`;
+  if (date) return `${name} – Last Date ${date} | ${action}`;
+  return `${name} | ${action}`;
+}
+
+function noticeSeoDescription(notice) {
+  const posts = notice.vacancyCount ? `${Number(notice.vacancyCount).toLocaleString('en-IN')} posts` : '';
+  const date = seoDate(notice.lastDate);
+  const qualification = notice.qualification ? `Eligibility: ${clipSeo(notice.qualification, 58)}.` : '';
+  const opening = posts && date
+    ? `${posts}, last date ${date}.`
+    : date
+      ? `Last date ${date}.`
+      : '';
+  return clipSeo([
+    opening,
+    `${notice.title}.`,
+    qualification,
+    'Check the official apply link, fee and full details on fillupo.in.'
+  ].filter(Boolean).join(' '), 158);
+}
+
 function noticeValueOrMissing(value) {
   const text = String(value ?? '').trim();
   return text || 'Not mentioned in the official notice';
@@ -515,10 +578,8 @@ function listingBody(notices, { title, titleHi, lead, leadHi, canonical, breadcr
 function detailPage(notice) {
   const meta = categoryByKey(noticeCategory(notice));
   const canonical = detailUrl(notice);
-  const title = `${notice.title} — ${meta.title}`;
-  const description = notice.description
-    ? String(notice.description).slice(0, 300)
-    : `${meta.title} notice for ${notice.state}. Last date, eligibility aur official link check karein.`;
+  const title = noticeSeoTitle(notice);
+  const description = noticeSeoDescription(notice);
   const jobPosting = noticeCategory(notice) === 'job'
     ? {
         '@context': 'https://schema.org',
@@ -636,8 +697,8 @@ export async function generateNoticePages({ publicDir, noticesApi } = {}) {
   // Main listing.
   const allUrl = `${SITE}/jobs`;
   addPage('jobs', pageHtml({
-    title: 'Government Jobs, Result & Admit Card',
-    description: 'Latest government vacancy, sarkari result, admit card, exam, admission aur scholarship notices — official sources se.',
+    title: 'Government Jobs 2026 – Vacancy, Result, Admit Card & Exam | Apply Links',
+    description: 'Latest government vacancy, sarkari result, admit card, exam, admission and scholarship notices with last date and official apply link.',
     canonical: allUrl,
     body: listingBody(notices, {
       title: 'Government Jobs, Result & Admit Card',
@@ -655,8 +716,8 @@ export async function generateNoticePages({ publicDir, noticesApi } = {}) {
     const items = notices.filter(notice => noticeCategory(notice) === meta.key);
     const url = `${SITE}/jobs/${meta.slug}`;
     addPage(`jobs/${meta.slug}`, pageHtml({
-      title: `${meta.title} 2026`,
-      description: `Latest ${meta.title} updates from official government sources. Deadline ke baad notice apne aap hat jata hai.`,
+      title: `${meta.title} 2026 – Latest Official Updates, Dates & Direct Links`,
+      description: `Latest ${meta.title} updates from official government sources with last date, eligibility and direct official link. Expired notices are removed automatically.`,
       canonical: url,
       body: listingBody(items, {
         title: `${meta.title} 2026`,
@@ -676,8 +737,8 @@ export async function generateNoticePages({ publicDir, noticesApi } = {}) {
   const samvidaNotices = notices.filter(isSamvidaNotice);
   const samvidaUrl = `${SITE}/jobs/samvida`;
   addPage('jobs/samvida', pageHtml({
-    title: 'Samvida / Contractual Government Jobs 2026',
-    description: 'Samvida, contractual, deputation and outsourced government job notices from official sources, state-wise.',
+    title: 'Samvida Jobs 2026 – Contractual Govt Vacancies, Last Date & Apply Online',
+    description: 'Samvida, contractual, deputation and outsourced government job notices from official sources, state-wise, with last date and direct apply link.',
     canonical: samvidaUrl,
     body: listingBody(samvidaNotices, {
       title: 'Samvida / Contractual Government Jobs 2026',
@@ -699,8 +760,8 @@ export async function generateNoticePages({ publicDir, noticesApi } = {}) {
     const items = samvidaNotices.filter(notice => notice.state === state);
     const url = `${SITE}/jobs/samvida/${stateSlug}`;
     addPage(`jobs/samvida/${stateSlug}`, pageHtml({
-      title: `${state} Samvida / Contractual Government Jobs 2026`,
-      description: `${state} ki samvida, contractual aur deputation government job updates — official sources se.`,
+      title: `${state} Samvida Jobs 2026 – Vacancies, Last Date & Apply Online`,
+      description: `${state} Samvida and contractual government job updates with post count, last date, eligibility and direct official apply link.`,
       canonical: url,
       body: listingBody(items, {
         title: `${state} Samvida / Contractual Government Jobs 2026`,
@@ -723,8 +784,8 @@ export async function generateNoticePages({ publicDir, noticesApi } = {}) {
     const stateItems = notices.filter(notice => notice.state === state);
     const stateUrl = `${SITE}/jobs/${stateSlug}`;
     addPage(`jobs/${stateSlug}`, pageHtml({
-      title: `${state} Government Jobs, Result & Admit Card`,
-      description: `${state} ki latest sarkari naukri, result aur admit card updates — official sources se.`,
+      title: `${state} Govt Jobs 2026 – Vacancy, Result & Admit Card | Apply Links`,
+      description: `${state} latest sarkari naukri, result and admit card updates with last date, eligibility and direct official link.`,
       canonical: stateUrl,
       body: listingBody(stateItems, {
         title: `${state} Government Jobs, Result & Admit Card`,
@@ -743,8 +804,8 @@ export async function generateNoticePages({ publicDir, noticesApi } = {}) {
       if (!items.length) continue;
       const url = `${SITE}/jobs/${meta.slug}/${stateSlug}`;
       addPage(`jobs/${meta.slug}/${stateSlug}`, pageHtml({
-        title: `${state} ${meta.title} 2026`,
-        description: `${state} ki latest ${meta.title} updates from official government sources.`,
+        title: `${state} ${meta.title} 2026 – Latest Updates, Last Date & Direct Link`,
+        description: `${state} latest ${meta.title} updates with eligibility, last date and direct official link, checked from official government sources.`,
         canonical: url,
         body: listingBody(items, {
           title: `${state} ${meta.title} 2026`,

@@ -79,7 +79,7 @@ export function JobCard({
       <div className="flex items-start justify-between gap-2 text-xs mb-2">
         <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-slate-500 dark:text-slate-400 min-w-0">
           <span className="font-semibold text-cyan-700 dark:text-cyan-400">
-            {lang === 'hi' ? 'संविदा भर्ती' : 'Samvida'}
+            {lang === 'hi' ? 'संविदा भर्ती' : 'Samvida Jobs'}
           </span>
           <span aria-hidden="true">·</span>
           <span>{job.departmentShort}</span>

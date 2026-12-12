@@ -73,6 +73,7 @@ import {
   buildQualificationPath,
   slugifyText,
 } from './utils/seoManager';
+import { buildJobSeoDescription, buildJobSeoTitle } from './utils/seoText';
 
 const DEFAULT_SYNC_STATUS: AutoSyncStatus = {
   enabled: true,
@@ -375,8 +376,8 @@ export default function App() {
     const origin = window.location.origin;
     if (activeTab === 'jobs' && selectedJob) {
       applyDynamicSeoHead({
-        title: `${selectedJob.departmentShort} ${selectedJob.titleEn.slice(0, 48)} (${selectedJob.totalVacancies}) | fillupo`,
-        description: `${selectedJob.titleEn}: ${selectedJob.totalVacancies}, Start Date ${selectedJob.dates.startDate}, Last Date ${selectedJob.dates.lastDate}, Fee ${selectedJob.fees.summary}. Apply online & download Official PDF.`,
+        title: `${buildJobSeoTitle(selectedJob)} | fillupo`,
+        description: buildJobSeoDescription(selectedJob),
         path: buildJobPath(selectedJob.slug),
         jsonLd: buildJobPostingJsonLd(selectedJob, origin),
       });
@@ -439,16 +440,16 @@ export default function App() {
     } else if (qualificationFilter !== 'All') {
       const qualJobs = jobs.filter((j) => getJobQualifications(j).includes(qualificationFilter));
       applyDynamicSeoHead({
-        title: `${qualificationFilter} Samvida & Contractual Govt Jobs 2026 (${qualJobs.length} Active) | fillupo`,
-        description: `Apply for ${qualJobs.length} verified ${qualificationFilter} Samvida & contractual vacancies across India with extracted dates, fees, and direct official links.`,
+        title: `${qualificationFilter} Samvida Jobs 2026 – ${qualJobs.length} Vacancies, Apply Online | fillupo`,
+        description: `Apply for ${qualJobs.length} verified ${qualificationFilter} Samvida jobs across India. Check last date, salary, fee and direct official apply link on fillupo.`,
         path: buildQualificationPath(qualificationFilter),
         jsonLd: buildListingJsonLd(qualJobs, origin, qualificationFilter),
       });
     } else if (districtFilter !== 'All') {
       const distJobs = jobs.filter((j) => getJobDistricts(j).includes(districtFilter));
       applyDynamicSeoHead({
-        title: `${districtFilter} District Samvida Jobs 2026 (${distJobs.length} Openings) | fillupo`,
-        description: `Latest ${districtFilter} district Samvida & contractual government jobs across Hospitals, NHM, Collectorate, IT & Panchayat.`,
+        title: `${districtFilter} Samvida Jobs 2026 – ${distJobs.length} Vacancies, Apply Online | fillupo`,
+        description: `Latest ${districtFilter} district Samvida jobs across hospitals, NHM, collectorate, IT and panchayat. Check last date, eligibility and direct apply link.`,
         path: buildDistrictPath(districtFilter),
         jsonLd: buildListingJsonLd(distJobs, origin, districtFilter),
       });
@@ -456,11 +457,11 @@ export default function App() {
       const isStateFiltered = stateFilter !== 'All';
       applyDynamicSeoHead({
         title: isStateFiltered
-          ? `${stateFilter} Samvida Jobs 2026 (${jobs.filter((j) => j.state === stateFilter).length} Active) | fillupo`
-          : 'fillupo – All India Samvida & Contractual Govt Jobs 2026',
+          ? `${stateFilter} Samvida Jobs 2026 – ${jobs.filter((j) => j.state === stateFilter).length} Vacancies, Apply Online | fillupo`
+          : 'Samvida Jobs 2026 – All India Contractual Vacancies, Last Date & Apply Online | fillupo',
         description: isStateFiltered
-          ? `Latest ${stateFilter} Samvida & contractual government jobs with extracted Start Date, Last Date, Vacancies, Fees, Official PDF & direct Apply Online links.`
-          : 'Latest All-India Samvida & contractual government jobs across Hospital, NHM, AIIMS, SSC, Railways, Teaching, Power & IT with direct Apply Online & Official PDF links.',
+          ? `Latest ${stateFilter} Samvida jobs with post count, start date, last date, fee, official PDF and direct apply online link.`
+          : 'Latest All-India Samvida jobs across hospitals, NHM, AIIMS, teaching, power and IT. Check posts, last date, fee and direct apply link on fillupo.',
         path: isStateFiltered ? `/state/${slugifyText(stateFilter)}` : '/samvida-jobs',
         jsonLd: buildListingJsonLd(
           isStateFiltered ? jobs.filter((j) => j.state === stateFilter) : jobs,

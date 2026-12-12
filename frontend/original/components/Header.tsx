@@ -17,8 +17,8 @@ export function Header({ activeTab, onNavigate, lang }: HeaderProps) {
   const showLocalSync = isLocalhostAdmin();
 
   const navItems: { id: ActiveTab; labelEn: string; labelHi: string; href: string }[] = [
-    { id: 'jobs', labelEn: 'Samvida', labelHi: 'संविदा', href: '/samvida-jobs' },
-    { id: 'permanent', labelEn: 'Permanent', labelHi: 'परमानेंट', href: '/permanent-jobs' },
+    { id: 'jobs', labelEn: 'Samvida Jobs', labelHi: 'संविदा जॉब्स', href: '/samvida-jobs' },
+    { id: 'permanent', labelEn: 'Permanent Jobs', labelHi: 'परमानेंट जॉब्स', href: '/permanent-jobs' },
     { id: 'admissions', labelEn: 'Admission', labelHi: 'एडमिशन', href: '/admissions' },
     { id: 'scholarships', labelEn: 'Scholarships', labelHi: 'छात्रवृत्ति', href: '/scholarships' },
     { id: 'admit-card', labelEn: 'Admit Card', labelHi: 'एडमिट कार्ड', href: '/admit-card' },
