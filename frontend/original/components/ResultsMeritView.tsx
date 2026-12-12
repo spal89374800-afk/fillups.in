@@ -14,6 +14,7 @@ import {
   type SamvidaUpdateCategory,
 } from '../data/samvidaUpdates';
 import { isDateExpired, sanitizeExternalUrl } from '../utils/jobHelpers';
+import { FormFillButton } from './FormFillButton';
 
 interface ResultsMeritViewProps {
   jobs: SamvidaJob[];
@@ -232,6 +233,13 @@ export function ResultsMeritView({ jobs, lang, onSelectJob }: ResultsMeritViewPr
                       <span>{lang === 'hi' ? 'आधिकारिक पोर्टल / PDF' : 'Official Portal / PDF'}</span>
                       <ExternalLink className="w-3.5 h-3.5" />
                     </a>
+
+                    <FormFillButton
+                      lang={lang}
+                      name={item.titleEn}
+                      slug={item.id}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition-colors whitespace-nowrap"
+                    />
 
                     {linkedJob && (
                       <button

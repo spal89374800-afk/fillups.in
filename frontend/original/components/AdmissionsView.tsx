@@ -27,6 +27,7 @@ import {
 } from '../data/admissions';
 import { sanitizeExternalUrl } from '../utils/jobHelpers';
 import { SyllabusModal } from './SyllabusModal';
+import { FormFillButton } from './FormFillButton';
 
 interface AdmissionsViewProps {
   lang: LanguageMode;
@@ -417,6 +418,12 @@ export function AdmissionsView({ lang }: AdmissionsViewProps) {
                           <span>Apply</span>
                           <ExternalLink className="w-3 h-3" />
                         </a>
+                        <FormFillButton
+                          lang={lang}
+                          name={item.nameEn}
+                          slug={item.id}
+                          compact
+                        />
                         <button
                           type="button"
                           onClick={() => setSyllabusExam(item)}
@@ -549,6 +556,13 @@ export function AdmissionsView({ lang }: AdmissionsViewProps) {
                       <span>{lang === 'hi' ? 'Apply Online' : 'Apply Online'}</span>
                       <ExternalLink className="w-3 h-3 shrink-0" />
                     </a>
+
+                    <FormFillButton
+                      lang={lang}
+                      name={item.nameEn}
+                      slug={item.id}
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition-colors"
+                    />
                   </div>
                 </div>
               </article>
@@ -637,6 +651,13 @@ export function AdmissionsView({ lang }: AdmissionsViewProps) {
                   <span>{lang === 'hi' ? 'Apply Online / Registration' : 'Apply Online / Registration'}</span>
                   <ExternalLink className="w-3.5 h-3.5 shrink-0" />
                 </a>
+
+                <FormFillButton
+                  lang={lang}
+                  name={detailExam.nameEn}
+                  slug={detailExam.id}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-bold transition-colors"
+                />
 
                 <button
                   type="button"

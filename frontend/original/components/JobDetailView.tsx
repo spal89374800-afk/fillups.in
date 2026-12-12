@@ -39,6 +39,7 @@ import {
 import { buildDistrictPath, buildJobPath, buildQualificationPath } from '../utils/seoManager';
 import { isLocalhostAdmin } from '../utils/adminEnv';
 import { AgeEligibilityCalculator } from './AgeEligibilityCalculator';
+import { FormFillButton } from './FormFillButton';
 
 interface JobDetailViewProps {
   job: SamvidaJob;
@@ -556,6 +557,28 @@ export function JobDetailView({
                 <span>{lang === 'hi' ? 'Click Here — Apply Online' : 'Click Here — Apply Online'}</span>
                 <ExternalLink className="w-4 h-4" />
               </a>
+            </div>
+
+            {/* Row 1.5: Jan Seva assisted form filling (Amber CTA) */}
+            <div className="px-5 py-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-amber-50/50 dark:bg-amber-950/10 hover:bg-amber-50 dark:hover:bg-[#101e33] transition-colors">
+              <div className="min-w-0">
+                <div className="font-bold text-slate-900 dark:text-white text-sm">
+                  {lang === 'hi'
+                    ? 'फॉर्म ऑनलाइन भरवाएं (जन सेवा सहायता)'
+                    : 'Get the Form Filled Online (Jan Seva Assistance)'}
+                </div>
+                <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  {lang === 'hi'
+                    ? 'सत्यापित जन सेवा ऑपरेटर से यह आवेदन फॉर्म सही तरीके से भरवाएं'
+                    : 'Our verified Jan Seva operators fill this application form for you'}
+                </div>
+              </div>
+              <FormFillButton
+                lang={lang}
+                name={job.titleEn}
+                slug={job.slug}
+                className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold whitespace-nowrap shrink-0 transition-colors"
+              />
             </div>
 
             {/* Row 2: Official Notification PDF (Royal Blue CTA) */}

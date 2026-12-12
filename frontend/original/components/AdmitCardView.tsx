@@ -23,6 +23,7 @@ import {
 } from '../data/admitCards';
 import { isDateExpired, sanitizeExternalUrl } from '../utils/jobHelpers';
 import { isLocalhostAdmin } from '../utils/adminEnv';
+import { FormFillButton } from './FormFillButton';
 
 interface AdmitCardSyncStatus {
   enabled: boolean;
@@ -484,6 +485,13 @@ export function AdmitCardView({ jobs, lang, initialSection = 'permanent', onSele
                     </span>
                     <ExternalLink className="w-3.5 h-3.5 shrink-0" />
                   </a>
+
+                  <FormFillButton
+                    lang={lang}
+                    name={item.titleEn}
+                    slug={item.id}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-bold transition-colors whitespace-nowrap"
+                  />
 
                   {item.directPdfUrl && (
                     <a

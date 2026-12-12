@@ -18,6 +18,7 @@ import {
   sanitizeExternalUrl,
 } from '../utils/jobHelpers';
 import { buildJobPath } from '../utils/seoManager';
+import { FormFillButton } from './FormFillButton';
 
 interface JobCardProps {
   job: SamvidaJob;
@@ -221,6 +222,13 @@ export function JobCard({
           <span>{lang === 'hi' ? 'Apply फॉर्म' : 'Apply Online'}</span>
           <ExternalLink className="w-3.5 h-3.5 shrink-0" />
         </a>
+
+        <FormFillButton
+          lang={lang}
+          name={job.titleEn}
+          slug={job.slug}
+          className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:px-4 sm:py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-bold transition-colors whitespace-nowrap"
+        />
 
         <button
           type="button"

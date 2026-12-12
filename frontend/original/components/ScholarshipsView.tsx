@@ -32,6 +32,7 @@ import {
   type ScholarshipScope,
 } from '../data/scholarships';
 import { sanitizeExternalUrl } from '../utils/jobHelpers';
+import { FormFillButton } from './FormFillButton';
 
 interface ScholarshipsViewProps {
   lang: LanguageMode;
@@ -584,6 +585,12 @@ export function ScholarshipsView({ lang }: ScholarshipsViewProps) {
                           <span>{lang === 'hi' ? 'Apply' : 'Apply'}</span>
                           <ExternalLink className="w-3 h-3" />
                         </a>
+                        <FormFillButton
+                          lang={lang}
+                          name={item.nameEn}
+                          slug={item.id}
+                          compact
+                        />
                       </div>
                     </td>
                   </tr>
@@ -710,6 +717,12 @@ export function ScholarshipsView({ lang }: ScholarshipsViewProps) {
                       <span>{lang === 'hi' ? 'Apply Online' : 'Apply Online'}</span>
                       <ExternalLink className="w-3.5 h-3.5 shrink-0" />
                     </a>
+                    <FormFillButton
+                      lang={lang}
+                      name={item.nameEn}
+                      slug={item.id}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition-colors"
+                    />
                   </div>
                 </div>
               </article>
@@ -877,6 +890,13 @@ export function ScholarshipsView({ lang }: ScholarshipsViewProps) {
                   </span>
                   <ExternalLink className="w-3.5 h-3.5 shrink-0" />
                 </a>
+
+                <FormFillButton
+                  lang={lang}
+                  name={selectedScholarship.nameEn}
+                  slug={selectedScholarship.id}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-bold transition-colors"
+                />
 
                 <a
                   href={sanitizeExternalUrl(selectedScholarship.officialSiteUrl)}

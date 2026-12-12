@@ -31,6 +31,7 @@ import { isDateExpired, sanitizeExternalUrl } from '../utils/jobHelpers';
 import { LiveOfficialPdfPanel } from './LiveOfficialPdfPanel';
 import { SyllabusModal } from './SyllabusModal';
 import { isLocalhostAdmin } from '../utils/adminEnv';
+import { FormFillButton } from './FormFillButton';
 
 interface PermanentSyncStatus {
   enabled: boolean;
@@ -782,6 +783,13 @@ export function PermanentJobsView({
                   <ExternalLink className="w-3.5 h-3.5" />
                 </a>
 
+                <FormFillButton
+                  lang={lang}
+                  name={job.titleEn}
+                  slug={job.slug}
+                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-bold transition-colors whitespace-nowrap"
+                />
+
                 <button
                   type="button"
                   onClick={() => setNoticeJob(job)}
@@ -883,6 +891,13 @@ export function PermanentJobsView({
                 </span>
                 <ExternalLink className="w-3.5 h-3.5" />
               </a>
+
+              <FormFillButton
+                lang={lang}
+                name={noticeJob.titleEn}
+                slug={noticeJob.slug}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition-colors"
+              />
 
               <a
                 href={`https://www.google.com/search?q=${encodeURIComponent(

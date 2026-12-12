@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { BookOpen, ExternalLink, Download, Search, CheckCircle2 } from 'lucide-react';
 import type { LanguageMode } from '../types/job';
+import { FormFillButton } from './FormFillButton';
 
 interface SyllabusHubViewProps {
   lang: LanguageMode;
@@ -269,6 +270,12 @@ export function SyllabusHubView({ lang }: SyllabusHubViewProps) {
                 <Download className="w-3.5 h-3.5" />
                 <span>{lang === 'hi' ? 'सिलेबस डाउनलोड करें' : 'Download PDF'}</span>
               </a>
+              <FormFillButton
+                lang={lang}
+                name={lang === 'hi' ? item.examNameHi : item.examNameEn}
+                slug={item.id}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition-colors"
+              />
             </div>
           </div>
         ))}

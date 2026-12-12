@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { FileText, ExternalLink, Calendar, Search, ShieldCheck } from 'lucide-react';
 import type { LanguageMode, SamvidaJob } from '../types/job';
+import { FormFillButton } from './FormFillButton';
 
 interface AnswerKeysViewProps {
   jobs: SamvidaJob[];
@@ -306,6 +307,12 @@ export function AnswerKeysView({ lang, onSelectJob }: AnswerKeysViewProps) {
                 <span>{lang === 'hi' ? 'उत्तर कुंजी डाउनलोड करें' : 'Download Answer Key'}</span>
                 <ExternalLink className="w-3.5 h-3.5" />
               </a>
+              <FormFillButton
+                lang={lang}
+                name={lang === 'hi' ? item.titleHi : item.titleEn}
+                slug={item.id}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition-colors"
+              />
             </div>
           </div>
         ))}
