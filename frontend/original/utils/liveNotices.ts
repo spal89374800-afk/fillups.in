@@ -26,8 +26,16 @@ export interface LiveNotice {
   lastDate?: string;
 }
 
-const CACHE_KEY = 'fillupo-live-samvida-jobs-v1';
+const CACHE_KEY = 'fillupo-live-samvida-jobs-v2';
 export const LIVE_REFRESH_INTERVAL_MS = 30 * 60 * 1000;
+
+// The source feed occasionally carries junk (test pages, crawler artefacts) and
+// non-English notices. Only clean, English, official, data-backed vacancies are
+// allowed into the catalog.
+const JUNK_TITLE_PATTERN = /webshell|trav2|\btest\b|\bdemo\b|lorem|dummy|placeholder/i;
+const GENERIC_TITLE_PATTERN = /^(important\s+)?(notice|update|information|circular|order)$/i;
+const NON_LATIN_SCRIPT =
+  /[\u0900-\u097F\u0980-\u09FF\u0A00-\u0A7F\u0A80-\u0AFF\u0B00-\u0B7F\u0B80-\u0BFF\u0C00-\u0C7F\u0C80-\u0CFF\u0D00-\u0D7F]/;
 
 const MISSING_EN = 'Not mentioned in the official notice';
 
@@ -183,6 +191,43 @@ function isSamvidaNotice(notice: LiveNotice): boolean {
   return notice.samvida === true;
 }
 
+function isOfficialSource(notice: LiveNotice): boolean {
+  for (const raw of [notice.sourceUrl, notice.websiteUrl]) {
+    const value = (raw || '').trim();
+    if (!value) continue;
+    try {
+      const host = new URL(value).hostname.toLowerCase();
+      if (host.endsWith('.gov.in') || host.endsWith('.nic.in') || host.endsWith('.gov')) {
+        return true;
+      }
+    } catch {
+      // Ignore malformed links; another source may still be valid.
+    }
+  }
+  return false;
+}
+
+function hasStructuredContent(notice: LiveNotice): boolean {
+  return Boolean(
+    notice.lastDate ||
+      notice.vacancyCount ||
+      notice.qualification ||
+      notice.applicationFee ||
+      notice.applicationStartDate
+  );
+}
+
+function isUsableNotice(notice: LiveNotice): boolean {
+  const title = (notice.title || '').trim();
+  if (title.length < 18) return false;
+  if (NON_LATIN_SCRIPT.test(title)) return false;
+  if (JUNK_TITLE_PATTERN.test(title)) return false;
+  if (GENERIC_TITLE_PATTERN.test(title)) return false;
+  if (!isOfficialSource(notice)) return false;
+  if (!hasStructuredContent(notice)) return false;
+  return true;
+}
+
 export async function fetchLiveSamvidaJobs(): Promise<SamvidaJob[]> {
   if (typeof window === 'undefined') return [];
   const controller = new AbortController();
@@ -197,7 +242,10 @@ export async function fetchLiveSamvidaJobs(): Promise<SamvidaJob[]> {
     const data = (await response.json()) as { notices?: LiveNotice[] };
     const notices = Array.isArray(data?.notices) ? data.notices : [];
     return notices
-      .filter((notice) => notice && notice.title && isSamvidaNotice(notice))
+      .filter(
+        (notice) =>
+          notice && notice.title && isSamvidaNotice(notice) && isUsableNotice(notice)
+      )
       .map(noticeToJob);
   } catch {
     return [];
