@@ -121,6 +121,19 @@ function tr(lang: AppLanguage, en: string, hi: string): string {
   return lang === 'HI' ? hi : en;
 }
 
+// The backend feed occasionally contains crawler artefacts and test pages. They
+// must never appear on the home page as the "latest update".
+const JUNK_NOTICE_TITLE = /webshell|trav2|\btest\b|\bdemo\b|lorem|dummy|placeholder/i;
+const GENERIC_NOTICE_TITLE = /^(important\s+)?(notice|update|information|circular|order)$/i;
+
+function isCleanNotice(notice: GovernmentNotice): boolean {
+  const title = (notice.title || '').trim();
+  if (title.length < 18) return false;
+  if (JUNK_NOTICE_TITLE.test(title)) return false;
+  if (GENERIC_NOTICE_TITLE.test(title)) return false;
+  return true;
+}
+
 function noticeTitle(notice: GovernmentNotice, lang: AppLanguage): string {
   return lang === 'HI' && notice.titleHi ? notice.titleHi : notice.title;
 }
@@ -429,7 +442,7 @@ export function GovernmentNoticesSection() {
     let active = true;
     requestNoticeList(new URLSearchParams({ limit: '300' }))
       .then(result => {
-        if (active) setNotices(result.notices);
+        if (active) setNotices(result.notices.filter(isCleanNotice));
       })
       .catch(cause => {
         console.error('Could not load government updates:', cause);
