@@ -14,7 +14,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
 const SITE = 'https://fillupo.in';
 const LOGO = `${SITE}/apple-touch-icon.png`;
-const OG_IMAGE = `${SITE}/og-image.png`;
+const OG_IMAGE = `${SITE}/og-image-2026.png`;
 
 const toolPages = JSON.parse(
   fs.readFileSync(path.join(ROOT, 'frontend', 'toolPages.json'), 'utf8')

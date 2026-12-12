@@ -309,7 +309,7 @@ function sortedOperators(service) {
 }
 
 function pageShell({ lang, title, description, canonical, enUrl, hiUrl, jsonLd, body }) {
-  const ogImage = `${SITE}/og-image.png`;
+  const ogImage = `${SITE}/og-image-2026.png`;
   return `${MARKER}
 <!doctype html>
 <html lang="${lang}">
