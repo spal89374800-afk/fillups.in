@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, CalendarDays, ExternalLink, Languages, MapPin, RefreshCw, Share2 } from 'lucide-react';
 import { fetchWithRetry, parseJsonResponse } from '../services/apiClient';
 import { isBlockedNotice } from '../../shared/blockedNotices.mjs';
+import { isStaleNotice } from '../../shared/noticeFreshness.mjs';
 import {
   LANGUAGE_CHANGE_EVENT,
   applyDocumentLanguage,
@@ -320,7 +321,9 @@ async function requestNoticeList(query: URLSearchParams): Promise<NoticeListResp
     throw new Error(data.error || 'Could not load government updates.');
   }
   return {
-    notices: Array.isArray(data.notices) ? data.notices.filter((notice: GovernmentNotice) => !isBlockedNotice(notice)) : [],
+    notices: Array.isArray(data.notices)
+      ? data.notices.filter((notice: GovernmentNotice) => !isBlockedNotice(notice) && !isStaleNotice(notice))
+      : [],
     states: Array.isArray(data.states) ? data.states : []
   };
 }
@@ -683,6 +686,10 @@ function GovernmentNoticeDetail({ slug }: { slug: string }) {
           return;
         }
         if (!response.ok || !data.success) throw new Error(data.error || 'Could not load this notice.');
+        if (isStaleNotice(data.notice)) {
+          if (active) setExpired(true);
+          return;
+        }
         if (active) setNotice(data.notice as GovernmentNotice);
       })
       .catch(cause => {

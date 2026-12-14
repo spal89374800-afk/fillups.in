@@ -14,6 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { extractPdfNoticeFacts, NOTICE_FACTS_VERSION } from '../shared/noticeFacts.mjs';
 import { isBlockedNotice } from '../shared/blockedNotices.mjs';
+import { isStaleNotice } from '../shared/noticeFreshness.mjs';
 
 export const NOTICE_CATEGORIES = [
   { key: 'job', slug: 'vacancy', title: 'Vacancy / Sarkari Naukri', titleHi: 'वैकेंसी / सरकारी नौकरी', short: 'Vacancy', shortHi: 'वैकेंसी' },
@@ -394,12 +395,14 @@ export async function loadNotices(api = process.env.SEO_NOTICES_URL || DEFAULT_N
     const data = await response.json();
     const notices = Array.isArray(data?.notices) ? data.notices : [];
     // Notices listed in shared/blockedNotices.mjs are wrong or expired records;
-    // skipping them here removes their detail page, listing card and sitemap
-    // entry in one place.
+    // shared/noticeFreshness.mjs drops old notices whose deadline is missing or
+    // already gone. Skipping them here removes their detail page, listing card
+    // and sitemap entry in one place.
     return withArchiveTranslations(notices.filter(notice =>
       notice &&
       /^[a-z0-9-]+$/.test(String(notice.slug || '')) &&
-      !isBlockedNotice(notice)
+      !isBlockedNotice(notice) &&
+      !isStaleNotice(notice)
     ));
   } finally {
     clearTimeout(timer);

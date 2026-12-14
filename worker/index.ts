@@ -3,6 +3,7 @@
 // canonical domain, even when the origin app is asleep or not in production mode.
 
 import { isBlockedNotice } from '../shared/blockedNotices.mjs';
+import { isStaleNotice } from '../shared/noticeFreshness.mjs';
 
 const SITE_URL = 'https://fillupo.in';
 const ORIGIN = 'https://fillups-in.onrender.com';
@@ -58,7 +59,7 @@ async function getNotices(): Promise<any[]> {
     if (!res.ok) throw new Error(`notices ${res.status}`);
     const data = await res.json();
     const notices = (Array.isArray(data?.notices) ? data.notices : []).filter(
-      (notice: unknown) => !isBlockedNotice(notice)
+      (notice: unknown) => !isBlockedNotice(notice) && !isStaleNotice(notice)
     );
     noticeCache = { at: now, notices };
     return notices;
@@ -81,7 +82,7 @@ async function fetchNoticeList(url: URL): Promise<{ notices: any[]; states: stri
   const data = await response.json();
   if (!data?.success || !Array.isArray(data.notices)) throw new Error('notice API returned an invalid response');
   return {
-    notices: data.notices.filter((notice: unknown) => !isBlockedNotice(notice)),
+    notices: data.notices.filter((notice: unknown) => !isBlockedNotice(notice) && !isStaleNotice(notice)),
     states: Array.isArray(data.states) ? data.states : []
   };
 }
@@ -99,6 +100,7 @@ async function fetchNotice(slug: string): Promise<{ notice?: any; expired: boole
   if (!response.ok || !data?.success || !data.notice) {
     throw new Error(`notice detail ${response.status}`);
   }
+  if (isStaleNotice(data.notice)) return { expired: true, missing: false };
   return { notice: data.notice, expired: false, missing: false };
 }
 
