@@ -13,6 +13,7 @@ import { INITIAL_SAMVIDA_JOBS } from '../frontend/original/data/samvidaJobs.ts';
 import { QUALIFICATION_LEVELS, getJobDistricts, getJobQualifications } from '../frontend/original/utils/jobHelpers.ts';
 import { slugifyText } from '../frontend/original/utils/seoManager.ts';
 import { buildJobSeoDescription, buildJobSeoTitle } from '../frontend/original/utils/seoText.ts';
+import { STATES_AND_UTS } from '../shared/states.mjs';
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(scriptDir, '..');
@@ -180,6 +181,12 @@ for (const job of INITIAL_SAMVIDA_JOBS) {
   for (const district of getJobDistricts(job)) {
     routes.add(`/district/${slugifyText(district)}`);
   }
+}
+
+// State-wise landing routes for every state/UT, even when the curated catalog
+// has no entry yet, so every state link resolves on a refresh/share.
+for (const state of STATES_AND_UTS) {
+  routes.add(`/state/${slugifyText(state)}`);
 }
 
 for (const qualification of QUALIFICATION_LEVELS) {

@@ -4,6 +4,7 @@
 
 import { isBlockedNotice } from '../shared/blockedNotices.mjs';
 import { isStaleNotice } from '../shared/noticeFreshness.mjs';
+import { ALL_INDIA, STATES_AND_UTS, canonicalState } from '../shared/states.mjs';
 
 const SITE_URL = 'https://fillupo.in';
 const ORIGIN = 'https://fillups-in.onrender.com';
@@ -72,8 +73,10 @@ async function getNotices(): Promise<any[]> {
 async function fetchNoticeList(url: URL): Promise<{ notices: any[]; states: string[] }> {
   const params = new URLSearchParams({ limit: '1000' });
   for (const key of ['state', 'category', 'q']) {
-    const value = url.searchParams.get(key)?.trim();
-    if (value) params.set(key, value.slice(0, key === 'q' ? 80 : 100));
+    const raw = url.searchParams.get(key)?.trim();
+    if (!raw) continue;
+    const value = key === 'state' ? canonicalState(raw) : raw;
+    params.set(key, value.slice(0, key === 'q' ? 80 : 100));
   }
   const response = await fetch(`${ORIGIN}/api/public/notices?${params}`, {
     headers: { 'user-agent': 'Mozilla/5.0 (compatible; fillupo.in updates)' }
@@ -81,10 +84,14 @@ async function fetchNoticeList(url: URL): Promise<{ notices: any[]; states: stri
   if (!response.ok) throw new Error(`notice list ${response.status}`);
   const data = await response.json();
   if (!data?.success || !Array.isArray(data.notices)) throw new Error('notice API returned an invalid response');
-  return {
-    notices: data.notices.filter((notice: unknown) => !isBlockedNotice(notice) && !isStaleNotice(notice)),
-    states: Array.isArray(data.states) ? data.states : []
-  };
+  const notices = data.notices
+    .filter((notice: unknown) => !isBlockedNotice(notice) && !isStaleNotice(notice))
+    .map((notice: any) => ({ ...notice, state: canonicalState(notice.state) }));
+  const apiStates = Array.isArray(data.states) ? data.states.map(canonicalState) : [];
+  const states = Array.from(new Set([...STATES_AND_UTS, ...apiStates]))
+    .filter((state: string) => state !== ALL_INDIA)
+    .sort((a: string, b: string) => a.localeCompare(b));
+  return { notices, states };
 }
 
 async function fetchNotice(slug: string): Promise<{ notice?: any; expired: boolean; missing: boolean }> {
@@ -101,7 +108,11 @@ async function fetchNotice(slug: string): Promise<{ notice?: any; expired: boole
     throw new Error(`notice detail ${response.status}`);
   }
   if (isStaleNotice(data.notice)) return { expired: true, missing: false };
-  return { notice: data.notice, expired: false, missing: false };
+  return {
+    notice: { ...data.notice, state: canonicalState(data.notice.state) },
+    expired: false,
+    missing: false
+  };
 }
 
 function formatNoticeDate(value?: string): string {

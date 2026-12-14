@@ -2,6 +2,7 @@ import type { JobSector, SamvidaJob } from '../types/job';
 import { sanitizeExternalUrl } from './jobHelpers';
 import { isBlockedNotice } from '../../../shared/blockedNotices.mjs';
 import { isStaleNotice } from '../../../shared/noticeFreshness.mjs';
+import { canonicalState } from '../../../shared/states.mjs';
 
 // Live vacancies from the official-source feed that the backend syncs every few
 // hours. These are merged into the exported catalog so new notices appear on
@@ -136,7 +137,7 @@ function noticeToJob(notice: LiveNotice): SamvidaJob {
     shortSummaryHi: description || 'आधिकारिक स्रोत द्वारा जारी नई भर्ती।',
     department: source,
     departmentShort: shortDepartment(source),
-    state: notice.state?.trim() || 'All India',
+    state: canonicalState(notice.state),
     sector: inferSector(title, description),
     employmentType: 'Contractual (Samvida)',
     totalVacancies: vacancies,

@@ -12,6 +12,7 @@ import '../backend/env.ts';
 import { readFileSync } from 'node:fs';
 import { connectDB, isMongoConnected } from '../backend/config/db.ts';
 import { GovernmentNoticeModel } from '../backend/models/index.ts';
+import { canonicalState } from '../shared/states.mjs';
 
 interface ArchiveItem {
   archiveId: string;
@@ -69,7 +70,7 @@ for (const item of data.items) {
     title: item.title,
     description: item.description || '',
     category: item.category,
-    state: item.state || 'All India',
+    state: canonicalState(item.state),
     sourceName: item.sourceName || 'Official source',
     sourceUrl: item.sourceUrl,
     applyUrl: item.applyUrl,

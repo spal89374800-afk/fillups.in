@@ -3,6 +3,7 @@ import { ArrowRight, CalendarDays, ExternalLink, Languages, MapPin, RefreshCw, S
 import { fetchWithRetry, parseJsonResponse } from '../services/apiClient';
 import { isBlockedNotice } from '../../shared/blockedNotices.mjs';
 import { isStaleNotice } from '../../shared/noticeFreshness.mjs';
+import { STATES_AND_UTS, canonicalState } from '../../shared/states.mjs';
 import {
   LANGUAGE_CHANGE_EVENT,
   applyDocumentLanguage,
@@ -322,9 +323,14 @@ async function requestNoticeList(query: URLSearchParams): Promise<NoticeListResp
   }
   return {
     notices: Array.isArray(data.notices)
-      ? data.notices.filter((notice: GovernmentNotice) => !isBlockedNotice(notice) && !isStaleNotice(notice))
+      ? data.notices
+          .filter((notice: GovernmentNotice) => !isBlockedNotice(notice) && !isStaleNotice(notice))
+          .map((notice: GovernmentNotice) => ({ ...notice, state: canonicalState(notice.state) }))
       : [],
-    states: Array.isArray(data.states) ? data.states : []
+    states: Array.from(new Set([
+      ...STATES_AND_UTS,
+      ...(Array.isArray(data.states) ? data.states.map(canonicalState) : [])
+    ])).filter((state: string) => state !== 'All India').sort((a: string, b: string) => a.localeCompare(b))
   };
 }
 

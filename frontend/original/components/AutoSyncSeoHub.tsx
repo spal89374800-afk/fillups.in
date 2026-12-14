@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import type { AutoSyncStatus, GroundingSource, LanguageMode, SamvidaJob } from '../types/job';
 import { buildJobPath, slugifyText } from '../utils/seoManager';
+import { STATE_NAMES } from '../../../shared/states.mjs';
 
 interface AutoSyncSeoHubProps {
   jobs: SamvidaJob[];
@@ -50,43 +51,7 @@ const FIELD_OPTIONS = [
   'Central Govt & SSC',
 ];
 
-const STATE_OPTIONS = [
-  'All India',
-  'Uttar Pradesh',
-  'Madhya Pradesh',
-  'Bihar',
-  'Rajasthan',
-  'Delhi',
-  'Maharashtra',
-  'Gujarat',
-  'Haryana',
-  'Uttarakhand',
-  'Jharkhand',
-  'Chhattisgarh',
-  'West Bengal',
-  'Punjab',
-  'Odisha',
-  'Himachal Pradesh',
-  'Jammu & Kashmir',
-  'Assam',
-  'Karnataka',
-  'Tamil Nadu',
-  'Telangana',
-  'Andhra Pradesh',
-  'Kerala',
-  'Goa',
-  'Chandigarh',
-  'Puducherry',
-  'Ladakh',
-  'Tripura',
-  'Meghalaya',
-  'Manipur',
-  'Mizoram',
-  'Nagaland',
-  'Arunachal Pradesh',
-  'Sikkim',
-  'Andaman & Nicobar',
-];
+const STATE_OPTIONS = STATE_NAMES;
 
 const UP_HOSPITAL_OFFICIAL_PORTALS = [
   { name: 'KGMU Lucknow', url: 'https://www.kgmu.org/job.php', posts: 'Staff Nurse, Lab/OT Tech, Project DEO' },

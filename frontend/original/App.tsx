@@ -42,6 +42,7 @@ import {
   writeCachedLiveJobs,
   LIVE_REFRESH_INTERVAL_MS,
 } from './utils/liveNotices';
+import { STATES_AND_UTS } from '../../shared/states.mjs';
 import type {
   AutoSyncStatus,
   GroundingSource,
@@ -163,6 +164,14 @@ function parseRouteFromPathname(pathname: string, jobsList: SamvidaJob[]): {
   return { tab: 'jobs', jobSlug: null, stateSlug: null, qualSlug: null, districtSlug: null };
 }
 
+// Resolve /state/<slug> even when the region has no live job yet, so a
+// state-wise link always opens that state instead of falling back to all jobs.
+function canonicalStateFromSlug(value: string): string | null {
+  const slug = String(value || '').trim().toLowerCase();
+  if (!slug) return null;
+  return STATES_AND_UTS.find(state => slugifyText(state) === slug) || null;
+}
+
 export default function App() {
   const [jobs, setJobs] = useState<SamvidaJob[]>(() =>
     mergeLiveJobs(INITIAL_SAMVIDA_JOBS, readCachedLiveJobs())
@@ -268,7 +277,7 @@ export default function App() {
       setSelectedSlug(parsed.jobSlug);
 
       if (parsed.stateSlug) {
-        const matchedState = list.find((j) => slugifyText(j.state) === parsed.stateSlug)?.state;
+        const matchedState = list.find((j) => slugifyText(j.state) === parsed.stateSlug)?.state || canonicalStateFromSlug(parsed.stateSlug);
         setStateFilter(matchedState || 'All');
         setQualificationFilter('All');
         setDistrictFilter('All');
@@ -337,7 +346,7 @@ export default function App() {
       setActiveTab(parsed.tab);
       setSelectedSlug(parsed.jobSlug);
       if (parsed.stateSlug) {
-        const matchedState = jobs.find((j) => slugifyText(j.state) === parsed.stateSlug)?.state;
+        const matchedState = jobs.find((j) => slugifyText(j.state) === parsed.stateSlug)?.state || canonicalStateFromSlug(parsed.stateSlug);
         setStateFilter(matchedState || 'All');
         setQualificationFilter('All');
         setDistrictFilter('All');
@@ -473,7 +482,9 @@ export default function App() {
   }, [activeTab, selectedJob, stateFilter, qualificationFilter, districtFilter, jobs]);
 
   const uniqueStates = useMemo(() => {
-    const set = new Set<string>(jobs.map((j) => j.state));
+    // Every state/UT is listed so the dropdown is complete even when a region
+    // has no live notice yet; counts and jobs update automatically on sync.
+    const set = new Set<string>([...jobs.map((j) => j.state), ...STATES_AND_UTS]);
     return ['All', ...Array.from(set).sort()];
   }, [jobs]);
 

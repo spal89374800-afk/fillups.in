@@ -12,6 +12,7 @@ import {
   isOfficialNoticeUrl,
   NOTICE_FACTS_VERSION
 } from '../../shared/noticeFacts.mjs';
+import { canonicalState, stateVariants } from '../../shared/states.mjs';
 
 export const GOVERNMENT_NOTICE_CATEGORIES = ['job', 'result', 'admit-card', 'exam', 'admission', 'scholarship'] as const;
 export type GovernmentNoticeCategory = typeof GOVERNMENT_NOTICE_CATEGORIES[number];
@@ -999,7 +1000,7 @@ function publicNotice(notice: any): GovernmentNoticePublic {
       ? notice.descriptionHi
       : undefined,
     category: notice.category,
-    state: String(notice.state),
+    state: canonicalState(notice.state),
     sourceName: String(notice.sourceName),
     sourceUrl: String(notice.sourceUrl),
     websiteUrl: officialHomepageUrl(
@@ -1043,7 +1044,14 @@ export async function listGovernmentNotices(options: {
     status: 'published',
     $or: [{ lastDate: { $exists: false } }, { lastDate: null }, { lastDate: { $gt: now } }]
   };
-  if (options.state) filter.state = options.state;
+  if (options.state) {
+    // Older records may still use a longer spelling, so match every alias of
+    // the requested state instead of failing on an exact string.
+    const variants = stateVariants(options.state);
+    filter.state = variants.length > 1
+      ? { $in: variants.map(value => new RegExp(`^${value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i')) }
+      : canonicalState(options.state);
+  }
   if (GOVERNMENT_NOTICE_CATEGORIES.includes(options.category as GovernmentNoticeCategory)) {
     filter.category = options.category;
   }
@@ -1061,9 +1069,10 @@ export async function listGovernmentNotices(options: {
   let notices = results.map(publicNotice);
   // Derived tag, so older records and newly synced records behave the same.
   if (options.samvida) notices = notices.filter(notice => notice.samvida);
+  const states = Array.from(new Set(stateRows.map(value => canonicalState(String(value)))));
   return {
     notices,
-    states: stateRows.map(String).sort((a: string, b: string) => a.localeCompare(b))
+    states: states.sort((a: string, b: string) => a.localeCompare(b))
   };
 }
 
@@ -1182,7 +1191,7 @@ export async function syncGovernmentNoticeSources(): Promise<{
                 title: item.title,
                 description: item.description,
                 category,
-                state: source.state,
+                state: canonicalState(source.state),
                 sourceName: source.name,
                 sourceUrl: String(source.feedUrl),
                 websiteUrl,

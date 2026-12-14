@@ -15,6 +15,7 @@ import path from 'node:path';
 import { extractPdfNoticeFacts, NOTICE_FACTS_VERSION } from '../shared/noticeFacts.mjs';
 import { isBlockedNotice } from '../shared/blockedNotices.mjs';
 import { isStaleNotice } from '../shared/noticeFreshness.mjs';
+import { STATE_NAMES, STATES_AND_UTS, canonicalState, stateSlug } from '../shared/states.mjs';
 
 export const NOTICE_CATEGORIES = [
   { key: 'job', slug: 'vacancy', title: 'Vacancy / Sarkari Naukri', titleHi: 'वैकेंसी / सरकारी नौकरी', short: 'Vacancy', shortHi: 'वैकेंसी' },
@@ -335,7 +336,7 @@ function shareButton(notice) {
 }
 
 function detailPath(notice) {
-  return `/jobs/${categoryByKey(noticeCategory(notice)).slug}/${slugify(notice.state)}/${encodeURIComponent(notice.slug)}`;
+  return `/jobs/${categoryByKey(noticeCategory(notice)).slug}/${stateSlug(notice.state)}/${encodeURIComponent(notice.slug)}`;
 }
 
 function detailUrl(notice) {
@@ -397,13 +398,16 @@ export async function loadNotices(api = process.env.SEO_NOTICES_URL || DEFAULT_N
     // Notices listed in shared/blockedNotices.mjs are wrong or expired records;
     // shared/noticeFreshness.mjs drops old notices whose deadline is missing or
     // already gone. Skipping them here removes their detail page, listing card
-    // and sitemap entry in one place.
-    return withArchiveTranslations(notices.filter(notice =>
-      notice &&
-      /^[a-z0-9-]+$/.test(String(notice.slug || '')) &&
-      !isBlockedNotice(notice) &&
-      !isStaleNotice(notice)
-    ));
+    // and sitemap entry in one place. State names are normalised so the same
+    // region never produces two different pages.
+    return withArchiveTranslations(notices
+      .filter(notice =>
+        notice &&
+        /^[a-z0-9-]+$/.test(String(notice.slug || '')) &&
+        !isBlockedNotice(notice) &&
+        !isStaleNotice(notice)
+      )
+      .map(notice => ({ ...notice, state: canonicalState(notice.state) })));
   } finally {
     clearTimeout(timer);
   }
@@ -548,13 +552,21 @@ function noticeCard(notice) {
   </article>`;
 }
 
-function listingBody(notices, { title, titleHi, lead, leadHi, canonical, breadcrumb, activeCategory = '', activeState = '' }) {
+function listingBody(notices, { title, titleHi, lead, leadHi, canonical, breadcrumb, activeCategory = '', activeState = '', stateDirectory = null, stateDirectoryPrefix = '' }) {
   const tabs = NOTICE_CATEGORIES.map(meta => {
     const href = activeState ? `/jobs/${meta.slug}/${activeState}` : `/jobs/${meta.slug}`;
     return `<a class="tab${activeCategory === meta.slug ? ' active' : ''}" href="${esc(href)}">${bi(meta.short, meta.shortHi)}</a>`;
   }).join('');
   const samvidaHref = activeState ? `/jobs/samvida/${activeState}` : '/jobs/samvida';
   const samvidaTab = `<a class="tab${activeCategory === SAMVIDA_META.slug ? ' active' : ''}" href="${esc(samvidaHref)}">${bi(SAMVIDA_META.short, SAMVIDA_META.shortHi)}</a>`;
+  const stateLinks = stateDirectory && stateDirectory.length
+    ? `<nav class="tabs" aria-label="Browse state-wise">${stateDirectory
+        .map(({ state, count }) => {
+          const prefix = stateDirectoryPrefix ? `${stateDirectoryPrefix}/` : '';
+          return `<a class="tab" href="/jobs/${esc(prefix)}${esc(stateSlug(state))}">${esc(state)}${count ? ` (${count})` : ''}</a>`;
+        })
+        .join('')}</nav>`
+    : '';
   const cards = notices.map(noticeCard).join('');
   return `<nav class="crumbs">${breadcrumb.map((item, index) =>
     item.href ? `<a href="${esc(item.href)}">${esc(item.label)}</a>${index < breadcrumb.length - 1 ? '<span>›</span>' : ''}` : `<span>${esc(item.label)}</span>`
@@ -565,6 +577,7 @@ function listingBody(notices, { title, titleHi, lead, leadHi, canonical, breadcr
     <p>${bi(lead, leadHi)}</p>
   </header>
   <div class="tabs"><a class="tab${!activeCategory ? ' active' : ''}" href="${activeState ? `/jobs/${activeState}` : '/jobs'}">${bi('All', 'सभी')}</a>${tabs}${samvidaTab}</div>
+  ${stateLinks ? `<section aria-label="Browse by state" style="margin:-4px 0 18px"><p class="kicker" style="margin:0 0 8px">${bi('Browse state-wise', 'राज्यवार देखें')}</p>${stateLinks}</section>` : ''}
   <section class="grid">${cards || `<p class="empty">${bi('No active notice in this category/state right now. New notices appear here automatically.', 'इस श्रेणी/राज्य में अभी कोई सक्रिय सूचना नहीं है। नई सूचना आते ही यहाँ अपने आप दिखेगी।')}</p>`}</section>
   <script type="application/ld+json">${JSON.stringify({
     '@context': 'https://schema.org',
@@ -619,7 +632,7 @@ function detailPage(notice) {
   const missing = (value) => value
     ? esc(value)
     : bi('Not mentioned in the official notice', 'आधिकारिक सूचना में नहीं दिया गया है');
-  const body = `<nav class="crumbs"><a href="/">${bi('Home', 'होम')}</a><span>›</span><a href="/jobs">${bi('Jobs', 'नौकरियाँ')}</a><span>›</span><a href="/jobs/${esc(meta.slug)}">${bi(meta.short, meta.shortHi)}</a><span>›</span><a href="/jobs/${esc(meta.slug)}/${esc(slugify(notice.state))}">${esc(notice.state || 'India')}</a></nav>
+  const body = `<nav class="crumbs"><a href="/">${bi('Home', 'होम')}</a><span>›</span><a href="/jobs">${bi('Jobs', 'नौकरियाँ')}</a><span>›</span><a href="/jobs/${esc(meta.slug)}">${bi(meta.short, meta.shortHi)}</a><span>›</span><a href="/jobs/${esc(meta.slug)}/${esc(stateSlug(notice.state))}">${esc(notice.state || 'India')}</a></nav>
   <article class="detail">
     <p class="kicker">${bi(meta.title, meta.titleHi)} · ${esc(notice.state || 'India')}</p>
     <h1>${bi(notice.title, notice.titleHi)}</h1>
@@ -705,6 +718,10 @@ export async function generateNoticePages({ publicDir, noticesApi } = {}) {
 
   // Main listing.
   const allUrl = `${SITE}/jobs`;
+  const stateDirectory = STATES_AND_UTS.map(state => ({
+    state,
+    count: notices.filter(notice => notice.state === state).length
+  }));
   addPage('jobs', pageHtml({
     title: 'Government Jobs 2026 – Vacancy, Result, Admit Card & Exam | Apply Links',
     description: 'Latest government vacancy, sarkari result, admit card, exam, admission and scholarship notices with last date and official apply link.',
@@ -715,7 +732,8 @@ export async function generateNoticePages({ publicDir, noticesApi } = {}) {
       lead: 'Vacancy, sarkari result, admit card, exam, admission aur scholarship ki latest updates. Har notice ka link official source par jata hai.',
       leadHi: 'वैकेंसी, रिजल्ट, एडमिट कार्ड, परीक्षा, एडमिशन और स्कॉलरशिप की नई जानकारी। हर सूचना का लिंक आधिकारिक स्रोत पर जाता है।',
       canonical: allUrl,
-      breadcrumb: [{ label: 'Home', href: '/' }, { label: 'Jobs' }]
+      breadcrumb: [{ label: 'Home', href: '/' }, { label: 'Jobs' }],
+      stateDirectory
     }),
     jsonLd: { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Government Jobs, Result & Admit Card', url: allUrl }
   }), allUrl, new Date().toISOString());
@@ -735,7 +753,11 @@ export async function generateNoticePages({ publicDir, noticesApi } = {}) {
         leadHi: `${meta.titleHi} की नई अपडेट। राज्य के अनुसार सूचना खोलकर आधिकारिक स्रोत पर जानकारी जाँचें।`,
         canonical: url,
         breadcrumb: [{ label: 'Home', href: '/' }, { label: 'Jobs', href: '/jobs' }, { label: meta.short }],
-        activeCategory: meta.slug
+        activeCategory: meta.slug,
+        stateDirectory: STATES_AND_UTS
+          .map(state => ({ state, count: items.filter(notice => notice.state === state).length }))
+          .filter(entry => entry.count > 0),
+        stateDirectoryPrefix: meta.slug
       }),
       jsonLd: { '@context': 'https://schema.org', '@type': 'CollectionPage', name: meta.title, url }
     }), items.length ? url : null, new Date().toISOString());
@@ -765,10 +787,10 @@ export async function generateNoticePages({ publicDir, noticesApi } = {}) {
   const samvidaStates = [...new Set(samvidaNotices.map(notice => notice.state).filter(Boolean))]
     .sort((a, b) => a.localeCompare(b));
   for (const state of samvidaStates) {
-    const stateSlug = slugify(state);
+    const slug = stateSlug(state);
     const items = samvidaNotices.filter(notice => notice.state === state);
-    const url = `${SITE}/jobs/samvida/${stateSlug}`;
-    addPage(`jobs/samvida/${stateSlug}`, pageHtml({
+    const url = `${SITE}/jobs/samvida/${slug}`;
+    addPage(`jobs/samvida/${slug}`, pageHtml({
       title: `${state} Samvida Jobs 2026 – Vacancies, Last Date & Apply Online`,
       description: `${state} Samvida and contractual government job updates with post count, last date, eligibility and direct official apply link.`,
       canonical: url,
@@ -780,19 +802,21 @@ export async function generateNoticePages({ publicDir, noticesApi } = {}) {
         canonical: url,
         breadcrumb: [{ label: 'Home', href: '/' }, { label: 'Jobs', href: '/jobs' }, { label: 'Samvida', href: '/jobs/samvida' }, { label: state }],
         activeCategory: SAMVIDA_META.slug,
-        activeState: stateSlug
+        activeState: slug
       }),
       jsonLd: { '@context': 'https://schema.org', '@type': 'CollectionPage', name: `${state} samvida jobs`, url }
     }), url, new Date().toISOString());
   }
 
-  // State pages and category + state pages built from the active data only.
-  const states = [...new Set(notices.map(notice => notice.state).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  // State pages for every state/UT. Pages for a region with no current notice
+  // are still created (so no link goes 404) but stay out of the sitemap until
+  // the feed returns an active notice for them.
+  const states = STATE_NAMES;
   for (const state of states) {
-    const stateSlug = slugify(state);
+    const slug = stateSlug(state);
     const stateItems = notices.filter(notice => notice.state === state);
-    const stateUrl = `${SITE}/jobs/${stateSlug}`;
-    addPage(`jobs/${stateSlug}`, pageHtml({
+    const stateUrl = `${SITE}/jobs/${slug}`;
+    addPage(`jobs/${slug}`, pageHtml({
       title: `${state} Govt Jobs 2026 – Vacancy, Result & Admit Card | Apply Links`,
       description: `${state} latest sarkari naukri, result and admit card updates with last date, eligibility and direct official link.`,
       canonical: stateUrl,
@@ -803,16 +827,16 @@ export async function generateNoticePages({ publicDir, noticesApi } = {}) {
         leadHi: `${state} की नई सरकारी नौकरी, रिजल्ट और एडमिट कार्ड अपडेट। आधिकारिक सूचना पर योग्यता और तारीखें जाँचें।`,
         canonical: stateUrl,
         breadcrumb: [{ label: 'Home', href: '/' }, { label: 'Jobs', href: '/jobs' }, { label: state }],
-        activeState: stateSlug
+        activeState: slug
       }),
       jsonLd: { '@context': 'https://schema.org', '@type': 'CollectionPage', name: `${state} government updates`, url: stateUrl }
-    }), stateUrl, new Date().toISOString());
+    }), stateItems.length ? stateUrl : null, new Date().toISOString());
 
     for (const meta of NOTICE_CATEGORIES) {
       const items = stateItems.filter(notice => noticeCategory(notice) === meta.key);
       if (!items.length) continue;
-      const url = `${SITE}/jobs/${meta.slug}/${stateSlug}`;
-      addPage(`jobs/${meta.slug}/${stateSlug}`, pageHtml({
+      const url = `${SITE}/jobs/${meta.slug}/${slug}`;
+      addPage(`jobs/${meta.slug}/${slug}`, pageHtml({
         title: `${state} ${meta.title} 2026 – Latest Updates, Last Date & Direct Link`,
         description: `${state} latest ${meta.title} updates with eligibility, last date and direct official link, checked from official government sources.`,
         canonical: url,
@@ -822,9 +846,9 @@ export async function generateNoticePages({ publicDir, noticesApi } = {}) {
           lead: `${state} ki ${meta.title} updates. Official notice par poora vivran check karein.`,
           leadHi: `${state} की ${meta.titleHi} अपडेट। आधिकारिक सूचना पर पूरा विवरण जाँचें।`,
           canonical: url,
-          breadcrumb: [{ label: 'Home', href: '/' }, { label: 'Jobs', href: '/jobs' }, { label: state, href: `/jobs/${stateSlug}` }, { label: meta.short }],
+          breadcrumb: [{ label: 'Home', href: '/' }, { label: 'Jobs', href: '/jobs' }, { label: state, href: `/jobs/${slug}` }, { label: meta.short }],
           activeCategory: meta.slug,
-          activeState: stateSlug
+          activeState: slug
         }),
         jsonLd: { '@context': 'https://schema.org', '@type': 'CollectionPage', name: `${state} ${meta.title}`, url }
       }), url, new Date().toISOString());
@@ -834,7 +858,7 @@ export async function generateNoticePages({ publicDir, noticesApi } = {}) {
   // Detail pages use a keyword-rich, state + category + job-name URL.
   for (const notice of notices) {
     const meta = categoryByKey(noticeCategory(notice));
-    const relative = `jobs/${meta.slug}/${slugify(notice.state)}/${notice.slug}`;
+    const relative = `jobs/${meta.slug}/${stateSlug(notice.state)}/${notice.slug}`;
     write(path.join(targetDir, ...relative.split('/'), 'index.html'), detailPage(notice));
     keep.add(relative);
     sitemapEntries.push({ url: detailUrl(notice), lastmod: notice.updatedAt || notice.publishedAt || new Date().toISOString() });
