@@ -1,5 +1,6 @@
 import type { JobSector, SamvidaJob } from '../types/job';
 import { sanitizeExternalUrl } from './jobHelpers';
+import { isBlockedNotice } from '../../../shared/blockedNotices.mjs';
 
 // Live vacancies from the official-source feed that the backend syncs every few
 // hours. These are merged into the exported catalog so new notices appear on
@@ -219,6 +220,7 @@ function hasStructuredContent(notice: LiveNotice): boolean {
 
 function isUsableNotice(notice: LiveNotice): boolean {
   const title = (notice.title || '').trim();
+  if (isBlockedNotice(notice)) return false;
   if (title.length < 18) return false;
   if (NON_LATIN_SCRIPT.test(title)) return false;
   if (JUNK_TITLE_PATTERN.test(title)) return false;
@@ -290,7 +292,8 @@ export function readCachedLiveJobs(): SamvidaJob[] {
         Boolean(item) &&
         typeof item === 'object' &&
         typeof (item as SamvidaJob).slug === 'string' &&
-        typeof (item as SamvidaJob).titleEn === 'string'
+        typeof (item as SamvidaJob).titleEn === 'string' &&
+        !isBlockedNotice(item)
     );
   } catch {
     return [];

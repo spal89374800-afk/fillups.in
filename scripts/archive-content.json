@@ -1,7 +1,7 @@
 {
   "generatedAt": "2026-12-10T08:11:55.862Z",
   "source": "fillupo samvida jobs & notice portal export (Dec 2026)",
-  "total": 313,
+  "total": 312,
   "skipped": 64,
   "items": [
     {
@@ -1224,30 +1224,6 @@
       "publishedAt": "2026-11-20T18:29:59.999Z",
       "slug": "filling-up-06-ex-cadre-posts-of-accountant-in-regional-offices-of-ssc-on-deputat-ssc-accountant-2026",
       "sourceKey": "archive:ssc-accountant-2026"
-    },
-    {
-      "archiveId": "up-nhm-cho-2026",
-      "category": "job",
-      "state": "Uttar Pradesh",
-      "title": "UP NHM: Community Health Officer (CHO) Samvida Recruitment 2026 — 5,582 Posts",
-      "titleHi": "UP NHM: सामुदायिक स्वास्थ्य अधिकारी (CHO) संविदा सीधी भर्ती 2026 — 5,582 पद",
-      "description": "National Health Mission Uttar Pradesh announces 5,582 contractual CHO vacancies at Ayushman Arogya Mandirs (Sub-Health Centers) with direct merit selection and zero application fee. Department: National Health Mission, Uttar Pradesh (UP-NHM). Vacancies: 5,582 Posts. Qualification: B.Sc (Nursing) / Post Basic B.Sc (Nursing) with integrated CCH Certificate & UP Nurses Council Registration. Age: 21 Years - 40 Years. Fee: ₹0 (Free for All). Selection: Direct Merit Score (10th + 12th + B.Sc Nursing Marks + COVID Experience Weightage) → Document Verification.",
-      "descriptionHi": "राष्ट्रीय स्वास्थ्य मिशन उत्तर प्रदेश में सामुदायिक स्वास्थ्य अधिकारी (CHO) के 5,582 संविदा पदों पर बिना परीक्षा सीधी मेरिट भर्ती। आवेदन शुल्क शून्य (₹0)। विभाग: National Health Mission, Uttar Pradesh (UP-NHM). रिक्तियाँ: 5,582 Posts. योग्यता: B.Sc (Nursing) / Post Basic B.Sc (Nursing) with integrated CCH Certificate & UP Nurses Council Registration.",
-      "sourceName": "National Health Mission, Uttar Pradesh (UP-NHM)",
-      "sourceUrl": "https://upnrhm.gov.in/",
-      "websiteUrl": "https://upnrhm.gov.in/",
-      "applyUrl": "https://upnrhm.gov.in/",
-      "applicationUrl": "https://nhm.up.gov.in/home/update_news_detail",
-      "vacancyCount": 5582,
-      "qualification": "B.Sc (Nursing) / Post Basic B.Sc (Nursing) with integrated CCH Certificate & UP Nurses Council Registration",
-      "ageLimit": "21 Years - 40 Years (as on 28 Dec 2026)",
-      "applicationFee": "₹0 (Free for All)",
-      "applicationStartDate": "2026-12-01T18:29:59.999Z",
-      "lastDate": "2026-12-28T18:29:59.999Z",
-      "samvida": true,
-      "publishedAt": "2026-11-28T18:29:59.999Z",
-      "slug": "up-nhm-community-health-officer-cho-samvida-recruitment-2026-5-582-posts-up-nhm-cho-2026",
-      "sourceKey": "archive:up-nhm-cho-2026"
     },
     {
       "archiveId": "bihar-beltron-deo-2026",

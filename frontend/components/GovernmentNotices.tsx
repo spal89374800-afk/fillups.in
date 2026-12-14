@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, CalendarDays, ExternalLink, Languages, MapPin, RefreshCw, Share2 } from 'lucide-react';
 import { fetchWithRetry, parseJsonResponse } from '../services/apiClient';
+import { isBlockedNotice } from '../../shared/blockedNotices.mjs';
 import {
   LANGUAGE_CHANGE_EVENT,
   applyDocumentLanguage,
@@ -319,7 +320,7 @@ async function requestNoticeList(query: URLSearchParams): Promise<NoticeListResp
     throw new Error(data.error || 'Could not load government updates.');
   }
   return {
-    notices: Array.isArray(data.notices) ? data.notices : [],
+    notices: Array.isArray(data.notices) ? data.notices.filter((notice: GovernmentNotice) => !isBlockedNotice(notice)) : [],
     states: Array.isArray(data.states) ? data.states : []
   };
 }
@@ -668,6 +669,11 @@ function GovernmentNoticeDetail({ slug }: { slug: string }) {
   const [error, setError] = useState('');
 
   useEffect(() => {
+    // Removed notices stay hidden even for people who still have the old link.
+    if (isBlockedNotice({ slug })) {
+      setExpired(true);
+      return;
+    }
     let active = true;
     fetchWithRetry(`/api/public/notices/${encodeURIComponent(slug)}`)
       .then(async response => {

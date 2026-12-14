@@ -2,6 +2,8 @@
 // SEO pages are generated at the edge so crawlers always get crawlable HTML on the
 // canonical domain, even when the origin app is asleep or not in production mode.
 
+import { isBlockedNotice } from '../shared/blockedNotices.mjs';
+
 const SITE_URL = 'https://fillupo.in';
 const ORIGIN = 'https://fillups-in.onrender.com';
 const CATALOG_TTL_MS = 60_000;
@@ -55,7 +57,9 @@ async function getNotices(): Promise<any[]> {
     });
     if (!res.ok) throw new Error(`notices ${res.status}`);
     const data = await res.json();
-    const notices = Array.isArray(data?.notices) ? data.notices : [];
+    const notices = (Array.isArray(data?.notices) ? data.notices : []).filter(
+      (notice: unknown) => !isBlockedNotice(notice)
+    );
     noticeCache = { at: now, notices };
     return notices;
   } catch (error) {
@@ -77,12 +81,15 @@ async function fetchNoticeList(url: URL): Promise<{ notices: any[]; states: stri
   const data = await response.json();
   if (!data?.success || !Array.isArray(data.notices)) throw new Error('notice API returned an invalid response');
   return {
-    notices: data.notices,
+    notices: data.notices.filter((notice: unknown) => !isBlockedNotice(notice)),
     states: Array.isArray(data.states) ? data.states : []
   };
 }
 
 async function fetchNotice(slug: string): Promise<{ notice?: any; expired: boolean; missing: boolean }> {
+  // Notices removed from shared/blockedNotices.mjs stay gone even though the
+  // origin database may still hold the old record.
+  if (isBlockedNotice({ slug })) return { expired: true, missing: false };
   const response = await fetch(`${ORIGIN}/api/public/notices/${encodeURIComponent(slug)}`, {
     headers: { 'user-agent': 'Mozilla/5.0 (compatible; fillupo.in updates)' }
   });
