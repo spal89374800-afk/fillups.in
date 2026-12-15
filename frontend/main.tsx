@@ -1,9 +1,4 @@
 import { createRoot } from 'react-dom/client';
-import App from './App.tsx';
-import OriginalJobsApp from './original/App.tsx';
-import PublicServicePage from './components/PublicServicePage.tsx';
-import PublicServicesIndexPage from './components/PublicServicesIndexPage.tsx';
-import ToolLandingPage from './components/tools/ToolLandingPage.tsx';
 import type { ToolId } from './components/tools/shared/types';
 import type { PublicService } from './services/publicCatalogApi';
 import toolPages from './toolPages.json';
@@ -20,35 +15,43 @@ const isToolPage = Boolean(toolSlug && toolPages.some(entry => entry.slug === to
 const toolLang = toolMatch ? (toolMatch[1] === 'hi' ? 'hi' : 'en') : undefined;
 
 if (isToolPage && toolSlug) {
-  root.render(<ToolLandingPage slug={toolSlug} initialLanguage={toolLang} />);
+  void import('./components/tools/ToolLandingPage.tsx').then(({ default: ToolLandingPage }) => {
+    root.render(<ToolLandingPage slug={toolSlug} initialLanguage={toolLang} />);
+  });
 } else if (serviceMatch) {
   const slug = decodeURIComponent(serviceMatch[2]);
   const boot = (window as unknown as { __PUBLIC_SERVICE__?: PublicService }).__PUBLIC_SERVICE__;
-  root.render(
-    <PublicServicePage
-      slug={slug}
-      lang={lang}
-      initialService={boot && boot.slug === slug ? boot : null}
-    />
-  );
+  void import('./components/PublicServicePage.tsx').then(({ default: PublicServicePage }) => {
+    root.render(
+      <PublicServicePage
+        slug={slug}
+        lang={lang}
+        initialService={boot && boot.slug === slug ? boot : null}
+      />
+    );
+  });
 } else if (indexMatch) {
   const boot = (window as unknown as { __PUBLIC_SERVICES__?: PublicService[] }).__PUBLIC_SERVICES__;
-  root.render(
-    <PublicServicesIndexPage
-      lang={lang}
-      initialServices={Array.isArray(boot) && boot.length > 0 ? boot : null}
-    />
-  );
+  void import('./components/PublicServicesIndexPage.tsx').then(({ default: PublicServicesIndexPage }) => {
+    root.render(
+      <PublicServicesIndexPage
+        lang={lang}
+        initialServices={Array.isArray(boot) && boot.length > 0 ? boot : null}
+      />
+    );
+  });
 } else if (pathname === '/' || pathname === '/portal') {
   // The full Jan Seva / cyber cafe portal stays on the home page. Its cards
   // open the ported fillupo export sections instead of the old notice pages.
-  root.render(<App />);
+  void import('./App.tsx').then(({ default: App }) => root.render(<App />));
 } else {
   // The original exported fillupo app: Samvida home plus Permanent, Admission,
   // Scholarship, Admit Card, Results, Answer Key and Syllabus sections.
-  root.render(
-    <div className="fillupo-app">
-      <OriginalJobsApp />
-    </div>
-  );
+  void import('./original/App.tsx').then(({ default: OriginalJobsApp }) => {
+    root.render(
+      <div className="fillupo-app">
+        <OriginalJobsApp />
+      </div>
+    );
+  });
 }

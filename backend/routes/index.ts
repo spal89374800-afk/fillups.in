@@ -15,6 +15,7 @@ import { accountSecurityRouter } from './accountSecurityRoutes.ts';
 import { publicRouter } from './publicRoutes.ts';
 import { toolReviewRouter } from './toolReviewRoutes.ts';
 import { governmentNoticeRouter } from './governmentNoticeRoutes.ts';
+import { jobCatalogRouter } from './jobCatalogRoutes.ts';
 import { globalApiLimiter, sanitizeInputs, securityHeadersMiddleware, resolveAccount } from '../middleware/securityMiddleware.ts';
 
 export const apiRouter = Router();
@@ -27,6 +28,7 @@ apiRouter.use(resolveAccount);
 
 apiRouter.use(publicRouter);
 apiRouter.use(governmentNoticeRouter);
+apiRouter.use(jobCatalogRouter);
 apiRouter.use(toolReviewRouter);
 apiRouter.use(authRouter);
 apiRouter.use(paymentRouter);

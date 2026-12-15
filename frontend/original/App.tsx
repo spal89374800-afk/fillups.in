@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { lazy, Suspense, useState, useEffect, useMemo, useCallback } from 'react';
 import {
   Search,
   Sun,
@@ -21,27 +21,11 @@ import {
 } from 'lucide-react';
 import { Header, type ActiveTab } from './components/Header';
 import { JobCard } from './components/JobCard';
-import { JobDetailView } from './components/JobDetailView';
-import { AutoSyncSeoHub } from './components/AutoSyncSeoHub';
-import { ResultsMeritView } from './components/ResultsMeritView';
-import { AdmitCardView } from './components/AdmitCardView';
-import { PermanentJobsView } from './components/PermanentJobsView';
-import { AdmissionsView } from './components/AdmissionsView';
-import { ScholarshipsView } from './components/ScholarshipsView';
-import { AnswerKeysView } from './components/AnswerKeysView';
-import { SyllabusHubView } from './components/SyllabusHubView';
 import { UrgentDeadlineTicker } from './components/UrgentDeadlineTicker';
-import { OfficialNoticeModal } from './components/OfficialNoticeModal';
-import { SyllabusModal, type SyllabusModalTarget } from './components/SyllabusModal';
+import type { SyllabusModalTarget } from './components/SyllabusModal';
 import { isLocalhostAdmin } from './utils/adminEnv';
-import { INITIAL_SAMVIDA_JOBS } from './data/samvidaJobs';
-import {
-  fetchLiveSamvidaJobs,
-  mergeLiveJobs,
-  readCachedLiveJobs,
-  writeCachedLiveJobs,
-  LIVE_REFRESH_INTERVAL_MS,
-} from './utils/liveNotices';
+import { usePaginatedCatalog } from '../services/usePaginatedCatalog';
+import { fetchWithRetry, parseJsonResponse } from '../services/apiClient';
 import { STATES_AND_UTS } from '../../shared/states.mjs';
 import type {
   AutoSyncStatus,
@@ -65,6 +49,18 @@ import {
   QUALIFICATION_LEVELS,
   sanitizeExternalUrl,
 } from './utils/jobHelpers';
+
+const JobDetailView = lazy(() => import('./components/JobDetailView').then(module => ({ default: module.JobDetailView })));
+const AutoSyncSeoHub = lazy(() => import('./components/AutoSyncSeoHub').then(module => ({ default: module.AutoSyncSeoHub })));
+const ResultsMeritView = lazy(() => import('./components/ResultsMeritView').then(module => ({ default: module.ResultsMeritView })));
+const AdmitCardView = lazy(() => import('./components/AdmitCardView').then(module => ({ default: module.AdmitCardView })));
+const PermanentJobsView = lazy(() => import('./components/PermanentJobsView').then(module => ({ default: module.PermanentJobsView })));
+const AdmissionsView = lazy(() => import('./components/AdmissionsView').then(module => ({ default: module.AdmissionsView })));
+const ScholarshipsView = lazy(() => import('./components/ScholarshipsView').then(module => ({ default: module.ScholarshipsView })));
+const AnswerKeysView = lazy(() => import('./components/AnswerKeysView').then(module => ({ default: module.AnswerKeysView })));
+const SyllabusHubView = lazy(() => import('./components/SyllabusHubView').then(module => ({ default: module.SyllabusHubView })));
+const OfficialNoticeModal = lazy(() => import('./components/OfficialNoticeModal').then(module => ({ default: module.OfficialNoticeModal })));
+const SyllabusModal = lazy(() => import('./components/SyllabusModal').then(module => ({ default: module.SyllabusModal })));
 import {
   applyDynamicSeoHead,
   buildDistrictPath,
@@ -173,13 +169,12 @@ function canonicalStateFromSlug(value: string): string | null {
 }
 
 export default function App() {
-  const [jobs, setJobs] = useState<SamvidaJob[]>(() =>
-    mergeLiveJobs(INITIAL_SAMVIDA_JOBS, readCachedLiveJobs())
-  );
+  const [jobs, setJobs] = useState<SamvidaJob[]>([]);
   const [syncStatus, setSyncStatus] = useState<AutoSyncStatus>(DEFAULT_SYNC_STATUS);
   const [activeTab, setActiveTab] = useState<ActiveTab>('jobs');
   const [admitCardInitialSection, setAdmitCardInitialSection] = useState<'samvida' | 'permanent'>('permanent');
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
+  const [remoteSelectedJob, setRemoteSelectedJob] = useState<SamvidaJob | null>(null);
 
   const [lang, setLang] = useState<LanguageMode>('en');
   const [darkMode, setDarkMode] = useState<boolean>(true);
@@ -269,6 +264,52 @@ export default function App() {
     [lang, showToast]
   );
 
+  const catalogParams = new URLSearchParams({
+    q: searchQuery,
+    state: stateFilter,
+    sector: sectorFilter,
+    qualification: qualificationFilter,
+    district: districtFilter,
+    quickListMode,
+    savedIds: savedJobIds.join(','),
+    zeroFeeOnly: String(zeroFeeOnly),
+    walkInOnly: String(walkInOnly),
+    showExpiredArchive: String(showExpiredArchive),
+    sortMode,
+  });
+  const catalogRequestUrl =
+    activeTab === 'jobs' && !selectedSlug ? `/api/catalog/samvida?${catalogParams}` : '';
+  const samvidaCatalog = usePaginatedCatalog<SamvidaJob>(catalogRequestUrl);
+
+  useEffect(() => {
+    if (activeTab === 'jobs' && !selectedSlug) setJobs(samvidaCatalog.items);
+  }, [activeTab, samvidaCatalog.items, selectedSlug]);
+
+  useEffect(() => {
+    if (!selectedSlug) {
+      setRemoteSelectedJob(null);
+      return;
+    }
+    const controller = new AbortController();
+    setRemoteSelectedJob(null);
+    fetchWithRetry(`/api/catalog/samvida/${encodeURIComponent(selectedSlug)}`, {
+      signal: controller.signal,
+    })
+      .then(async response => {
+        const data = await parseJsonResponse(response);
+        if (!response.ok || !data.success || !data.job) {
+          throw new Error(data.error || 'Could not load this vacancy.');
+        }
+        setRemoteSelectedJob(data.job as SamvidaJob);
+      })
+      .catch(error => {
+        if (!controller.signal.aborted) {
+          console.error('[samvida-catalog] Vacancy detail load failed:', error);
+        }
+      });
+    return () => controller.abort();
+  }, [selectedSlug]);
+
   // Load jobs from server persistent store & resolve initial URL path
   useEffect(() => {
     const applyRoute = (list: SamvidaJob[]) => {
@@ -300,43 +341,6 @@ export default function App() {
     // would replace the original export catalog.
     applyRoute(jobs);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // Live vacancies: the backend syncs official sources every few hours. Pull
-  // that feed on load and refresh it in the background so new notices appear
-  // automatically without disturbing the exported catalog.
-  useEffect(() => {
-    let cancelled = false;
-    const refresh = async () => {
-      const live = await fetchLiveSamvidaJobs();
-      if (cancelled || live.length === 0) return;
-      writeCachedLiveJobs(live);
-      setJobs((prev) =>
-        mergeLiveJobs(
-          prev.filter((job) => !job.slug.startsWith('live-')),
-          live
-        )
-      );
-      // A shared link can point directly at a live vacancy that was not in the
-      // build-time catalog. Once the feed arrives, open it instead of falling
-      // back to the listing.
-      const path = window.location.pathname.replace(/\/+$/, '');
-      if (path.startsWith('/samvida-jobs/')) {
-        const slug = decodeURIComponent(path.slice('/samvida-jobs/'.length));
-        if (live.some((job) => job.slug === slug)) {
-          setSelectedSlug(slug);
-          setActiveTab('jobs');
-        }
-      }
-    };
-    void refresh();
-    const timer = window.setInterval(() => {
-      void refresh();
-    }, LIVE_REFRESH_INTERVAL_MS);
-    return () => {
-      cancelled = true;
-      window.clearInterval(timer);
-    };
   }, []);
 
   // Browser Back / Forward support for Multi-URL Routing
@@ -376,8 +380,8 @@ export default function App() {
   }, [darkMode]);
 
   const selectedJob = useMemo(
-    () => (selectedSlug ? jobs.find((j) => j.slug === selectedSlug) || null : null),
-    [jobs, selectedSlug]
+    () => (selectedSlug ? jobs.find((j) => j.slug === selectedSlug) || remoteSelectedJob : null),
+    [jobs, remoteSelectedJob, selectedSlug]
   );
 
   // Dynamic Client-Side SEO Meta, Canonical URL & Schema.org JSON-LD sync
@@ -490,9 +494,12 @@ export default function App() {
 
   const uniqueDistricts = useMemo(() => {
     const source = stateFilter === 'All' ? jobs : jobs.filter((j) => j.state === stateFilter);
-    const set = new Set<string>(source.flatMap((j) => getJobDistricts(j)));
+    const districts = samvidaCatalog.summary?.districts;
+    const set = new Set<string>(
+      Array.isArray(districts) ? districts.filter((district): district is string => typeof district === 'string') : source.flatMap((j) => getJobDistricts(j))
+    );
     return ['All', ...Array.from(set).sort()];
-  }, [jobs, stateFilter]);
+  }, [jobs, samvidaCatalog.summary, stateFilter]);
 
   const sectors: Array<'All' | JobSector> = [
     'All',
@@ -518,14 +525,19 @@ export default function App() {
     () => jobs.filter((job) => !isDateExpired(job.dates.isoDeadline)),
     [jobs]
   );
-  const expiredJobsCount = jobs.length - activeJobs.length;
+  const expiredJobsCount = typeof samvidaCatalog.summary?.expiredCount === 'number'
+    ? samvidaCatalog.summary.expiredCount
+    : jobs.length - activeJobs.length;
 
-  const closingSoonCount = useMemo(() => {
+  const localClosingSoonCount = useMemo(() => {
     return activeJobs.filter((job) => {
       const dl = getDeadlineStatus(job.dates.isoDeadline);
       return dl.daysLeft !== null && dl.daysLeft >= 0 && dl.daysLeft <= 10;
     }).length;
   }, [activeJobs]);
+  const closingSoonCount = typeof samvidaCatalog.summary?.closingSoonCount === 'number'
+    ? samvidaCatalog.summary.closingSoonCount
+    : localClosingSoonCount;
 
   const filteredJobs = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -595,15 +607,24 @@ export default function App() {
     sortMode,
   ]);
 
-  const zeroFeeCount = useMemo(() => activeJobs.filter((j) => isZeroFeeJob(j)).length, [activeJobs]);
-  const walkInCount = useMemo(() => activeJobs.filter((j) => isWalkInOrNoExamJob(j)).length, [activeJobs]);
+  const localZeroFeeCount = useMemo(() => activeJobs.filter((j) => isZeroFeeJob(j)).length, [activeJobs]);
+  const localWalkInCount = useMemo(() => activeJobs.filter((j) => isWalkInOrNoExamJob(j)).length, [activeJobs]);
+  const zeroFeeCount = typeof samvidaCatalog.summary?.zeroFeeCount === 'number'
+    ? samvidaCatalog.summary.zeroFeeCount
+    : localZeroFeeCount;
+  const walkInCount = typeof samvidaCatalog.summary?.walkInCount === 'number'
+    ? samvidaCatalog.summary.walkInCount
+    : localWalkInCount;
 
-  const totalVacancyCount = useMemo(() => {
+  const localTotalVacancyCount = useMemo(() => {
     return activeJobs.reduce((sum, job) => {
       const match = job.totalVacancies.replace(/,/g, '').match(/\d+/);
       return sum + (match ? Number(match[0]) : 0);
     }, 0);
   }, [activeJobs]);
+  const totalVacancyCount = typeof samvidaCatalog.summary?.vacancyCount === 'number'
+    ? samvidaCatalog.summary.vacancyCount
+    : localTotalVacancyCount;
 
   const hasActiveFilters = Boolean(
     searchQuery ||
@@ -893,6 +914,7 @@ export default function App() {
         )}
 
         {/* Active View Routing */}
+        <Suspense fallback={<div className="py-10 text-center text-sm text-slate-500">{lang === 'hi' ? 'पेज लोड हो रहा है…' : 'Loading page…'}</div>}>
         {activeTab === 'jobs' && selectedJob ? (
           <JobDetailView
             job={selectedJob}
@@ -1165,7 +1187,7 @@ export default function App() {
                 <span className="text-xs text-slate-500 dark:text-slate-400 ml-auto tabular-nums">
                   {lang === 'hi'
                     ? `${filteredJobs.length} सक्रिय संविदा भर्तियाँ`
-                    : `Showing ${filteredJobs.length} active Samvida jobs`}
+                    : `Showing ${samvidaCatalog.total} active Samvida jobs`}
                 </span>
               </div>
 
@@ -1303,7 +1325,11 @@ export default function App() {
             </section>
 
             {/* Results Section */}
-            {filteredJobs.length === 0 ? (
+            {filteredJobs.length === 0 && samvidaCatalog.loading ? (
+              <div className="rounded-2xl border border-slate-200 dark:border-[#1c2a44] p-8 text-center text-sm text-slate-500">
+                {lang === 'hi' ? 'भर्तियाँ लोड हो रही हैं…' : 'Loading vacancies…'}
+              </div>
+            ) : filteredJobs.length === 0 ? (
               <div className="bg-white dark:bg-[#0d1626] border border-slate-200 dark:border-[#1c2a44] rounded-2xl p-8 sm:p-10 text-center">
                 <p className="text-base font-semibold text-slate-900 dark:text-white mb-2">
                   {quickListMode === 'saved'
@@ -1523,6 +1549,30 @@ export default function App() {
               </div>
             )}
 
+            {samvidaCatalog.error && (
+              <div role="alert" className="rounded-xl border border-rose-300/40 bg-rose-50 p-4 text-sm text-rose-700 dark:bg-rose-950/20 dark:text-rose-300">
+                <span>{samvidaCatalog.error}</span>
+                <button type="button" onClick={samvidaCatalog.retry} className="ml-3 font-semibold underline">
+                  {lang === 'hi' ? 'फिर से कोशिश करें' : 'Retry'}
+                </button>
+              </div>
+            )}
+            {samvidaCatalog.hasMore && (
+              <>
+                <div ref={samvidaCatalog.sentinelRef} className="h-2" aria-hidden="true" />
+                {typeof IntersectionObserver === 'undefined' && (
+                  <button type="button" onClick={samvidaCatalog.loadMore} className="mx-auto block rounded-lg border px-4 py-2 text-sm">
+                    {lang === 'hi' ? 'और भर्तियाँ लोड करें' : 'Load more vacancies'}
+                  </button>
+                )}
+              </>
+            )}
+            {samvidaCatalog.loading && filteredJobs.length > 0 && (
+              <p className="py-3 text-center text-xs text-slate-500">
+                {lang === 'hi' ? 'अगली भर्तियाँ लोड हो रही हैं…' : 'Loading more vacancies…'}
+              </p>
+            )}
+
             {/* Crawlable Programmatic SEO Directory: By Qualification & Major Districts */}
             <section className="pt-4 border-t border-slate-200 dark:border-[#18243b] grid md:grid-cols-2 gap-4">
               <div className="bg-white dark:bg-[#0d1626] border border-slate-200 dark:border-[#1c2a44] rounded-xl p-4 sm:p-5">
@@ -1572,21 +1622,30 @@ export default function App() {
             </section>
           </div>
         )}
+        </Suspense>
       </main>
 
       {/* Official Notification Sheet & PDF Modal */}
-      <OfficialNoticeModal
-        job={noticeModalJob}
-        lang={lang}
-        onClose={() => setNoticeModalJob(null)}
-      />
+      {noticeModalJob && (
+        <Suspense fallback={null}>
+          <OfficialNoticeModal
+            job={noticeModalJob}
+            lang={lang}
+            onClose={() => setNoticeModalJob(null)}
+          />
+        </Suspense>
+      )}
 
       {/* Official Syllabus & Exam Pattern Modal (Live Govt PDF Fetch) */}
-      <SyllabusModal
-        target={syllabusTarget}
-        lang={lang}
-        onClose={() => setSyllabusTarget(null)}
-      />
+      {syllabusTarget && (
+        <Suspense fallback={null}>
+          <SyllabusModal
+            target={syllabusTarget}
+            lang={lang}
+            onClose={() => setSyllabusTarget(null)}
+          />
+        </Suspense>
+      )}
 
       {/* Clean SEO Footer with Crawl Links (Hidden in Clean ?embed=1 Section Mode) */}
       {!isEmbedMode && (

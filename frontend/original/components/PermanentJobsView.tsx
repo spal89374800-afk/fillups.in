@@ -22,11 +22,11 @@ import {
 } from 'lucide-react';
 import type { LanguageMode } from '../types/job';
 import {
-  PERMANENT_GOVT_JOBS,
   type PermanentGovtJob,
   type PermanentJobCategory,
   type PermanentQualTag,
 } from '../data/permanentJobs';
+import { usePaginatedCatalog } from '../../services/usePaginatedCatalog';
 import { isDateExpired, sanitizeExternalUrl } from '../utils/jobHelpers';
 import { LiveOfficialPdfPanel } from './LiveOfficialPdfPanel';
 import { SyllabusModal } from './SyllabusModal';
@@ -91,7 +91,7 @@ export function PermanentJobsView({
   lang,
   onOpenPermanentAdmitCards,
 }: PermanentJobsViewProps) {
-  const [jobsList, setJobsList] = useState<PermanentGovtJob[]>(PERMANENT_GOVT_JOBS);
+  const [jobsList, setJobsList] = useState<PermanentGovtJob[]>([]);
   const [syncStatus, setSyncStatus] = useState<PermanentSyncStatus | null>(null);
   const [syncing, setSyncing] = useState(false);
   const showLocalSync = isLocalhostAdmin();
@@ -107,21 +107,20 @@ export function PermanentJobsView({
   const [noticeJob, setNoticeJob] = useState<PermanentGovtJob | null>(null);
   const [syllabusJob, setSyllabusJob] = useState<PermanentGovtJob | null>(null);
 
+  const permanentParams = new URLSearchParams({
+    q: query,
+    regionScope,
+    category,
+    state: stateFilter,
+    qualification: qualFilter,
+    latestOnly: String(latestOnly),
+    showArchived: String(showArchived),
+  });
+  const permanentCatalog = usePaginatedCatalog<PermanentGovtJob>(`/api/catalog/permanent?${permanentParams}`);
+
   useEffect(() => {
-    const controller = new AbortController();
-    fetch('/api/permanent-jobs', { signal: controller.signal })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (data && Array.isArray(data.jobs) && data.jobs.length > 0) {
-          setJobsList(data.jobs);
-        }
-        if (data?.syncStatus) {
-          setSyncStatus(data.syncStatus);
-        }
-      })
-      .catch(() => {});
-    return () => controller.abort();
-  }, []);
+    setJobsList(permanentCatalog.items);
+  }, [permanentCatalog.items]);
 
   const handleSyncLatestPermanent = async () => {
     if (syncing) return;
@@ -175,12 +174,28 @@ export function PermanentJobsView({
 
   const sourceList = showArchived ? jobsList : activeJobs;
 
-  const latestLiveJobs = useMemo(
-    () => activeJobs.filter((j) => j.isNew || (j.sourceMethod && j.sourceMethod !== 'verified-catalog')),
-    [activeJobs]
-  );
+  const latestLiveJobs = Array.isArray(permanentCatalog.summary?.latestLiveJobs)
+    ? permanentCatalog.summary.latestLiveJobs as PermanentGovtJob[]
+    : activeJobs.filter((j) => j.isNew || (j.sourceMethod && j.sourceMethod !== 'verified-catalog'));
 
   const regionCounts = useMemo(() => {
+    const apiCounts = permanentCatalog.summary?.regionCounts;
+    if (apiCounts && typeof apiCounts === 'object') {
+      const counts = apiCounts as Record<string, unknown>;
+      if (
+        ['all', 'central', 'state', 'ut', 'uniqueStates', 'uniqueUts']
+          .every(key => typeof counts[key] === 'number')
+      ) {
+        return counts as {
+          all: number;
+          central: number;
+          state: number;
+          ut: number;
+          uniqueStates: number;
+          uniqueUts: number;
+        };
+      }
+    }
     const central = sourceList.filter((j) => j.regionType === 'central').length;
     const state = sourceList.filter((j) => j.regionType === 'state').length;
     const ut = sourceList.filter((j) => j.regionType === 'ut').length;
@@ -191,13 +206,19 @@ export function PermanentJobsView({
       sourceList.filter((j) => j.regionType === 'ut').map((j) => j.state)
     ).size;
     return { all: sourceList.length, central, state, ut, uniqueStates, uniqueUts };
-  }, [sourceList]);
+  }, [permanentCatalog.summary, sourceList]);
 
   const statesList = useMemo(() => {
+    const apiStates = permanentCatalog.summary?.states;
+    if (Array.isArray(apiStates) && apiStates.every(state => typeof state === 'string')) return apiStates;
     const set = new Set(sourceList.map((j) => j.state));
     const arr = Array.from(set).filter((s) => s !== 'All India').sort();
     return ['All', 'All India', ...arr];
-  }, [sourceList]);
+  }, [permanentCatalog.summary, sourceList]);
+
+  const archivedCount = typeof permanentCatalog.summary?.expiredCount === 'number'
+    ? permanentCatalog.summary.expiredCount
+    : expiredJobs.length;
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -614,8 +635,8 @@ export function PermanentJobsView({
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
         <span>
           {lang === 'hi'
-            ? `${filtered.length} परमानेंट सरकारी भर्ती बोर्ड दिख रहे हैं`
-            : `Showing ${filtered.length} verified Permanent Govt recruitment boards`}
+            ? `${permanentCatalog.total} परमानेंट सरकारी भर्ती बोर्ड दिख रहे हैं`
+            : `Showing ${permanentCatalog.total} verified Permanent Govt recruitment boards`}
         </span>
         <div className="flex items-center gap-3">
           {hasActiveFilter && (
@@ -628,7 +649,7 @@ export function PermanentJobsView({
               <span>{lang === 'hi' ? 'फ़िल्टर हटाएं' : 'Reset Filters'}</span>
             </button>
           )}
-          {expiredJobs.length > 0 && (
+          {archivedCount > 0 && (
             <button
               type="button"
               onClick={() => setShowArchived((v) => !v)}
@@ -639,8 +660,8 @@ export function PermanentJobsView({
                   ? 'केवल सक्रिय दिखाएं'
                   : 'Active Only'
                 : lang === 'hi'
-                  ? `समाप्त (${expiredJobs.length})`
-                  : `Archive (${expiredJobs.length})`}
+                  ? `समाप्त (${archivedCount})`
+                  : `Archive (${archivedCount})`}
             </button>
           )}
         </div>
@@ -650,9 +671,11 @@ export function PermanentJobsView({
       <section className="grid gap-4">
         {filtered.length === 0 ? (
           <div className="bg-white dark:bg-[#0d1626] border border-slate-200 dark:border-[#1c2a44] rounded-xl p-8 text-center text-sm text-slate-500 dark:text-slate-400">
-            {lang === 'hi'
-              ? 'इस फ़िल्टर में कोई परमानेंट भर्ती नहीं मिली। कृपया फ़िल्टर बदलें।'
-              : 'No permanent govt vacancies match this filter. Try clearing filters.'}
+            {permanentCatalog.loading
+              ? lang === 'hi' ? 'भर्तियाँ लोड हो रही हैं…' : 'Loading vacancies…'
+              : lang === 'hi'
+                ? 'इस फ़िल्टर में कोई परमानेंट भर्ती नहीं मिली। कृपया फ़िल्टर बदलें।'
+                : 'No permanent govt vacancies match this filter. Try clearing filters.'}
           </div>
         ) : (
           filtered.map((job) => (
@@ -835,6 +858,29 @@ export function PermanentJobsView({
           ))
         )}
       </section>
+      {permanentCatalog.error && (
+        <div role="alert" className="rounded-xl border border-rose-300/40 bg-rose-50 p-4 text-sm text-rose-700 dark:bg-rose-950/20 dark:text-rose-300">
+          <span>{permanentCatalog.error}</span>
+          <button type="button" onClick={permanentCatalog.retry} className="ml-3 font-semibold underline">
+            {lang === 'hi' ? 'फिर से कोशिश करें' : 'Retry'}
+          </button>
+        </div>
+      )}
+      {permanentCatalog.hasMore && (
+        <>
+          <div ref={permanentCatalog.sentinelRef} className="h-2" aria-hidden="true" />
+          {typeof IntersectionObserver === 'undefined' && (
+            <button type="button" onClick={permanentCatalog.loadMore} className="mx-auto block rounded-lg border px-4 py-2 text-sm">
+              {lang === 'hi' ? 'और भर्तियाँ लोड करें' : 'Load more vacancies'}
+            </button>
+          )}
+        </>
+      )}
+      {permanentCatalog.loading && filtered.length > 0 && (
+        <p className="py-3 text-center text-xs text-slate-500">
+          {lang === 'hi' ? 'अगली भर्तियाँ लोड हो रही हैं…' : 'Loading more vacancies…'}
+        </p>
+      )}
 
       {/* In-App Official Notice & Print PDF Modal */}
       {noticeJob && (

@@ -109,6 +109,7 @@ export async function fetchWithRetry(
       return response;
     } catch (error) {
       lastError = error;
+      if (options.signal?.aborted) throw error;
 
       // A CORS/network failure on a static frontend host -> try the backend URL.
       if (!usingFallback && canUseFallback(path)) {
