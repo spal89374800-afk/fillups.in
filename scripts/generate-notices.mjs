@@ -16,6 +16,7 @@ import { extractPdfNoticeFacts, NOTICE_FACTS_VERSION } from '../shared/noticeFac
 import { isBlockedNotice } from '../shared/blockedNotices.mjs';
 import { isStaleNotice } from '../shared/noticeFreshness.mjs';
 import { STATE_NAMES, STATES_AND_UTS, canonicalState, stateSlug } from '../shared/states.mjs';
+import { resolveNoticeLinks, primaryLabel } from '../shared/noticeLinks.mjs';
 
 export const NOTICE_CATEGORIES = [
   { key: 'job', slug: 'vacancy', title: 'Vacancy / Sarkari Naukri', titleHi: 'वैकेंसी / सरकारी नौकरी', short: 'Vacancy', shortHi: 'वैकेंसी' },
@@ -312,20 +313,16 @@ function noticeValueOrMissing(value) {
 }
 
 // The official link is often the advertisement PDF itself. Only promise a PDF
-// when the link really ends in .pdf; otherwise label it as the notice page.
+function linksFor(notice) {
+  return resolveNoticeLinks(notice);
+}
+
 function isDirectPdfUrl(value) {
-  try {
-    const url = new URL(String(value || ''));
-    return /\.pdf$/i.test(decodeURIComponent(url.pathname));
-  } catch {
-    return /\.pdf(?:[?#]|$)/i.test(String(value || ''));
-  }
+  return /\.pdf(?:[?#]|$)/i.test(String(value || ''));
 }
 
 function officialDocumentLabel(notice) {
-  return isDirectPdfUrl(notice.applyUrl || notice.sourceUrl)
-    ? 'Open Official PDF'
-    : 'Official Notice Page';
+  return primaryLabel(linksFor(notice), 'en');
 }
 
 // Shares our own detail page, not the raw PDF, so the receiver also sees the
@@ -536,6 +533,10 @@ ${body}
 function noticeCard(notice) {
   const meta = categoryByKey(noticeCategory(notice));
   const samvida = isSamvidaNotice(notice);
+  const links = linksFor(notice);
+  const primary = links.primaryUrl || notice.applyUrl || notice.sourceUrl || '#';
+  const label = primaryLabel(links, 'en');
+  const labelHi = primaryLabel(links, 'hi');
   return `<article class="card">
     <div><span class="tag">${bi(meta.short, meta.shortHi)}</span>${samvida ? ` <span class="tag" style="background:#7c3aed">${bi('Samvida', 'संविदा')}</span>` : ''}</div>
     <h3><a href="${esc(detailPath(notice))}">${bi(notice.title, notice.titleHi)}</a></h3>
@@ -546,7 +547,7 @@ function noticeCard(notice) {
     <p class="meta">${bi('Source', 'स्रोत')}: ${esc(notice.sourceName || 'Government department')}</p>
     <div class="links">
       <a class="btn" href="${esc(detailPath(notice))}">${bi('View details', 'पूरी जानकारी')}</a>
-      <a class="btn ghost" href="${esc(notice.applyUrl || notice.sourceUrl || '#')}">${bi(officialDocumentLabel(notice), isDirectPdfUrl(notice.applyUrl || notice.sourceUrl) ? 'आधिकारिक PDF खोलें' : 'आधिकारिक सूचना पेज')}</a>
+      <a class="btn ghost" href="${esc(primary)}" target="_blank" rel="noopener noreferrer">${bi(label, labelHi)}</a>
       ${shareButton(notice)}
     </div>
   </article>`;
@@ -659,10 +660,10 @@ function detailPage(notice) {
       '“आधिकारिक सूचना में नहीं दिया गया है” वाले फ़ील्ड स्रोत में नहीं छपे थे। योग्यता, सिलेबस, शुल्क और सुधार के लिए आधिकारिक दस्तावेज़ ही अंतिम प्रमाण है। आधिकारिक लिंक खोलने के बाद ब्राउज़र का बैक बटन इस पेज पर वापस लाएगा।'
     )}</p>
     <div class="links">
-      <a class="btn" href="${esc(notice.applyUrl || notice.sourceUrl || '#')}">${bi(officialDocumentLabel(notice), isDirectPdfUrl(notice.applyUrl || notice.sourceUrl) ? 'आधिकारिक PDF खोलें' : 'आधिकारिक सूचना पेज')}</a>
+      ${(() => { const l=linksFor(notice); const primary=l.primaryUrl||notice.applyUrl||notice.sourceUrl||'#'; const apply=l.secondaryApplyUrl; return `<a class="btn" href="${esc(primary)}" target="_blank" rel="noopener noreferrer">${bi(primaryLabel(l,'en'), primaryLabel(l,'hi'))}</a>${apply ? `<a class="btn" style="background:#059669" href="${esc(apply)}" target="_blank" rel="noopener noreferrer">${bi('Official Apply / Login','आधिकारिक आवेदन / लॉगिन')}</a>` : ''}`; })()}
       ${shareButton(notice)}
-      ${notice.syllabusUrl ? `<a class="btn ghost" href="${esc(notice.syllabusUrl)}">${bi('Official Syllabus', 'आधिकारिक सिलेबस')}</a>` : ''}
-      <a class="btn ghost" href="${esc(notice.websiteUrl || officialHomepage(notice.sourceUrl))}">${bi('Official Website', 'आधिकारिक वेबसाइट')}</a>
+      ${notice.syllabusUrl ? `<a class="btn ghost" href="${esc(notice.syllabusUrl)}" target="_blank" rel="noopener noreferrer">${bi('Official Syllabus', 'आधिकारिक सिलेबस')}</a>` : ''}
+      <a class="btn ghost" href="${esc((linksFor(notice).websiteUrl) || notice.websiteUrl || officialHomepage(notice.sourceUrl))}" target="_blank" rel="noopener noreferrer">${bi('Official Website', 'आधिकारिक वेबसाइट')}</a>
     </div>
   </section>`;
   return pageHtml({ title, description, canonical, body, jsonLd: jobPosting });

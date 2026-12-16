@@ -3,6 +3,7 @@ import { sanitizeExternalUrl } from './jobHelpers';
 import { isBlockedNotice } from '../../../shared/blockedNotices.mjs';
 import { isStaleNotice } from '../../../shared/noticeFreshness.mjs';
 import { canonicalState } from '../../../shared/states.mjs';
+import { resolveNoticeLinks } from '../../../shared/noticeLinks.mjs';
 
 // Live vacancies from the official-source feed that the backend syncs every few
 // hours. These are merged into the exported catalog so new notices appear on
@@ -117,9 +118,16 @@ function noticeToJob(notice: LiveNotice): SamvidaJob {
   const title = notice.title.trim();
   const description = (notice.description || '').trim();
   const source = (notice.sourceName || 'Official source').trim();
-  const website = safeUrl(notice.websiteUrl) || safeUrl(notice.sourceUrl);
-  const pdf = safeUrl(notice.applyUrl);
-  const apply = safeUrl(notice.applicationUrl) || pdf || website;
+  const links = resolveNoticeLinks({
+    applyUrl: notice.applyUrl,
+    applicationUrl: notice.applicationUrl,
+    sourceUrl: notice.sourceUrl,
+    websiteUrl: notice.websiteUrl,
+  });
+  const website = links.websiteUrl || safeUrl(notice.websiteUrl) || safeUrl(notice.sourceUrl) || 'https://www.india.gov.in/';
+  const pdf = links.pdfUrl || '';
+  const noticePage = links.noticeUrl || '';
+  const apply = links.applyUrl || links.primaryUrl || website;
   const published = formatDate(notice.publishedAt);
   const lastDate = formatDate(notice.lastDate);
   const startDate = formatDate(notice.applicationStartDate);
@@ -166,9 +174,10 @@ function noticeToJob(notice: LiveNotice): SamvidaJob {
     },
     selectionProcess: MISSING_EN,
     syllabus: MISSING_EN,
-    officialWebsiteUrl: website || apply || 'https://www.india.gov.in/',
-    officialPdfUrl: pdf || website || apply || 'https://www.india.gov.in/',
-    applyOnlineUrl: apply || website || 'https://www.india.gov.in/',
+    officialWebsiteUrl: website,
+    // Exact PDF when we have it; otherwise the official notice page. Never a homepage.
+    officialPdfUrl: pdf || noticePage || '',
+    applyOnlineUrl: apply,
     applyMode: 'Online',
     vacancyBreakdown: [],
     importantInstructions: [

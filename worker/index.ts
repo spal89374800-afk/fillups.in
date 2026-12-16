@@ -5,6 +5,7 @@
 import { isBlockedNotice } from '../shared/blockedNotices.mjs';
 import { isStaleNotice } from '../shared/noticeFreshness.mjs';
 import { ALL_INDIA, STATES_AND_UTS, canonicalState } from '../shared/states.mjs';
+import { resolveNoticeLinks, primaryLabel } from '../shared/noticeLinks.mjs';
 
 const SITE_URL = 'https://fillupo.in';
 const ORIGIN = 'https://fillups-in.onrender.com';
@@ -140,6 +141,8 @@ function noticeCard(notice: any): string {
   const slug = String(notice.slug || '');
   const title = String(notice.title || 'Government notice');
   const description = String(notice.description || '');
+  const links = resolveNoticeLinks(notice);
+  const label = primaryLabel(links, 'en');
   return `<article class="notice-card">
     <p class="notice-meta">${escapeHtml(noticeCategory(notice.category))} · ${escapeHtml(notice.state || 'India')}</p>
     <h2><a href="/updates/${encodeURIComponent(slug)}">${escapeHtml(title)}</a></h2>
@@ -147,7 +150,7 @@ function noticeCard(notice: any): string {
     <p><strong>Last date:</strong> ${escapeHtml(formatNoticeDate(notice.lastDate))}</p>
     <p class="notice-source">Official source: ${escapeHtml(notice.sourceName || 'Government department')}</p>
     <a class="notice-button" href="/updates/${encodeURIComponent(slug)}">View details</a>
-    <a class="notice-link" href="${escapeHtml(notice.applyUrl || notice.sourceUrl || '#')}" target="_blank" rel="noopener noreferrer">Official notice ↗</a>
+    <a class="notice-link" href="${escapeHtml(links.primaryUrl || notice.applyUrl || notice.sourceUrl || '#')}" target="_blank" rel="noopener noreferrer">${escapeHtml(label)} ↗</a>
   </article>`;
 }
 
@@ -187,10 +190,15 @@ function updatesIndexBody(data: { notices: any[]; states: string[] }, url: URL):
 function noticeDetailBody(notice: any): string {
   const title = String(notice.title || 'Government notice');
   const category = noticeCategory(String(notice.category || ''));
-  const sourceUrl = String(notice.sourceUrl || notice.applyUrl || '#');
-  const applyUrl = String(notice.applyUrl || sourceUrl);
+  const links = resolveNoticeLinks(notice);
+  const primary = links.primaryUrl || String(notice.applyUrl || notice.sourceUrl || '#');
+  const primaryLabelText = primaryLabel(links, 'en');
+  const sourceUrl = String(notice.websiteUrl || notice.sourceUrl || '#');
   const syllabus = typeof notice.syllabusUrl === 'string' && notice.syllabusUrl
     ? `<p><a class="notice-button" href="${escapeHtml(notice.syllabusUrl)}" target="_blank" rel="noopener noreferrer">Open official syllabus / guidelines ↗</a></p>`
+    : '';
+  const applyBtn = links.secondaryApplyUrl
+    ? `<p><a class="notice-button" href="${escapeHtml(links.secondaryApplyUrl)}" target="_blank" rel="noopener noreferrer">Official Apply / Login ↗</a></p>`
     : '';
   return `<main class="updates-main detail-main">
     <a class="back-link" href="/updates">← All government updates</a>
@@ -205,8 +213,10 @@ function noticeDetailBody(notice: any): string {
       ${!notice.lastDate ? '<p>The feed did not provide a verified deadline. Check the original notice before applying.</p>' : ''}
       <p><strong>Official source:</strong> <a href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(notice.sourceName || 'Government department')} ↗</a></p>
       <p>The issuing authority's notification is the final source for eligibility, syllabus, deadlines, and corrections.</p>
-      <p><a class="notice-button" href="${escapeHtml(applyUrl)}" target="_blank" rel="noopener noreferrer">Open official notice ↗</a></p>
+      <p><a class="notice-button" href="${escapeHtml(primary)}" target="_blank" rel="noopener noreferrer">${escapeHtml(primaryLabelText)} ↗</a></p>
+      ${applyBtn}
       ${syllabus}
+      ${links.homepageOnly ? '<p><em>Direct PDF/notice link is not available for this update yet. The official website is shown above.</em></p>' : ''}
     </section>
   </main>`;
 }

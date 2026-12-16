@@ -13,6 +13,7 @@ import {
   NOTICE_FACTS_VERSION
 } from '../../shared/noticeFacts.mjs';
 import { canonicalState, stateVariants } from '../../shared/states.mjs';
+import { resolveNoticeLinks, isDirectPdfUrl as isDirectPdfLink } from '../../shared/noticeLinks.mjs';
 
 export const GOVERNMENT_NOTICE_CATEGORIES = ['job', 'result', 'admit-card', 'exam', 'admission', 'scholarship'] as const;
 export type GovernmentNoticeCategory = typeof GOVERNMENT_NOTICE_CATEGORIES[number];
@@ -145,6 +146,12 @@ export interface GovernmentNoticePublic {
   applyUrl: string;
   // Only set when the official source publishes a separate application link.
   applicationUrl?: string;
+  // Best resolved direct PDF link, when the official notice is a PDF.
+  pdfUrl?: string;
+  // Official notice detail page (non-PDF), when available.
+  noticeUrl?: string;
+  // What the primary action opens: pdf | notice | apply | website.
+  primaryLinkKind?: 'pdf' | 'notice' | 'apply' | 'website';
   syllabusUrl?: string;
   vacancyCount?: number;
   qualification?: string;
@@ -990,6 +997,12 @@ function makeSlug(title: string, sourceKey: string): string {
 }
 
 function publicNotice(notice: any): GovernmentNoticePublic {
+  const links = resolveNoticeLinks({
+    applyUrl: notice.applyUrl,
+    applicationUrl: notice.applicationUrl,
+    sourceUrl: notice.sourceUrl,
+    websiteUrl: notice.websiteUrl,
+  });
   return {
     id: String(notice.id),
     slug: String(notice.slug),
@@ -1003,14 +1016,16 @@ function publicNotice(notice: any): GovernmentNoticePublic {
     state: canonicalState(notice.state),
     sourceName: String(notice.sourceName),
     sourceUrl: String(notice.sourceUrl),
-    websiteUrl: officialHomepageUrl(
-      typeof notice.websiteUrl === 'string' && notice.websiteUrl ? notice.websiteUrl : notice.sourceUrl
-    ),
-    applyUrl: String(notice.applyUrl),
-    applicationUrl: typeof notice.applicationUrl === 'string' && notice.applicationUrl
-      ? notice.applicationUrl
+    websiteUrl: links.websiteUrl || officialHomepageUrl(notice.websiteUrl || notice.sourceUrl),
+    // Keep applyUrl for backward compat, but make it the best specific link.
+    applyUrl: links.primaryUrl || String(notice.applyUrl || ''),
+    applicationUrl: links.applyUrl || undefined,
+    pdfUrl: links.pdfUrl || undefined,
+    noticeUrl: links.noticeUrl || undefined,
+    primaryLinkKind: links.primaryKind as 'pdf' | 'notice' | 'apply' | 'website',
+    syllabusUrl: typeof notice.syllabusUrl === 'string' && notice.syllabusUrl
+      ? notice.syllabusUrl
       : undefined,
-    syllabusUrl: typeof notice.syllabusUrl === 'string' ? notice.syllabusUrl : undefined,
     vacancyCount: Number.isFinite(Number(notice.vacancyCount)) && Number(notice.vacancyCount) > 0
       ? Number(notice.vacancyCount)
       : undefined,

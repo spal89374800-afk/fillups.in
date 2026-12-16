@@ -4,7 +4,6 @@ import {
   FileText,
   Printer,
   ExternalLink,
-  Search,
   ShieldCheck,
   Calendar,
   IndianRupee,
@@ -17,7 +16,6 @@ import {
   getJobSalaryBreakdown,
   sanitizeExternalUrl,
 } from '../utils/jobHelpers';
-import { LiveOfficialPdfPanel } from './LiveOfficialPdfPanel';
 
 interface OfficialNoticeModalProps {
   job: SamvidaJob | null;
@@ -51,13 +49,15 @@ export function OfficialNoticeModal({ job, lang, onClose }: OfficialNoticeModalP
 
   const title = lang === 'hi' ? job.titleHi || job.titleEn : job.titleEn;
   const summary = lang === 'hi' ? job.shortSummaryHi || job.shortSummaryEn : job.shortSummaryEn;
-  const isDirectPdfFile = /\.pdf(\?|$)/i.test(job.officialPdfUrl || '');
+  const isDirectPdfFile = /\.pdf(\?|#|$)/i.test(job.officialPdfUrl || '');
   const officialDomain = extractHostname(job.officialWebsiteUrl || job.officialPdfUrl);
-  const googlePdfSearchUrl = `https://www.google.com/search?q=${encodeURIComponent(
-    officialDomain
-      ? `site:${officialDomain} ${job.departmentShort} contractual recruitment notification pdf`
-      : `${job.department} ${job.departmentShort} contractual recruitment official notification pdf`
-  )}`;
+  // Exact official document: direct PDF or official notice page. No Google search.
+  const officialDocUrl = sanitizeExternalUrl(job.officialPdfUrl || job.officialWebsiteUrl || job.applyOnlineUrl);
+  const officialDocLabel = isDirectPdfFile
+    ? (lang === 'hi' ? 'सीधा Official PDF खोलें' : 'Open Official PDF')
+    : (job.officialPdfUrl
+      ? (lang === 'hi' ? 'आधिकारिक सूचना पेज खोलें' : 'Open Official Notice Page')
+      : (lang === 'hi' ? `आधिकारिक पोर्टल (${officialDomain || 'Website'})` : `Official Portal (${officialDomain || 'Website'})`));
 
   const handlePrintOfficialSheet = () => {
     setPrinting(true);
@@ -203,7 +203,7 @@ export function OfficialNoticeModal({ job, lang, onClose }: OfficialNoticeModalP
           </button>
         </div>
 
-        {/* Action Strip (Save/Print PDF + Official Website + Google PDF Finder) */}
+        {/* Action Strip: exact official PDF/notice + official website. No Google search. */}
         <div className="px-5 py-3 border-b border-slate-200 dark:border-[#1a2842] flex flex-wrap items-center gap-2 bg-white dark:bg-[#0d1626]">
           <button
             type="button"
@@ -224,45 +224,61 @@ export function OfficialNoticeModal({ job, lang, onClose }: OfficialNoticeModalP
           </button>
 
           <a
-            href={sanitizeExternalUrl(isDirectPdfFile ? job.officialPdfUrl : job.officialWebsiteUrl)}
+            href={officialDocUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition-colors"
           >
-            <span>
-              {isDirectPdfFile
-                ? lang === 'hi'
-                  ? 'सीधा PDF खोलें'
-                  : 'Open Direct PDF'
-                : lang === 'hi'
-                  ? `आधिकारिक पोर्टल (${officialDomain || 'Website'})`
-                  : `Official Portal (${officialDomain || 'Website'})`}
-            </span>
+            <FileText className="w-3.5 h-3.5" />
+            <span>{officialDocLabel}</span>
             <ExternalLink className="w-3.5 h-3.5" />
           </a>
 
-          <a
-            href={googlePdfSearchUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 dark:border-[#2a3b5a] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#14223a] text-xs font-medium transition-colors"
-          >
-            <Search className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
-            <span>{lang === 'hi' ? 'ताज़ा PDF खोजें' : 'Latest PDF Notice'}</span>
-          </a>
+          {job.officialWebsiteUrl && sanitizeExternalUrl(job.officialWebsiteUrl) !== officialDocUrl && (
+            <a
+              href={sanitizeExternalUrl(job.officialWebsiteUrl)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 dark:border-[#2a3b5a] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#14223a] text-xs font-medium transition-colors"
+            >
+              <span>{lang === 'hi' ? `आधिकारिक वेबसाइट (${officialDomain || 'Website'})` : `Official Website (${officialDomain || 'Website'})`}</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          )}
         </div>
 
         {/* Scrollable Official Notification Sheet Body */}
         <div className="p-5 overflow-y-auto space-y-5 text-xs sm:text-sm">
-          <LiveOfficialPdfPanel
-            portalUrl={job.officialPdfUrl || job.officialWebsiteUrl}
-            directPdfUrl={isDirectPdfFile ? job.officialPdfUrl : undefined}
-            title={job.titleEn}
-            board={job.department || job.departmentShort}
-            state={job.state}
-            lang={lang}
-            accent="cyan"
-          />
+          <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/5 p-4">
+            <div className="flex items-start gap-3">
+              <FileText className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+              <div className="min-w-0">
+                <p className="text-sm font-bold text-slate-900 dark:text-white">
+                  {isDirectPdfFile
+                    ? (lang === 'hi' ? 'आधिकारिक PDF (सीधा लिंक)' : 'Official PDF (direct link)')
+                    : (job.officialPdfUrl
+                      ? (lang === 'hi' ? 'आधिकारिक सूचना पेज (सीधा लिंक)' : 'Official Notice Page (direct link)')
+                      : (lang === 'hi' ? 'आधिकारिक वेबसाइट' : 'Official Website'))}
+                </p>
+                <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 break-all">{officialDocUrl}</p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <a href={officialDocUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">
+                    {officialDocLabel} <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                  {job.applyOnlineUrl && sanitizeExternalUrl(job.applyOnlineUrl) !== officialDocUrl && (
+                    <a href={sanitizeExternalUrl(job.applyOnlineUrl)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold">
+                      {lang === 'hi' ? 'आधिकारिक आवेदन / लॉगिन' : 'Official Apply / Login'} <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                  )}
+                </div>
+                {!isDirectPdfFile && !job.officialPdfUrl && (
+                  <p className="mt-2 text-[11px] text-amber-700 dark:text-amber-300">
+                    {lang === 'hi' ? 'इस भर्ती का सीधा PDF लिंक अभी उपलब्ध नहीं है। ऊपर आधिकारिक पोर्टल/नोटिस पेज खोलें।' : 'Direct PDF link is not available for this notice yet. Open the official portal/notice page above.'}
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
 
           <p className="text-slate-600 dark:text-slate-300 leading-relaxed">{summary}</p>
 

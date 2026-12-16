@@ -4,6 +4,7 @@ import { fetchWithRetry, parseJsonResponse } from '../services/apiClient';
 import { isBlockedNotice } from '../../shared/blockedNotices.mjs';
 import { isStaleNotice } from '../../shared/noticeFreshness.mjs';
 import { STATES_AND_UTS, canonicalState } from '../../shared/states.mjs';
+import { resolveNoticeLinks, primaryLabel } from '../../shared/noticeLinks.mjs';
 import {
   LANGUAGE_CHANGE_EVENT,
   applyDocumentLanguage,
@@ -196,9 +197,7 @@ function isDirectPdfUrl(value?: string): boolean {
 }
 
 function officialDocumentLabel(notice: GovernmentNotice, lang: AppLanguage = 'EN'): string {
-  return isDirectPdfUrl(notice.applyUrl || notice.sourceUrl)
-    ? tr(lang, 'Open Official PDF', 'आधिकारिक PDF खोलें')
-    : tr(lang, 'Official Notice Page', 'आधिकारिक सूचना पेज');
+  return primaryLabel(resolveNoticeLinks(notice), lang === 'HI' ? 'hi' : 'en');
 }
 
 const MISSING = {
@@ -378,12 +377,16 @@ function NoticeCard({ notice, lang }: { notice: GovernmentNotice; lang: AppLangu
         >
           {tr(lang, 'View details', 'पूरी जानकारी')} <ArrowRight className="h-3 w-3" aria-hidden="true" />
         </a>
-        <a
-          href={notice.applyUrl}
-          className="inline-flex items-center gap-1 rounded-lg border border-white/10 px-3 py-2 text-[11px] font-bold text-slate-300 hover:bg-white/5"
-        >
-          {officialDocumentLabel(notice, lang)} <ExternalLink className="h-3 w-3" aria-hidden="true" />
-        </a>
+        {(() => { const l = resolveNoticeLinks(notice); return (
+          <a
+            href={l.primaryUrl || notice.applyUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 rounded-lg border border-white/10 px-3 py-2 text-[11px] font-bold text-slate-300 hover:bg-white/5"
+          >
+            {officialDocumentLabel(notice, lang)} <ExternalLink className="h-3 w-3" aria-hidden="true" />
+          </a>
+        ); })()}
         <ShareNoticeButton notice={notice} lang={lang} />
         {notice.syllabusUrl && (
           <a
@@ -741,7 +744,7 @@ function GovernmentNoticeDetail({ slug }: { slug: string }) {
             <dt className="text-slate-400">{tr(lang, 'Application fee', 'आवेदन शुल्क')}</dt><dd className="text-white">{valueOrMissing(notice.applicationFee, lang)}</dd>
             <dt className="text-slate-400">{tr(lang, 'Application start', 'आवेदन शुरू')}</dt><dd className="text-white">{dateOrMissing(notice.applicationStartDate, lang)}</dd>
             <dt className="text-slate-400">{tr(lang, 'Last date', 'अंतिम तारीख')}</dt><dd className="flex items-center gap-2 font-semibold text-amber-200"><CalendarDays className="h-4 w-4" aria-hidden="true" /> {dateOrMissing(notice.lastDate, lang)}</dd>
-            <dt className="text-slate-400">{tr(lang, 'Apply online', 'ऑनलाइन आवेदन')}</dt><dd>{notice.applicationUrl ? <a href={notice.applicationUrl} className="font-bold text-cyan-300 hover:text-cyan-100">{tr(lang, 'Open official application', 'आधिकारिक आवेदन खोलें')}</a> : <span className="text-slate-400">{tr(lang, MISSING.en, MISSING.hi)}</span>}</dd>
+            <dt className="text-slate-400">{tr(lang, 'Apply online', 'ऑनलाइन आवेदन')}</dt><dd>{(() => { const l=resolveNoticeLinks(notice); const u=l.applyUrl||notice.applicationUrl; return u ? <a href={u} target="_blank" rel="noopener noreferrer" className="font-bold text-cyan-300 hover:text-cyan-100">{tr(lang, 'Open official application', 'आधिकारिक आवेदन खोलें')}</a> : <span className="text-slate-400">{tr(lang, MISSING.en, MISSING.hi)}</span>; })()}</dd>
             <dt className="text-slate-400">{tr(lang, 'Syllabus', 'सिलेबस')}</dt><dd>{notice.syllabusUrl ? <a href={notice.syllabusUrl} className="font-bold text-cyan-300 hover:text-cyan-100">{tr(lang, 'Official syllabus / guidelines', 'आधिकारिक सिलेबस / दिशानिर्देश')}</a> : <span className="text-slate-400">{tr(lang, MISSING.en, MISSING.hi)}</span>}</dd>
             <dt className="text-slate-400">{tr(lang, 'Official website', 'आधिकारिक वेबसाइट')}</dt><dd><a href={notice.websiteUrl || officialHomepage(notice.sourceUrl)} className="break-all font-bold text-cyan-300 hover:text-cyan-100">{notice.websiteUrl || officialHomepage(notice.sourceUrl)}</a></dd>
             <dt className="text-slate-400">{tr(lang, 'Last checked', 'अंतिम जाँच')}</dt><dd className="text-slate-300">{dateOrMissing(notice.updatedAt || notice.publishedAt, lang)}</dd>
@@ -755,11 +758,13 @@ function GovernmentNoticeDetail({ slug }: { slug: string }) {
           </p>
         </section>
         <div className="flex flex-wrap gap-3">
-          <a href={notice.applyUrl} className="inline-flex items-center gap-2 rounded-xl bg-cyan-600 px-5 py-3 text-sm font-extrabold hover:bg-cyan-500">{officialDocumentLabel(notice, lang)} <ExternalLink className="h-4 w-4" aria-hidden="true" /></a>
+          {(() => { const l = resolveNoticeLinks(notice); const primary = l.primaryUrl || notice.applyUrl; const secondary = l.secondaryApplyUrl; return (<>
+          <a href={primary} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-xl bg-cyan-600 px-5 py-3 text-sm font-extrabold hover:bg-cyan-500">{officialDocumentLabel(notice, lang)} <ExternalLink className="h-4 w-4" aria-hidden="true" /></a>
           <ShareNoticeButton notice={notice} large lang={lang} />
-          {notice.applicationUrl && <a href={notice.applicationUrl} className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-extrabold hover:bg-emerald-500">{tr(lang, 'Apply Online', 'ऑनलाइन आवेदन')} <ExternalLink className="h-4 w-4" aria-hidden="true" /></a>}
-          {notice.syllabusUrl && <a href={notice.syllabusUrl} className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-5 py-3 text-sm font-bold text-slate-200 hover:bg-white/5">{tr(lang, 'Official Syllabus', 'आधिकारिक सिलेबस')} <ExternalLink className="h-4 w-4" aria-hidden="true" /></a>}
-          <a href={notice.websiteUrl || officialHomepage(notice.sourceUrl)} className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-5 py-3 text-sm font-bold text-slate-200 hover:bg-white/5">{tr(lang, 'Official Website', 'आधिकारिक वेबसाइट')}</a>
+          {secondary && <a href={secondary} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-extrabold hover:bg-emerald-500">{tr(lang, 'Official Apply / Login', 'आधिकारिक आवेदन / लॉगिन')} <ExternalLink className="h-4 w-4" aria-hidden="true" /></a>}
+          {notice.syllabusUrl && <a href={notice.syllabusUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-5 py-3 text-sm font-bold text-slate-200 hover:bg-white/5">{tr(lang, 'Official Syllabus', 'आधिकारिक सिलेबस')} <ExternalLink className="h-4 w-4" aria-hidden="true" /></a>}
+          <a href={l.websiteUrl || notice.websiteUrl || officialHomepage(notice.sourceUrl)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-5 py-3 text-sm font-bold text-slate-200 hover:bg-white/5">{tr(lang, 'Official Website', 'आधिकारिक वेबसाइट')}</a>
+          </>); })()}
         </div>
         <p className="text-xs leading-relaxed text-slate-500">
           {tr(
