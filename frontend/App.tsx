@@ -977,6 +977,7 @@ function AppShell() {
   };
 
   // Final PDF upload — button aur drag-drop dono isi function ko call karte hain.
+  // Multipart + real progress so big PDFs don't feel stuck (no base64 JSON bloat).
   const uploadFinalPdfFile = async (file: File) => {
     if (!activeWorkspaceOrder || isUploadingFinalPdf) return;
     if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
@@ -988,23 +989,44 @@ function AppShell() {
       return;
     }
     setIsUploadingFinalPdf(true);
+    setFinalPdfUploadProgress(1);
+    setWorkspaceStatusMsg({ text: `Uploading final PDF… 1% (${file.name})`, type: 'info' });
     try {
-      const pdfDataUrl = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result as string);
-        reader.onerror = () => reject(new Error('Could not read the PDF file.'));
-        reader.readAsDataURL(file);
+      const data = await new Promise<any>((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        const path = `/api/orders/${activeWorkspaceOrder.id}/upload-completed-form`;
+        const url = (typeof window !== 'undefined' && window.location.origin !== API_FALLBACK_ORIGIN && path.startsWith('/api/'))
+          ? API_FALLBACK_ORIGIN + path
+          : path;
+        xhr.open('POST', url);
+        xhr.withCredentials = true;
+        xhr.upload.onprogress = (e) => {
+          if (!e.lengthComputable) return;
+          const pct = Math.max(1, Math.min(99, Math.round((e.loaded / e.total) * 100)));
+          setFinalPdfUploadProgress(pct);
+          setWorkspaceStatusMsg({ text: `Uploading final PDF… ${pct}%`, type: 'info' });
+        };
+        xhr.onload = () => {
+          try {
+            const json = JSON.parse(xhr.responseText || '{}');
+            if (xhr.status >= 200 && xhr.status < 300) resolve(json);
+            else reject(new Error(json?.error || 'Failed to upload final PDF.'));
+          } catch {
+            reject(new Error('Failed to upload final PDF.'));
+          }
+        };
+        xhr.onerror = () => reject(new Error('Network error uploading PDF. Please try again.'));
+        const form = new FormData();
+        // Backend accepts the first file field; "documents" matches multer config.
+        form.append('documents', file, file.name);
+        form.append('fileName', file.name);
+        xhr.send(form);
       });
-      const res = await fetch(`/api/orders/${activeWorkspaceOrder.id}/upload-completed-form`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ pdfDataUrl, fileName: file.name })
-      });
-      const data = await parseJsonResponse(res);
       if (data.success && data.order) {
+        setFinalPdfUploadProgress(100);
         setActiveWorkspaceOrder(data.order);
         fetchAllData();
-        setWorkspaceStatusMsg({ text: data.message || 'Final PDF uploaded.', type: 'success' });
+        setWorkspaceStatusMsg({ text: data.message || '✅ Final PDF uploaded. Customer ko PDF mil gayi.', type: 'success' });
       } else {
         setWorkspaceStatusMsg({ text: data.error || 'Failed to upload final PDF.', type: 'error' });
       }
@@ -1012,6 +1034,7 @@ function AppShell() {
       setWorkspaceStatusMsg({ text: err instanceof Error ? err.message : 'Network error uploading PDF.', type: 'error' });
     } finally {
       setIsUploadingFinalPdf(false);
+      setTimeout(() => setFinalPdfUploadProgress(0), 1200);
     }
   };
 
@@ -1813,6 +1836,7 @@ function AppShell() {
   const [govtQrImageInput, setGovtQrImageInput] = useState('');
   const [isSavingGovtDetails, setIsSavingGovtDetails] = useState(false);
   const [isUploadingFinalPdf, setIsUploadingFinalPdf] = useState(false);
+  const [finalPdfUploadProgress, setFinalPdfUploadProgress] = useState(0);
   const [copiedUpiId, setCopiedUpiId] = useState('');
   const [paymentIntentRefreshKey, setPaymentIntentRefreshKey] = useState(0);
   type SplitStatus = 'pending' | 'confirmed';
@@ -14188,7 +14212,7 @@ function AppShell() {
                         }`}>
                           <span className="flex items-center gap-1.5">
                             {isUploadingFinalPdf ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileUp className="h-4 w-4" />}
-                            <span>{isUploadingFinalPdf ? 'Uploading PDF…' : isDraggingOverFinalPdf ? '📥 Drop Final PDF here' : '📥 Drag & Drop new Final PDF here'}</span>
+                            <span>{isUploadingFinalPdf ? `Uploading PDF… ${finalPdfUploadProgress}%` : isDraggingOverFinalPdf ? '📥 Drop Final PDF here' : '📥 Drag & Drop new Final PDF here'}</span>
                           </span>
                           {!isUploadingFinalPdf && (
                             <span className="text-[10px] font-semibold text-emerald-200/80">
@@ -14220,7 +14244,7 @@ function AppShell() {
                     }`}>
                       <span className="flex items-center gap-1.5 text-sm">
                         {isUploadingFinalPdf ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileUp className="h-4 w-4" />}
-                        <span>{isUploadingFinalPdf ? 'Uploading PDF…' : isDraggingOverFinalPdf ? '📥 Drop Final PDF here' : '📄 Upload Final PDF'}</span>
+                        <span>{isUploadingFinalPdf ? `Uploading PDF… ${finalPdfUploadProgress}%` : isDraggingOverFinalPdf ? '📥 Drop Final PDF here' : '📄 Upload Final PDF'}</span>
                       </span>
                       {!isUploadingFinalPdf && (
                         <span className="text-[11px] font-semibold text-emerald-50/90">

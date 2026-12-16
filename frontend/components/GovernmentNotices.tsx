@@ -445,49 +445,66 @@ function CategoryHomeCard({ meta, notice, lang }: { meta: CategoryMeta; notice?:
   );
 }
 
+const HOME_NOTICES_CACHE_KEY = 'fillupo_home_notices_v1';
+
+function readCachedHomeNotices(): Map<NoticeCategory, GovernmentNotice> {
+  if (typeof window === 'undefined') return new Map();
+  try {
+    const raw = window.localStorage.getItem(HOME_NOTICES_CACHE_KEY);
+    if (!raw) return new Map();
+    const parsed = JSON.parse(raw) as Record<string, GovernmentNotice>;
+    const map = new Map<NoticeCategory, GovernmentNotice>();
+    for (const meta of CATEGORY_META) {
+      const notice = parsed?.[meta.key];
+      if (notice && typeof notice === 'object' && !isBlockedNotice(notice) && !isStaleNotice(notice)) {
+        map.set(meta.key, notice as GovernmentNotice);
+      }
+    }
+    return map;
+  } catch {
+    return new Map();
+  }
+}
+
+function writeCachedHomeNotices(map: Map<NoticeCategory, GovernmentNotice>) {
+  if (typeof window === 'undefined') return;
+  try {
+    const obj: Record<string, GovernmentNotice> = {};
+    for (const [key, value] of map.entries()) obj[key] = value;
+    window.localStorage.setItem(HOME_NOTICES_CACHE_KEY, JSON.stringify(obj));
+  } catch {
+    // ignore storage quota/private mode
+  }
+}
+
 export function GovernmentNoticesSection() {
   const [lang] = useNoticeLanguage();
-  const [latest, setLatest] = useState<Map<NoticeCategory, GovernmentNotice>>(() => new Map());
+  const [latest, setLatest] = useState<Map<NoticeCategory, GovernmentNotice>>(() => readCachedHomeNotices());
   const [error, setError] = useState('');
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => readCachedHomeNotices().size === 0);
 
   useEffect(() => {
     let active = true;
 
     const load = async () => {
-      // One broad request covers the busy categories. The main feed is capped,
-      // so quieter categories (admission/scholarship) can fall outside it; ask
-      // for those directly so every home card shows its real latest notice.
-      const result = await requestNoticeList(new URLSearchParams({ limit: '300' }));
+      // Single lightweight request. Server already returns newest-first notices.
+      // Picking first notice per category avoids 7 requests and Render cold-start wait.
+      const result = await requestNoticeList(new URLSearchParams({ limit: '120' }));
       const map = new Map<NoticeCategory, GovernmentNotice>();
       for (const notice of result.notices.filter(isCleanNotice)) {
         const category = displayCategory(notice);
         if (!map.has(category)) map.set(category, notice);
       }
-
-      const missing = CATEGORY_META.map(meta => meta.key).filter(key => !map.has(key));
-      if (missing.length) {
-        const extras = await Promise.all(
-          missing.map(async key => {
-            try {
-              const list = await requestNoticeList(new URLSearchParams({ category: key, limit: '20' }));
-              return [key, list.notices.filter(isCleanNotice)[0]] as const;
-            } catch {
-              return [key, undefined] as const;
-            }
-          })
-        );
-        for (const [key, notice] of extras) {
-          if (notice) map.set(key, notice);
-        }
+      if (active && map.size > 0) {
+        setLatest(map);
+        writeCachedHomeNotices(map);
       }
-
-      if (active) setLatest(map);
     };
 
     load()
       .catch(cause => {
         console.error('Could not load government updates:', cause);
+        // Keep cached content visible; only show error when there is nothing to show.
         if (active) setError(cause instanceof Error ? cause.message : 'Could not load government updates.');
       })
       .finally(() => {
@@ -521,11 +538,7 @@ export function GovernmentNoticesSection() {
           </a>
         </div>
       </div>
-      {loading ? (
-        <p role="status" className="mb-3 flex items-center gap-2 text-xs text-slate-400">
-          <RefreshCw className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> {tr(lang, 'Loading official updates…', 'आधिकारिक अपडेट लोड हो रहे हैं…')}
-        </p>
-      ) : error ? (
+      {error && latestByCategory.size === 0 ? (
         <p role="alert" className="mb-3 rounded-xl border border-rose-400/20 bg-rose-400/5 p-3 text-xs text-rose-200">{error}</p>
       ) : null}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -533,6 +546,9 @@ export function GovernmentNoticesSection() {
           <CategoryHomeCard key={meta.key} meta={meta} notice={latestByCategory.get(meta.key)} lang={lang} />
         ))}
       </div>
+      {loading && latestByCategory.size === 0 ? (
+        <p className="mt-3 text-[11px] text-slate-500">{tr(lang, 'Fresh updates loading…', 'नई अपडेट लोड हो रही हैं…')}</p>
+      ) : null}
     </section>
   );
 }

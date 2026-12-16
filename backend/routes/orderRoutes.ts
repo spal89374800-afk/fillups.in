@@ -281,7 +281,14 @@ orderRouter.post('/orders/:id/approve-proof', async (req, res) => {
 
 // Upload Final Completed Form PDF (operator only).
 // Order complete tabhi hota hai jab client ka in-app payment confirm ho + yeh PDF upload ho.
-orderRouter.post('/orders/:id/upload-completed-form', async (req, res) => {
+orderRouter.post('/orders/:id/upload-completed-form', (req, res) => {
+  documentUpload.any()(req, res, async (uploadErr?: any) => {
+    if (uploadErr) {
+      const message = String(uploadErr?.message || '').includes('Only PDF/image')
+        ? 'Upload a valid PDF file.'
+        : (uploadErr?.code === 'LIMIT_FILE_SIZE' ? 'PDF is too large. Maximum 10 MB allowed.' : (uploadErr?.message || 'Upload failed.'));
+      return res.status(400).json({ success: false, error: message });
+    }
   const { id } = req.params;
   const found = findAnyOrder(id);
   if (!found) return res.status(404).json({ success: false, error: 'Order not found.' });
@@ -292,18 +299,37 @@ orderRouter.post('/orders/:id/upload-completed-form', async (req, res) => {
     return res.status(409).json({ success: false, error: 'This order is closed. Final PDF can no longer be uploaded.' });
   }
 
-  const pdfDataUrl = typeof req.body?.pdfDataUrl === 'string' ? req.body.pdfDataUrl : '';
-  const rawName = String(req.body?.fileName || 'Completed_Form.pdf').trim().slice(0, 120) || 'Completed_Form.pdf';
-  if (!/^data:application\/pdf;base64,[A-Za-z0-9+/=\s]+$/i.test(pdfDataUrl)) {
-    return res.status(400).json({ success: false, error: 'Upload a valid PDF file (data:application/pdf;base64,...).' });
-  }
-  const base64 = pdfDataUrl.slice(pdfDataUrl.indexOf(',') + 1);
-  if (!base64.replace(/\s+/g, '').startsWith('JVBER')) {
-    return res.status(400).json({ success: false, error: 'The uploaded file is not a real PDF.' });
-  }
-  const approxBytes = Math.floor(base64.replace(/\s+/g, '').length * 0.75);
-  if (approxBytes > 10 * 1024 * 1024) {
-    return res.status(413).json({ success: false, error: 'PDF is too large. Maximum allowed size is 10 MB.' });
+  // Preferred: multipart file upload (fast, real progress). Legacy base64 JSON still accepted.
+  const uploaded = Array.isArray((req as any).files) ? (req as any).files[0] : undefined;
+  const rawName = String(req.body?.fileName || uploaded?.originalname || 'Completed_Form.pdf').trim().slice(0, 120) || 'Completed_Form.pdf';
+  let pdfUrl = '';
+  let fileName = rawName.toLowerCase().endsWith('.pdf') ? rawName : `${rawName}.pdf`;
+
+  if (uploaded?.filename) {
+    const header = Buffer.alloc(4);
+    const fd = fs.openSync(uploaded.path, 'r');
+    try { fs.readSync(fd, header, 0, 4, 0); } finally { fs.closeSync(fd); }
+    if (header.toString('utf8') !== '%PDF') {
+      try { fs.unlinkSync(uploaded.path); } catch {}
+      return res.status(400).json({ success: false, error: 'The uploaded file is not a real PDF.' });
+    }
+    pdfUrl = `/api/uploads/${encodeURIComponent(uploaded.filename)}`;
+    fileName = String(uploaded.originalname || fileName).slice(0, 120);
+    if (!fileName.toLowerCase().endsWith('.pdf')) fileName += '.pdf';
+  } else {
+    const pdfDataUrl = typeof req.body?.pdfDataUrl === 'string' ? req.body.pdfDataUrl : '';
+    if (!/^data:application\/pdf;base64,[A-Za-z0-9+/=\s]+$/i.test(pdfDataUrl)) {
+      return res.status(400).json({ success: false, error: 'Upload a valid PDF file.' });
+    }
+    const base64 = pdfDataUrl.slice(pdfDataUrl.indexOf(',') + 1);
+    if (!base64.replace(/\s+/g, '').startsWith('JVBER')) {
+      return res.status(400).json({ success: false, error: 'The uploaded file is not a real PDF.' });
+    }
+    const approxBytes = Math.floor(base64.replace(/\s+/g, '').length * 0.75);
+    if (approxBytes > 10 * 1024 * 1024) {
+      return res.status(413).json({ success: false, error: 'PDF is too large. Maximum 10 MB allowed.' });
+    }
+    pdfUrl = pdfDataUrl; // legacy fallback
   }
 
   const order = found.order;
@@ -312,8 +338,8 @@ orderRouter.post('/orders/:id/upload-completed-form', async (req, res) => {
     ? ((order as any).acceptedByVleName || 'Operator')
     : ((order as any).acceptedByFillerName || 'Operator');
 
-  order.completedFormPdfUrl = pdfDataUrl;
-  order.completedFormPdfName = rawName.toLowerCase().endsWith('.pdf') ? rawName : `${rawName}.pdf`;
+  order.completedFormPdfUrl = pdfUrl;
+  order.completedFormPdfName = fileName;
   order.completedFormUploadedAt = new Date().toISOString();
 
   // Order pehle se complete hai to sirf latest PDF save karo. Status, payment,
@@ -357,6 +383,7 @@ orderRouter.post('/orders/:id/upload-completed-form', async (req, res) => {
       : '📄 Final form PDF uploaded. Client payment confirm hote hi order complete ho jaayega.',
     order
   });
+  });
 });
 
 // Download completed form PDF (client + assigned operator).
@@ -366,17 +393,30 @@ orderRouter.get('/orders/:id/completed-form', (req, res) => {
   if (!accountCanAccessOrder(found.order, getRequestAccount(req))) {
     return res.status(403).json({ success: false, error: 'You do not have access to this document.' });
   }
-  const pdfDataUrl = String(found.order.completedFormPdfUrl || '');
-  const match = /^data:application\/pdf;base64,(.+)$/i.exec(pdfDataUrl);
+  const value = String(found.order.completedFormPdfUrl || '');
+  const safeName = String(found.order.completedFormPdfName || 'Completed_Form.pdf')
+    .replace(/[^\x20-\x7E]/g, '_')
+    .replace(/["\\]/g, '_') || 'Completed_Form.pdf';
+
+  // New path: file stored in uploads dir (fast, no giant base64 in memory).
+  const uploadMatch = value.match(/\/api\/uploads\/([^/?#]+)/);
+  if (uploadMatch) {
+    const fileName = path.basename(decodeURIComponent(uploadMatch[1]));
+    const filePath = path.join(UPLOADS_DIR, fileName);
+    if (!fs.existsSync(filePath)) return res.status(404).json({ success: false, error: 'Final PDF file not found.' });
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="${safeName}"`);
+    return res.sendFile(filePath);
+  }
+
+  // Legacy path: old base64 data URL.
+  const match = /^data:application\/pdf;base64,(.+)$/i.exec(value);
   if (!match) return res.status(404).json({ success: false, error: 'No completed form PDF uploaded yet.' });
 
   const bytes = Buffer.from(match[1].replace(/\s+/g, ''), 'base64');
-  const safeName = String(found.order.completedFormPdfName || 'Completed_Form.pdf')
-    .replace(/[^\x20-\x7E]/g, '_')
-    .replace(/["\\]/g, '_');
   res.setHeader('Content-Type', 'application/pdf');
   res.setHeader('Content-Disposition', `attachment; filename="${safeName}"`);
-  res.send(bytes);
+  return res.send(bytes);
 });
 
 // Upload Client Document to Vault (Strict Zero Data Retention Policy)
