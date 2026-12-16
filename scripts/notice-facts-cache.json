@@ -886,6 +886,28 @@
       "facts": {
         "pageCount": 7
       }
+    },
+    "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/SICPO_2026_P1_Tentative_asnwer_key_15122026.pdf": {
+      "version": 5,
+      "extractedAt": "2026-12-16T02:33:24.745Z",
+      "facts": {
+        "pageCount": 2
+      }
+    },
+    "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Dept_2026_Notice_from_SSC_WR_15142026.pdf": {
+      "version": 5,
+      "extractedAt": "2026-12-16T02:33:25.925Z",
+      "facts": {
+        "pageCount": 3
+      }
+    },
+    "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/MTS_2026_updated%20final%20vacancy%20as%20on%2014.12.2026.pdf": {
+      "version": 5,
+      "extractedAt": "2026-12-16T02:33:26.445Z",
+      "facts": {
+        "ageLimit": "18 to 27 years",
+        "pageCount": 3
+      }
     }
   }
 }
