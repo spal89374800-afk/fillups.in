@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
-import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
+import { rateLimit, ipKeyGenerator } from 'express-rate-limit';
 import { UserAccount, getAccountByToken } from '../services/storeService.ts';
 import { resolveClientIp } from './botShieldMiddleware.ts';
 import { readAuthSessionCookie } from '../services/authCookieService.ts';

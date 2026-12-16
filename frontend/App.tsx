@@ -7004,7 +7004,7 @@ function AppShell() {
               {/* Fillupo brand and heartbeat */}
               <div className="landing-hero-stage flex flex-col items-center justify-center gap-5 relative z-10">
                 <div className="landing-hero-brand flex flex-col items-center justify-center">
-                  <img src="/icon-512.png" alt="" className="landing-hero-logo" />
+                  <img src="/icon-512.png" alt="" className="landing-hero-logo" width={40} height={40} decoding="async" fetchPriority="high" />
                   <FillupoWordmark className="landing-hero-wordmark text-2xl sm:text-3xl font-black tracking-[0.12em] text-white font-['Poppins',sans-serif]" />
                   <div className="w-full flex items-center justify-center my-1 pointer-events-none">
                     <HeartbeatToFormLine size="lg" className="landing-heartbeat" />
@@ -7056,7 +7056,7 @@ function AppShell() {
             </div>
           </div>
 
-          <Suspense fallback={<div className="my-8 rounded-3xl border border-cyan-400/20 bg-slate-900/40 p-6 text-sm text-slate-400">Loading updates…</div>}>
+          <Suspense fallback={<div className="my-8 min-h-[320px] rounded-3xl border border-cyan-400/20 bg-slate-900/40 p-6 text-sm text-slate-400">Loading updates…</div>}>
             <GovernmentNoticesSection />
           </Suspense>
 

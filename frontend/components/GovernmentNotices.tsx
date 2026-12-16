@@ -416,7 +416,7 @@ function CategoryHomeCard({ meta, notice, lang }: { meta: CategoryMeta; notice?:
   return (
     <a
       href={HOME_CARD_PATH[meta.key]}
-      className="group flex h-full flex-col rounded-2xl border border-cyan-400/15 bg-slate-950/70 p-4 shadow-lg shadow-black/20 transition hover:border-cyan-300/40 hover:bg-slate-900"
+      className="group flex h-full min-h-[150px] flex-col rounded-2xl border border-cyan-400/15 bg-slate-950/70 p-4 shadow-lg shadow-black/20 transition hover:border-cyan-300/40 hover:bg-slate-900"
     >
       <div className="mb-2 flex items-center justify-between gap-2">
         <span className="text-[10px] font-black uppercase tracking-[0.16em] text-cyan-300">{lang === 'HI' ? meta.shortHi : meta.short}</span>
@@ -528,7 +528,7 @@ export function GovernmentNoticesSection() {
   const latestByCategory = latest;
 
   return (
-    <section className="my-8 rounded-3xl border border-cyan-400/20 bg-gradient-to-br from-slate-900 via-[#0b1524] to-slate-950 p-4 shadow-2xl sm:p-6">
+    <section className="my-8 rounded-3xl border border-cyan-400/20 bg-gradient-to-br from-slate-900 via-[#0b1524] to-slate-950 p-4 shadow-2xl sm:p-6 min-h-[320px]">
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-[10px] font-black uppercase tracking-[0.18em] text-cyan-300">{tr(lang, 'Official-source updates', 'आधिकारिक स्रोत से अपडेट')}</p>
