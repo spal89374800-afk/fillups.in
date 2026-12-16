@@ -1632,6 +1632,8 @@ html.theme-light .vle-aurora .vle-bid .text-amber-300 {
   display: block;
   width: 100%;
   height: auto;
+  min-height: 32px;
+  aspect-ratio: 160 / 21;
   filter: drop-shadow(0 0 7px rgba(6, 182, 212, 0.5));
 }
 

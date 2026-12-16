@@ -56,8 +56,11 @@ export const HeartbeatToFormLine: React.FC<HeartbeatToFormLineProps> = ({
         {/* The Continuous SVG where the Heartbeat literally draws the Form */}
         <svg
           viewBox={config.viewBox}
-          className="w-full h-auto overflow-visible drop-shadow-[0_0_8px_rgba(6,182,212,0.65)]"
-          style={{ maxWidth: config.width }}
+          width={config.width}
+          height={config.height}
+          preserveAspectRatio="xMidYMid meet"
+          className="block h-auto w-full overflow-visible drop-shadow-[0_0_8px_rgba(6,182,212,0.65)]"
+          style={{ maxWidth: config.width, aspectRatio: `${config.width} / ${config.height}` }}
         >
           <defs>
             {/* High-voltage Cyan -> Sky -> Emerald linear gradient */}

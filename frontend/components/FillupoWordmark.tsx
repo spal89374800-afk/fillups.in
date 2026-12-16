@@ -10,10 +10,12 @@ export function FillupoWordmark({ className = '' }: { className?: string }) {
   return (
     <svg
       viewBox={WORDMARK_VIEW_BOX}
+      width={3436}
+      height={1077}
       role="img"
       aria-label="fillupo"
       className={`inline-block h-[1.06em] w-auto shrink-0 ${className}`}
-      style={{ verticalAlign: '-0.26em' }}
+      style={{ verticalAlign: '-0.26em', aspectRatio: '3436 / 1077' }}
       xmlns="http://www.w3.org/2000/svg"
     >
       <path fill="currentColor" d={WORDMARK_LETTERS} />
