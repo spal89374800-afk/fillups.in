@@ -230,17 +230,32 @@ export function JobCard({
           className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:px-4 sm:py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-bold transition-colors whitespace-nowrap"
         />
 
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            onOpenOfficialPdf(job);
-          }}
-          className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:px-3.5 sm:py-2 rounded-lg border border-slate-300 dark:border-[#2a3b5a] text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#14223a] text-xs sm:text-sm font-medium transition-colors whitespace-nowrap cursor-pointer"
-        >
-          <FileText className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 text-blue-600 dark:text-blue-400" />
-          <span>Official PDF</span>
-        </button>
+        {(() => {
+          const pdf = /\.pdf(\?|#|$)/i.test(job.officialPdfUrl || '') ? job.officialPdfUrl : '';
+          const label = pdf ? 'Official PDF' : (job.officialPdfUrl ? 'Official Notice' : 'Official Website');
+          const cls = "inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:px-3.5 sm:py-2 rounded-lg border border-slate-300 dark:border-[#2a3b5a] text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#14223a] text-xs sm:text-sm font-medium transition-colors whitespace-nowrap cursor-pointer";
+          return pdf ? (
+            <a
+              href={job.officialPdfUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              className={cls}
+            >
+              <FileText className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 text-blue-600 dark:text-blue-400" />
+              <span>{label}</span>
+            </a>
+          ) : (
+            <button
+              type="button"
+              onClick={(e) => { e.stopPropagation(); onOpenOfficialPdf(job); }}
+              className={cls}
+            >
+              <FileText className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 text-blue-600 dark:text-blue-400" />
+              <span>{label}</span>
+            </button>
+          );
+        })()}
 
         <button
           type="button"

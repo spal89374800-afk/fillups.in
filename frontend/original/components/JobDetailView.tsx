@@ -595,14 +595,26 @@ export function JobDetailView({
                     : 'View live official .gov.in PDF notices, rules & eligibility'}
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => onOpenOfficialPdf(job)}
-                className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-lg bg-blue-700 hover:bg-blue-600 text-white text-sm font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors"
-              >
-                <FileText className="w-4 h-4" />
-                <span>{lang === 'hi' ? 'Click Here — Official PDF' : 'Click Here — Official PDF'}</span>
-              </button>
+              {(() => {
+                const pdf = /\.pdf(\?|#|$)/i.test(job.officialPdfUrl || '') ? job.officialPdfUrl : '';
+                const label = pdf
+                  ? (lang === 'hi' ? 'सीधा Official PDF खोलें' : 'Open Official PDF')
+                  : (job.officialPdfUrl
+                    ? (lang === 'hi' ? 'आधिकारिक सूचना पेज खोलें' : 'Open Official Notice')
+                    : (lang === 'hi' ? 'आधिकारिक वेबसाइट खोलें' : 'Open Official Website'));
+                const cls = "inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-lg bg-blue-700 hover:bg-blue-600 text-white text-sm font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors";
+                return pdf ? (
+                  <a href={pdf} target="_blank" rel="noopener noreferrer" className={cls}>
+                    <FileText className="w-4 h-4" />
+                    <span>{label}</span>
+                  </a>
+                ) : (
+                  <button type="button" onClick={() => onOpenOfficialPdf(job)} className={cls}>
+                    <FileText className="w-4 h-4" />
+                    <span>{label}</span>
+                  </button>
+                );
+              })()}
             </div>
 
             {/* Row 3: Official Syllabus & Exam Pattern (Deep Navy CTA) */}
