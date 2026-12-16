@@ -501,16 +501,28 @@ export function GovernmentNoticesSection() {
       }
     };
 
-    load()
-      .catch(cause => {
-        console.error('Could not load government updates:', cause);
-        // Keep cached content visible; only show error when there is nothing to show.
-        if (active) setError(cause instanceof Error ? cause.message : 'Could not load government updates.');
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => { active = false; };
+    const run = () => {
+      void load()
+        .catch(cause => {
+          console.error('Could not load government updates:', cause);
+          // Keep cached content visible; only show error when there is nothing to show.
+          if (active) setError(cause instanceof Error ? cause.message : 'Could not load government updates.');
+        })
+        .finally(() => {
+          if (active) setLoading(false);
+        });
+    };
+
+    // Defer network work so first paint/input is not blocked on Render cold start.
+    const w = window as any;
+    const idle = typeof w.requestIdleCallback === 'function'
+      ? w.requestIdleCallback(run, { timeout: 1500 })
+      : window.setTimeout(run, 300);
+    return () => {
+      active = false;
+      if (typeof w.cancelIdleCallback === 'function') w.cancelIdleCallback(idle);
+      else window.clearTimeout(idle);
+    };
   }, []);
 
   const latestByCategory = latest;

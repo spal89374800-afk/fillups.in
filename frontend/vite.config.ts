@@ -19,6 +19,21 @@ export default defineConfig(() => {
       // `frontend/dist/` for static hosts configured with that publish path.
       outDir: path.resolve(rootDir, '..', 'dist'),
       emptyOutDir: true,
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (!id.includes('node_modules')) return;
+            if (id.includes('react-dom') || id.includes('/react/')) return 'vendor-react';
+            if (id.includes('lucide-react')) return 'vendor-icons';
+            if (id.includes('socket.io')) return 'vendor-socket';
+            if (id.includes('framer-motion') || id.includes('motion-dom')) return 'vendor-motion';
+            if (id.includes('pdfjs-dist')) return 'vendor-pdf';
+            if (id.includes('onnxruntime') || id.includes('@xenova/transformers')) return 'vendor-ml';
+            if (id.includes('@google/genai')) return 'vendor-genai';
+            return 'vendor';
+          },
+        },
+      },
     },
     server: {
       allowedHosts: true as const,

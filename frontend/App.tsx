@@ -21,7 +21,8 @@ import { fetchPublicServices } from './services/publicCatalogApi';
 import type { BlinkEngine } from './services/blinkLiveness';
 import { PORTAL_VIDEOS } from './portalVideos';
 import { getViewerKey, rotateSlice } from './services/operatorRotation';
-import { GovernmentNoticesSection, GovernmentUpdatesRoute } from './components/GovernmentNotices';
+const GovernmentNoticesSection = lazy(() => import('./components/GovernmentNotices').then(m => ({ default: m.GovernmentNoticesSection })));
+const GovernmentUpdatesRoute = lazy(() => import('./components/GovernmentNotices').then(m => ({ default: m.GovernmentUpdatesRoute })));
 
 const AdminSecurityPanel = lazy(() =>
   import('./components/AdminSecurityPanel').then(module => ({ default: module.AdminSecurityPanel }))
@@ -7055,7 +7056,9 @@ function AppShell() {
             </div>
           </div>
 
-          <GovernmentNoticesSection />
+          <Suspense fallback={<div className="my-8 rounded-3xl border border-cyan-400/20 bg-slate-900/40 p-6 text-sm text-slate-400">Loading updates…</div>}>
+            <GovernmentNoticesSection />
+          </Suspense>
 
           <div className="landing-section-heading">
             <h2>{t('Why Join', 'क्यों जुड़ें')}</h2>
