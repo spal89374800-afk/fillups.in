@@ -908,6 +908,20 @@
         "ageLimit": "18 to 27 years",
         "pageCount": 3
       }
+    },
+    "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/SSA%20DoPT%20LDCE%202025%20CBE%20Writeup.pdf": {
+      "version": 5,
+      "extractedAt": "2026-12-17T02:42:12.621Z",
+      "facts": {
+        "pageCount": 1
+      }
+    },
+    "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/SSA%20LDCE%202025%20CBE%20Writeup_16122026.pdf": {
+      "version": 5,
+      "extractedAt": "2026-12-17T02:42:12.725Z",
+      "facts": {
+        "pageCount": 2
+      }
     }
   }
 }
