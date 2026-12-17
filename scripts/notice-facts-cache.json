@@ -922,6 +922,13 @@
       "facts": {
         "pageCount": 2
       }
+    },
+    "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/notice_english_17122026.pdf": {
+      "version": 5,
+      "extractedAt": "2026-12-17T09:25:52.793Z",
+      "facts": {
+        "pageCount": 2
+      }
     }
   }
 }
