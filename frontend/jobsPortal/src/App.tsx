@@ -35,6 +35,7 @@ import { MascotWindSwirlsBack, MascotWindSwirlsFront } from './components/Mascot
 import { PhotoResizerModal } from './components/PhotoResizerModal';
 import { INDIA_STATES_AND_UTS } from './data/states';
 import { CategoryType, LanguageType, PortalItem } from './types';
+import { apiUrl } from './utils/apiBase';
 import { getCategoryActionCopy } from './utils/categoryActions';
 import { getOrgMonogram, getSectorChipLabel, getSmartCardImage } from './utils/cardVisuals';
 import { canAddCalendarReminder, downloadCalendarReminder } from './utils/calendarReminder';
@@ -354,7 +355,7 @@ export default function App() {
 
   useEffect(() => {
     let cancelled = false;
-    fetch('/api/urgent')
+    fetch(apiUrl('/api/urgent'))
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (cancelled || !data) return;
@@ -382,7 +383,7 @@ export default function App() {
       return;
     }
     let cancelled = false;
-    fetch(`/api/portal-watchlist?category=${encodeURIComponent(activeCategory)}`)
+    fetch(apiUrl(`/api/portal-watchlist?category=${encodeURIComponent(activeCategory)}`))
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (cancelled || !data) return;
@@ -449,7 +450,7 @@ export default function App() {
         setLoadError(false);
       }
       try {
-        const res = await fetch(`/api/items?${buildQueryParams(offsetValue)}`);
+        const res = await fetch(apiUrl(`/api/items?${buildQueryParams(offsetValue)}`));
         if (!res.ok) {
           if (!append && seq === requestSeqRef.current) {
             setLoadError(true);
@@ -532,7 +533,7 @@ export default function App() {
     }
     let cancelled = false;
     setIsLoadingDetail(true);
-    fetch(`/api/items/${encodeURIComponent(selectedSlug)}`)
+    fetch(apiUrl(`/api/items/${encodeURIComponent(selectedSlug)}`))
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (cancelled || !data?.item) return;

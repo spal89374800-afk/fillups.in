@@ -26,6 +26,7 @@ import {
   X
 } from 'lucide-react';
 import { LanguageType, PortalItem } from '../types';
+import { apiUrl } from '../utils/apiBase';
 import { getCategoryActionCopy } from '../utils/categoryActions';
 import { getOrgMonogram, getSectorChipLabel, getSmartCardImage } from '../utils/cardVisuals';
 import {
@@ -158,7 +159,7 @@ export const DetailPage: React.FC<DetailPageProps> = ({
     setResolvingNotice(true);
     setResolveNoticeMsg(null);
     try {
-      const res = await fetch('/api/resolve-notice', {
+      const res = await fetch(apiUrl('/api/resolve-notice'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ itemId: item.id })
