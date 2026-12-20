@@ -1,0 +1,26 @@
+{
+  "lastSyncedAt": "2026-12-19T17:49:53.620Z",
+  "nextSyncAt": "2026-12-19T17:59:53.620Z",
+  "autoSyncIntervalMinutes": 10,
+  "istTime": "19 Dec 2026, 11:19 pm IST",
+  "totalScanned": 611,
+  "activeCount": 576,
+  "closingSoonCount": 27,
+  "closedBlockedCount": 8,
+  "liveFeedItemsFetched": 247,
+  "newlyDiscoveredCount": 1,
+  "pdfEnrichedCount": 0,
+  "sourcesChecked": [
+    "Source 1: Press Information Bureau (Central Govt Releases)",
+    "Source 2: Official Central & State Yojana, Scholarship & Admission Portals",
+    "Source 3: Central Recruitment Boards (UPSC, SSC, RRB, IBPS, SBI, Defence, PSUs)",
+    "Source 4: All-State Samvida, Contractual, Outsourcing, NHM & Rozgar Nigam Portals",
+    "Source 5: All 28 States + 8 UTs PSC, SSSC, Police, Teacher & High Court Portals",
+    "Source 6: All-State Admit Cards, Hall Tickets, Call Letters & Exam City Slips (14d)",
+    "Source 7: Multi-Source National Press Corroboration & Live HTTP Probe",
+    "Source 8: Govt Hospitals, Medical Universities & Trust/Private Hospital Careers",
+    "Source 9: Employment News, Apprentice, Teaching & PSU Recruitment Feeds",
+    "Source 10: CAPF, Police, High Courts, Metro/Research PSUs & NE PSC Releases",
+    "Source 11: All-State Answer Keys, Response Sheets, Objection Windows & Results (14d)"
+  ]
+}

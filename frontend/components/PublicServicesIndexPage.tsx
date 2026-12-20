@@ -199,7 +199,7 @@ export function PublicServicesIndexPage({ lang, initialServices }: PublicService
           <span>© {new Date().getFullYear()} fillupo.in</span>
           <span className="flex items-center gap-3">
             <a href="/" className="hover:text-cyan-300">{t('Home', 'होम')}</a>
-            <span className="inline-flex items-center rounded-full bg-[#f58220] px-3 py-1 font-black uppercase tracking-wide text-white">
+            <span className="inline-flex items-center rounded-full bg-[#b45309] px-3 py-1 font-black uppercase tracking-wide text-white">
               Trusted by India
             </span>
           </span>

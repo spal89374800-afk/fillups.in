@@ -401,7 +401,7 @@ export default function ToolLandingPage({
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-[11px] text-slate-500 sm:px-6">
           <span className="inline-flex flex-wrap items-center gap-1">
             © {new Date().getFullYear()} fillupo.in —
-            <span className="inline-flex items-center rounded-full bg-[#f58220] px-3 py-1 font-black uppercase tracking-wide text-white">
+            <span className="inline-flex items-center rounded-full bg-[#b45309] px-3 py-1 font-black uppercase tracking-wide text-white">
               Trusted by India
             </span>
           </span>

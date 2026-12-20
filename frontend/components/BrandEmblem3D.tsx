@@ -23,14 +23,14 @@ export const BrandEmblem3D = ({
       className={`flex flex-col ${isCol ? 'items-center text-center gap-2' : 'items-start gap-1'} ${onClick ? 'cursor-pointer' : ''} group select-none`}
     >
       <div className="flex items-center gap-1.5">
-        <img src="/icon-512.png" alt="" className={`${markClass} shrink-0 object-contain`} />
+        <img src="/icon-96.png" alt="" width={96} height={96} loading="lazy" decoding="async" className={`${markClass} shrink-0 object-contain`} />
         <FillupoWordmark className={`${illupTextClass} text-white`} />
       </div>
       {subtitle && (
         <p
           className={
             isBrandTagline
-              ? `rounded-full bg-[#f58220] px-3 py-1 ${subtitleClass} font-black uppercase tracking-wide text-white`
+              ? `rounded-full bg-[#b45309] px-3 py-1 ${subtitleClass} font-black uppercase tracking-wide text-white`
               : `${subtitleClass} text-cyan-400/90 font-mono tracking-widest uppercase font-bold`
           }
         >

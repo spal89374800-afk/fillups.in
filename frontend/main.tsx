@@ -41,17 +41,24 @@ if (isToolPage && toolSlug) {
     );
   });
 } else if (pathname === '/' || pathname === '/portal') {
-  // The full Jan Seva / cyber cafe portal stays on the home page. Its cards
-  // open the ported fillupo export sections instead of the old notice pages.
+  // The Jan Seva / cyber cafe portal stays on the home page.
   void import('./App.tsx').then(({ default: App }) => root.render(<App />));
 } else {
-  // The original exported fillupo app: Samvida home plus Permanent, Admission,
-  // Scholarship, Admit Card, Results, Answer Key and Syllabus sections.
-  void import('./original/App.tsx').then(({ default: OriginalJobsApp }) => {
-    root.render(
-      <div className="fillupo-app">
-        <OriginalJobsApp />
-      </div>
-    );
+  // The downloaded fillupo.in Sarkari Jobs & Yojana portal now serves all
+  // vacancy / sarkari / result / latest-update routes. The old embedded jobs
+  // site has been removed.
+  if (
+    pathname === '/updates' ||
+    pathname === '/en/updates' ||
+    pathname === '/jobs' ||
+    pathname === '/en/jobs'
+  ) {
+    window.history.replaceState({}, '', '/results');
+  }
+  void Promise.all([
+    import('./jobsPortal/jobsPortal.css'),
+    import('./jobsPortal/src/App.tsx')
+  ]).then(([, { default: JobsPortalApp }]) => {
+    root.render(<JobsPortalApp />);
   });
 }

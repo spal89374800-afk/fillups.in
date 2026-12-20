@@ -21,8 +21,8 @@ import { fetchPublicServices } from './services/publicCatalogApi';
 import type { BlinkEngine } from './services/blinkLiveness';
 import { PORTAL_VIDEOS } from './portalVideos';
 import { getViewerKey, rotateSlice } from './services/operatorRotation';
-const GovernmentNoticesSection = lazy(() => import('./components/GovernmentNotices').then(m => ({ default: m.GovernmentNoticesSection })));
-const GovernmentUpdatesRoute = lazy(() => import('./components/GovernmentNotices').then(m => ({ default: m.GovernmentUpdatesRoute })));
+// The downloaded fillupo.in jobs & yojana inner site has been removed.
+// Vacancy, sarkari, result and latest-update routes stay in this portal.
 
 const AdminSecurityPanel = lazy(() =>
   import('./components/AdminSecurityPanel').then(module => ({ default: module.AdminSecurityPanel }))
@@ -7055,10 +7055,6 @@ function AppShell() {
               </div>
             </div>
           </div>
-
-          <Suspense fallback={<div className="my-8 min-h-[320px] rounded-3xl border border-cyan-400/20 bg-slate-900/40 p-6 text-sm text-slate-400">Loading updates…</div>}>
-            <GovernmentNoticesSection />
-          </Suspense>
 
           <div className="landing-section-heading">
             <h2>{t('Why Join', 'क्यों जुड़ें')}</h2>
@@ -15577,7 +15573,7 @@ function AppShell() {
               <div className="space-y-1">
                 <h3 className="inline-flex flex-wrap items-center gap-2 text-sm font-bold tracking-wide text-white">
                   fillupo.in |
-                  <span className="rounded-full bg-[#f58220] px-3 py-1 text-[10px] font-black uppercase tracking-wide text-white">
+                  <span className="rounded-full bg-[#b45309] px-3 py-1 text-[10px] font-black uppercase tracking-wide text-white">
                     Trusted by India
                   </span>
                 </h3>
@@ -16089,8 +16085,5 @@ function AppShell() {
 }
 
 export default function App() {
-  if (typeof window !== 'undefined' && /^\/(?:en\/)?(?:updates|jobs)(?:\/|$)/.test(window.location.pathname)) {
-    return <GovernmentUpdatesRoute />;
-  }
   return <AppShell />;
 }

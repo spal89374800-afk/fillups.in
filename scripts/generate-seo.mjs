@@ -14,7 +14,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { generateNoticePages } from './generate-notices.mjs';
+// The embedded jobs/notices sites were removed, so legacy /jobs notice pages
+// are no longer generated.
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC_DIR = path.join(ROOT, 'frontend', 'public');
@@ -651,7 +652,7 @@ write(path.join(PUBLIC_DIR, 'robots.txt'), [
   `Sitemap: ${SITE}/sitemap.xml`,
   ''
 ].join('\n'));
-const noticeResult = await generateNoticePages({ publicDir: PUBLIC_DIR });
+const noticeResult = { sitemapEntries: [] };
 write(path.join(PUBLIC_DIR, 'sitemap.xml'), sitemap(services, noticeResult.sitemapEntries));
 write(path.join(PUBLIC_DIR, 'services', 'index.html'), indexPage(services, 'en'));
 write(path.join(PUBLIC_DIR, 'hi', 'services', 'index.html'), indexPage(services, 'hi'));

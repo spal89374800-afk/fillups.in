@@ -1,0 +1,181 @@
+{
+  "updatedAt": "2026-12-19T18:14:33.475Z",
+  "count": 23,
+  "entries": [
+    {
+      "itemId": "ac-nta-csir-ugc-net-dec-2026",
+      "url": "https://csirnet.nta.nic.in/joint-csir-ugc-net-december-2026-admit-card-released/",
+      "kind": "notice_page",
+      "verifiedAt": "2026-12-19T18:12:10.530Z",
+      "httpCode": 200
+    },
+    {
+      "itemId": "ac-ugc-net-dec-2026",
+      "url": "https://ugcnet.nta.nic.in/information-bulletin/",
+      "kind": "notice_page",
+      "verifiedAt": "2026-12-19T18:12:09.909Z",
+      "httpCode": 200
+    },
+    {
+      "itemId": "ac-rajasthan-rpsc-apo-rssb-2026",
+      "url": "https://rpsc.rajasthan.gov.in/notifications",
+      "kind": "notice_page",
+      "verifiedAt": "2026-12-19T18:12:11.811Z",
+      "httpCode": 200
+    },
+    {
+      "itemId": "perm-up-police-si-asi-2026",
+      "url": "https://uppbpb.gov.in/Home/DirectRecruitment",
+      "kind": "notice_page",
+      "verifiedAt": "2026-12-19T18:12:13.555Z",
+      "httpCode": 200
+    },
+    {
+      "itemId": "perm-rrc-er-apprentice-2026",
+      "url": "https://rrcer.org/Notification%20of%20Act%20Apprentices%202026-27_Final.pdf",
+      "kind": "direct_pdf",
+      "verifiedAt": "2026-12-19T18:12:13.679Z",
+      "matchReason": "Matched job keywords: eastern, railway, act, apprentice",
+      "pdfFields": {
+        "advertisementNo": "RRC/ER/Act"
+      }
+    },
+    {
+      "itemId": "perm-barc-oces-dgfs-2027",
+      "url": "https://www.barc.gov.in/careers/barc_ts_OCES_DGFS_brochure.pdf",
+      "kind": "direct_pdf",
+      "verifiedAt": "2026-12-19T18:12:19.103Z",
+      "matchReason": "Matched job keywords: scientific, officer, gazetted, oces",
+      "pdfFields": {}
+    },
+    {
+      "itemId": "perm-keralapsc-gazette-2027",
+      "url": "https://www.keralapsc.gov.in/important-orders-circulars",
+      "kind": "notice_page",
+      "verifiedAt": "2026-12-19T18:12:21.517Z",
+      "httpCode": 200
+    },
+    {
+      "itemId": "perm-up-police-constable-2954-2027",
+      "url": "https://uppbpb.gov.in/Home/DirectRecruitment",
+      "kind": "notice_page",
+      "verifiedAt": "2026-12-19T18:12:21.006Z",
+      "httpCode": 200
+    },
+    {
+      "itemId": "perm-uksssc-graduate-293-2026",
+      "url": "https://sssc.uk.gov.in/recruitment-notification/",
+      "kind": "notice_page",
+      "verifiedAt": "2026-12-19T18:12:35.448Z",
+      "httpCode": 200
+    },
+    {
+      "itemId": "perm-up-police-si-civil-1668-2026",
+      "url": "https://uppbpb.gov.in/Home/DirectRecruitment",
+      "kind": "notice_page",
+      "verifiedAt": "2026-12-19T18:12:34.849Z",
+      "httpCode": 200
+    },
+    {
+      "itemId": "perm-csir-delhi-29-2026",
+      "url": "https://www.csir.res.in/hi/news-bulletin",
+      "kind": "notice_page",
+      "verifiedAt": "2026-12-19T18:12:38.770Z",
+      "httpCode": 200
+    },
+    {
+      "itemId": "perm-mpsc-group-c-16700-maharashtra-2026",
+      "url": "https://mpsc.gov.in/notifications",
+      "kind": "notice_page",
+      "verifiedAt": "2026-12-19T18:12:42.652Z",
+      "httpCode": 200
+    },
+    {
+      "itemId": "ac-cbse-ctet-dec-2026",
+      "url": "https://ctet.nic.in/information-bulletin/",
+      "kind": "notice_page",
+      "verifiedAt": "2026-12-19T18:12:44.731Z",
+      "httpCode": 200
+    },
+    {
+      "itemId": "ac-mh-gj-mp-state-psc-2026",
+      "url": "https://mpsc.gov.in/notifications",
+      "kind": "notice_page",
+      "verifiedAt": "2026-12-19T18:12:51.971Z",
+      "httpCode": 200
+    },
+    {
+      "itemId": "sac-maharashtra-nhm-zp-arogya-2026",
+      "url": "https://nhm.maharashtra.gov.in/notice-category/%e0%a4%ad%e0%a4%b0%e0%a4%a4%e0%a5%80/",
+      "kind": "notice_page",
+      "verifiedAt": "2026-12-19T18:13:07.080Z",
+      "httpCode": 200
+    },
+    {
+      "itemId": "sac-south-kerala-tg-ap-tn-nhm-2026",
+      "url": "https://arogyakeralam.gov.in/2020/03/25/guidelines-circulars/",
+      "kind": "notice_page",
+      "verifiedAt": "2026-12-19T18:13:18.630Z",
+      "httpCode": 200
+    },
+    {
+      "itemId": "sac-hospitals-trust-tmc-jipmer-medanta-2026",
+      "url": "https://tmc.gov.in/postmaster/Results",
+      "kind": "notice_page",
+      "verifiedAt": "2026-12-19T18:13:22.286Z",
+      "httpCode": 200
+    },
+    {
+      "itemId": "ac-dsssb-delhi-govt-exams-2026",
+      "url": "https://dsssb.delhi.gov.in/dsssb/public-notice-wrt-transgender-persons-are-eligible-apply-posts-advertised-vide-advertisement",
+      "kind": "notice_page",
+      "verifiedAt": "2026-12-19T18:13:23.602Z",
+      "httpCode": 200
+    },
+    {
+      "itemId": "samvida-aiims-gorakhpur-287",
+      "url": "https://aiimsgorakhpur.edu.in/recruitment-advertisement-extramural-project-staff-purely-temporary-basis/",
+      "kind": "notice_page",
+      "verifiedAt": "2026-12-19T18:13:28.776Z",
+      "httpCode": 200
+    },
+    {
+      "itemId": "samvida-kgmu-lucknow-2026",
+      "url": "https://www.kgmu.org/upload_file/exam_notice/non-pgjr.pdf",
+      "kind": "direct_pdf",
+      "verifiedAt": "2026-12-19T18:13:42.964Z",
+      "matchReason": "Matched job keywords: hospital, senior, junior, resident",
+      "pdfFields": {
+        "advertisementNo": "MCI.18(1)/2010-"
+      }
+    },
+    {
+      "itemId": "samvida-gail-medical-2026",
+      "url": "https://www.gailonline.com/careers/currentOpnning/APPLICATION-FORM-08-12-2026.pdf",
+      "kind": "direct_pdf",
+      "verifiedAt": "2026-12-19T18:13:47.723Z",
+      "matchReason": "Matched advertisement number 2/2026",
+      "pdfFields": {
+        "advertisementNo": "GAIL/VIJP/MED/CONSUL/2/2026"
+      }
+    },
+    {
+      "itemId": "samvida-ccl-coal-apprentice-2026",
+      "url": "https://www.centralcoalfields.in/notifications",
+      "kind": "notice_page",
+      "verifiedAt": "2026-12-19T18:13:49.666Z",
+      "httpCode": 202
+    },
+    {
+      "itemId": "samvida-grse-kolkata-2026",
+      "url": "https://grse.in/career/PDFs/Detailed_Advt_Apprentice.pdf",
+      "kind": "direct_pdf",
+      "verifiedAt": "2026-12-19T18:13:49.853Z",
+      "matchReason": "Matched job keywords: defence, trade, diploma, graduate",
+      "pdfFields": {
+        "lastDate": "2026-12-26",
+        "advertisementNo": "APP"
+      }
+    }
+  ]
+}

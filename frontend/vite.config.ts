@@ -19,6 +19,7 @@ export default defineConfig(() => {
       // `frontend/dist/` for static hosts configured with that publish path.
       outDir: path.resolve(rootDir, '..', 'dist'),
       emptyOutDir: true,
+      sourcemap: true,
       rollupOptions: {
         output: {
           manualChunks(id) {

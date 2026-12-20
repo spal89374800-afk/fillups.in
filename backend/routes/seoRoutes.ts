@@ -8,19 +8,11 @@ import {
   listPublicServices
 } from '../services/publicCatalogService.ts';
 import {
-  renderExpiredGovernmentNoticeHtml,
-  renderGovernmentNoticePageHtml,
-  renderGovernmentNoticesIndexHtml,
   renderServiceNotFoundHtml,
   renderServicePageHtml,
   renderServicesIndexHtml
 } from '../services/seoPageRenderer.ts';
 import { getToolReviewSummary } from '../services/toolReviewService.ts';
-import {
-  getGovernmentNoticeBySlug,
-  listGovernmentNotices
-} from '../services/governmentNoticeService.ts';
-import { isMongoConnected } from '../config/db.ts';
 
 type Lang = 'en' | 'hi';
 
@@ -141,22 +133,10 @@ export function createSeoRouter(options: { distPath: string; isProduction: boole
         `${siteUrl}/hi/services/${service.slug}`
       ].map(url => ({ url, lastmod }));
     });
-    let noticeUrls: Array<{ url: string; lastmod: string }> = [];
-    if (isMongoConnected()) {
-      try {
-        const { notices } = await listGovernmentNotices({ limit: 1000 });
-        noticeUrls = notices.map(notice => ({
-          url: `${siteUrl}/updates/${encodeURIComponent(notice.slug)}`,
-          lastmod: notice.updatedAt || notice.publishedAt || now
-        }));
-      } catch (error) {
-        console.error('[SEO] Government notice sitemap lookup failed:', error);
-      }
-    }
+    // Legacy /updates notice pages are gone, so they are no longer sitemapped.
     const urls = [
       ...staticUrls.map(url => ({ url, lastmod: now })),
-      ...serviceUrls,
-      ...noticeUrls
+      ...serviceUrls
     ];
     const body = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -171,77 +151,11 @@ ${urls.map(item => `  <url>
     res.send(body);
   });
 
-  router.get(['/updates', '/en/updates'], async (_req, res, next) => {
-    if (!options.isProduction) return next();
-    const baseHtml = readBaseHtml();
-    if (!baseHtml) return next();
-    if (!isMongoConnected()) {
-      return res.status(503).type('text').setHeader('cache-control', 'no-store').send('Government updates are temporarily unavailable.');
-    }
-    try {
-      const { notices, states } = await listGovernmentNotices({ limit: 1000 });
-      const html = renderGovernmentNoticesIndexHtml(baseHtml, notices, states, siteUrl);
-      res.status(200).type('html').setHeader('cache-control', 'public, max-age=60, s-maxage=120');
-      res.send(html);
-    } catch (error) {
-      console.error('[SEO] Government notice index render failed:', error);
-      res.status(500).type('text').setHeader('cache-control', 'no-store').send('Could not load government updates.');
-    }
-  });
-
-  router.get(['/updates/:slug', '/en/updates/:slug'], async (req, res, next) => {
-    if (!options.isProduction) return next();
-    const baseHtml = readBaseHtml();
-    if (!baseHtml) return next();
-    if (!isMongoConnected()) {
-      return res.status(503).type('text').setHeader('cache-control', 'no-store').send('Government updates are temporarily unavailable.');
-    }
-    try {
-      const slug = normalizeSlugParam(req.params.slug);
-      const result = await getGovernmentNoticeBySlug(slug);
-      if (result.expired) {
-        res.status(410).type('html').setHeader('cache-control', 'no-store');
-        return res.send(renderExpiredGovernmentNoticeHtml(baseHtml, siteUrl));
-      }
-      if (!result.notice) {
-        return res.status(404).type('text').setHeader('cache-control', 'no-store')
-          .send('Government notice not found.');
-      }
-      res.status(200).type('html').setHeader('cache-control', 'no-store');
-      res.send(renderGovernmentNoticePageHtml(baseHtml, result.notice, siteUrl));
-    } catch (error) {
-      console.error('[SEO] Government notice detail render failed:', error);
-      res.status(500).type('text').setHeader('cache-control', 'no-store').send('Could not load this government notice.');
-    }
-  });
-
-  // A notice page is deleted from the static output once its deadline passes.
-  // Without this route the old URL would fall through to the SPA shell. Serve
-  // the same honest "expired" page (with noindex) instead, so old Google and
-  // WhatsApp links keep working and never show a bare 404.
-  router.get(
-    ['/jobs/:category/:state/:slug', '/en/jobs/:category/:state/:slug'],
-    async (req, res, next) => {
-      if (!options.isProduction) return next();
-      const category = normalizeSlugParam(req.params.category);
-      const state = normalizeSlugParam(req.params.state);
-      const slug = normalizeSlugParam(req.params.slug);
-      const staticFile = path.join(options.distPath, 'jobs', category, state, slug, 'index.html');
-      if (fs.existsSync(staticFile)) return next();
-      if (!isMongoConnected()) return next();
-      const baseHtml = readBaseHtml();
-      if (!baseHtml) return next();
-      try {
-        const result = await getGovernmentNoticeBySlug(slug);
-        if (!result.expired) return next();
-        res.status(410).type('html').setHeader('cache-control', 'no-store');
-        return res.send(renderExpiredGovernmentNoticeHtml(baseHtml, siteUrl));
-      } catch (error) {
-        console.error('[SEO] Expired notice render failed:', error);
-        return next();
-      }
-    }
-  );
+  // The old embedded GovernmentNotices inner site was deleted. These URLs now
+  // fall through to the SPA shell, which boots the downloaded fillupo.in jobs
+  // & yojana portal instead of rendering legacy notice HTML.
+  router.get(['/updates', '/en/updates', '/updates/:slug', '/en/updates/:slug'], (_req, _res, next) => next());
+  router.get(['/jobs/:category/:state/:slug', '/en/jobs/:category/:state/:slug'], (_req, _res, next) => next());
 
   const handleHtml = (
     req: Request,

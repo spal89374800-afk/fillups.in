@@ -1,0 +1,43 @@
+import { StateEntry } from '../types';
+
+export const INDIA_STATES_AND_UTS: StateEntry[] = [
+  { name: 'All India (Central)', nameHi: 'अखिल भारतीय (केंद्रीय)', slug: 'all-india', type: 'central', officialPortal: 'https://www.myscheme.gov.in' },
+  // 28 States
+  { name: 'Andhra Pradesh', nameHi: 'आंध्र प्रदेश', slug: 'andhra-pradesh', type: 'state', officialPortal: 'https://www.ap.gov.in' },
+  { name: 'Arunachal Pradesh', nameHi: 'अरुणाचल प्रदेश', slug: 'arunachal-pradesh', type: 'state', officialPortal: 'https://arunachalpradesh.gov.in' },
+  { name: 'Assam', nameHi: 'असम', slug: 'assam', type: 'state', officialPortal: 'https://assam.gov.in' },
+  { name: 'Bihar', nameHi: 'बिहार', slug: 'bihar', type: 'state', officialPortal: 'https://state.bihar.gov.in' },
+  { name: 'Chhattisgarh', nameHi: 'छत्तीसगढ़', slug: 'chhattisgarh', type: 'state', officialPortal: 'https://cgstate.gov.in' },
+  { name: 'Goa', nameHi: 'गोवा', slug: 'goa', type: 'state', officialPortal: 'https://www.goa.gov.in' },
+  { name: 'Gujarat', nameHi: 'गुजरात', slug: 'gujarat', type: 'state', officialPortal: 'https://gujaratindia.gov.in' },
+  { name: 'Haryana', nameHi: 'हरियाणा', slug: 'haryana', type: 'state', officialPortal: 'https://haryana.gov.in' },
+  { name: 'Himachal Pradesh', nameHi: 'हिमाचल प्रदेश', slug: 'himachal-pradesh', type: 'state', officialPortal: 'https://himachal.nic.in' },
+  { name: 'Jharkhand', nameHi: 'झारखंड', slug: 'jharkhand', type: 'state', officialPortal: 'https://www.jharkhand.gov.in' },
+  { name: 'Karnataka', nameHi: 'कर्नाटक', slug: 'karnataka', type: 'state', officialPortal: 'https://karnataka.gov.in' },
+  { name: 'Kerala', nameHi: 'केरल', slug: 'kerala', type: 'state', officialPortal: 'https://kerala.gov.in' },
+  { name: 'Madhya Pradesh', nameHi: 'मध्य प्रदेश', slug: 'madhya-pradesh', type: 'state', officialPortal: 'https://mp.gov.in' },
+  { name: 'Maharashtra', nameHi: 'महाराष्ट्र', slug: 'maharashtra', type: 'state', officialPortal: 'https://www.maharashtra.gov.in' },
+  { name: 'Manipur', nameHi: 'मणिपुर', slug: 'manipur', type: 'state', officialPortal: 'https://manipur.gov.in' },
+  { name: 'Meghalaya', nameHi: 'मेघालय', slug: 'meghalaya', type: 'state', officialPortal: 'https://meghalaya.gov.in' },
+  { name: 'Mizoram', nameHi: 'मिजोरम', slug: 'mizoram', type: 'state', officialPortal: 'https://mizoram.gov.in' },
+  { name: 'Nagaland', nameHi: 'नागालैंड', slug: 'nagaland', type: 'state', officialPortal: 'https://nagaland.gov.in' },
+  { name: 'Odisha', nameHi: 'ओडिशा', slug: 'odisha', type: 'state', officialPortal: 'https://odisha.gov.in' },
+  { name: 'Punjab', nameHi: 'पंजाब', slug: 'punjab', type: 'state', officialPortal: 'https://punjab.gov.in' },
+  { name: 'Rajasthan', nameHi: 'राजस्थान', slug: 'rajasthan', type: 'state', officialPortal: 'https://rajasthan.gov.in' },
+  { name: 'Sikkim', nameHi: 'सिक्किम', slug: 'sikkim', type: 'state', officialPortal: 'https://sikkim.gov.in' },
+  { name: 'Tamil Nadu', nameHi: 'तमिलनाडु', slug: 'tamil-nadu', type: 'state', officialPortal: 'https://www.tn.gov.in' },
+  { name: 'Telangana', nameHi: 'तेलंगाना', slug: 'telangana', type: 'state', officialPortal: 'https://www.telangana.gov.in' },
+  { name: 'Tripura', nameHi: 'त्रिपुरा', slug: 'tripura', type: 'state', officialPortal: 'https://tripura.gov.in' },
+  { name: 'Uttar Pradesh', nameHi: 'उत्तर प्रदेश', slug: 'uttar-pradesh', type: 'state', officialPortal: 'https://up.gov.in' },
+  { name: 'Uttarakhand', nameHi: 'उत्तराखंड', slug: 'uttarakhand', type: 'state', officialPortal: 'https://uk.gov.in' },
+  { name: 'West Bengal', nameHi: 'पश्चिम बंगाल', slug: 'west-bengal', type: 'state', officialPortal: 'https://wb.gov.in' },
+  // 8 Union Territories
+  { name: 'Andaman & Nicobar', nameHi: 'अंडमान और निकोबार', slug: 'andaman-nicobar', type: 'ut', officialPortal: 'https://www.andaman.gov.in' },
+  { name: 'Chandigarh', nameHi: 'चंडीगढ़', slug: 'chandigarh', type: 'ut', officialPortal: 'https://chandigarh.gov.in' },
+  { name: 'Dadra & Nagar Haveli and Daman & Diu', nameHi: 'दादरा और नगर हवेली', slug: 'dnh-dd', type: 'ut', officialPortal: 'https://dnh.gov.in' },
+  { name: 'Delhi (NCT)', nameHi: 'दिल्ली', slug: 'delhi', type: 'ut', officialPortal: 'https://delhi.gov.in' },
+  { name: 'Jammu & Kashmir', nameHi: 'जम्मू और कश्मीर', slug: 'jammu-kashmir', type: 'ut', officialPortal: 'https://jk.gov.in' },
+  { name: 'Ladakh', nameHi: 'लद्दाख', slug: 'ladakh', type: 'ut', officialPortal: 'https://ladakh.nic.in' },
+  { name: 'Lakshadweep', nameHi: 'लक्षद्वीप', slug: 'lakshadweep', type: 'ut', officialPortal: 'https://lakshadweep.gov.in' },
+  { name: 'Puducherry', nameHi: 'पुडुचेरी', slug: 'puducherry', type: 'ut', officialPortal: 'https://www.py.gov.in' }
+];

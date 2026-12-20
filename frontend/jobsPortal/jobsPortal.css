@@ -1,0 +1,278 @@
+/* Tailwind + the dark variant are already imported by frontend/index.css.
+   This file only adds the jobs portal fonts, animations and helpers. */
+
+@layer base {
+  body {
+    font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+
+  .font-mono-num {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Smooth scrollbar hiding for horizontal state/category rails */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Fillupo Flying & Landing Mascot Animations (Upright & Smooth) */
+@keyframes mascot-fly {
+  0%, 100% {
+    transform: translateY(-4px);
+  }
+  50% {
+    transform: translateY(-16px);
+  }
+}
+
+@keyframes mascot-fly-xs {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes mascot-ring-dash-fast {
+  0% {
+    stroke-dashoffset: 360;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes mascot-ring-dash-fast-rev {
+  0% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: 360;
+  }
+}
+
+@keyframes mascot-rings-fade-out {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes mascot-mini-ring {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes mascot-wind-glide {
+  0% {
+    stroke-dashoffset: 360;
+    opacity: 0.72;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.72;
+  }
+}
+
+@keyframes mascot-wind-breathe {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+    opacity: 0.82;
+  }
+  50% {
+    transform: translateY(-3px) scale(1.025);
+    opacity: 1;
+  }
+}
+
+@keyframes mascot-shadow-fly {
+  0%, 100% {
+    transform: scaleX(0.95) scaleY(0.95);
+    opacity: 0.34;
+  }
+  50% {
+    transform: scaleX(0.72) scaleY(0.84);
+    opacity: 0.2;
+  }
+}
+
+@keyframes mascot-land {
+  0% {
+    transform: translateY(-14px);
+  }
+  65% {
+    transform: translateY(2px);
+  }
+  85% {
+    transform: translateY(-2px);
+  }
+  100% {
+    transform: translateY(0px);
+  }
+}
+
+@keyframes mascot-shadow-land {
+  0% {
+    transform: scaleX(0.68);
+    opacity: 0.18;
+  }
+  65% {
+    transform: scaleX(1.05);
+    opacity: 0.42;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0.36;
+  }
+}
+
+.animate-mascot-fly {
+  animation: mascot-fly 2.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-mascot-fly-xs {
+  animation: mascot-fly-xs 1.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-mascot-ring-dash {
+  animation: mascot-wind-glide 1.8s ease-in-out infinite;
+  will-change: stroke-dashoffset, opacity;
+}
+
+.animate-mascot-ring-dash-slow {
+  animation: mascot-wind-glide 2.3s ease-in-out infinite;
+  will-change: stroke-dashoffset, opacity;
+}
+
+.animate-mascot-ring-dash-accent {
+  animation: mascot-wind-glide 2.0s ease-in-out infinite;
+  will-change: stroke-dashoffset, opacity;
+}
+
+.animate-mascot-wind-breathe {
+  animation: mascot-wind-breathe 2.4s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-mascot-rings-stop {
+  animation: mascot-rings-fade-out 0.55s ease-out forwards;
+  will-change: transform, opacity;
+}
+
+.animate-mascot-mini-ring {
+  animation: mascot-wind-breathe 2.0s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-mascot-shadow-fly {
+  animation: mascot-shadow-fly 2.6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-mascot-land {
+  animation: mascot-land 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform;
+}
+
+.animate-mascot-shadow-land {
+  animation: mascot-shadow-land 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes wish-mascot-bob {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-7px) scale(1.02);
+  }
+}
+
+@keyframes wish-sparkle {
+  0%, 100% {
+    transform: translateY(0px) scale(0.85);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translateY(-6px) scale(1.15);
+    opacity: 1;
+  }
+}
+
+.animate-wish-bob {
+  animation: wish-mascot-bob 2.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-wish-sparkle {
+  animation: wish-sparkle 2s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+/* --- 3D Interactive Enhancements --- */
+.group.card-3d-lift {
+  transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.28s ease;
+  will-change: transform, box-shadow;
+}
+
+.group.card-3d-lift:hover {
+  transform: translateY(-5px) scale(1.008);
+  box-shadow: 0 20px 35px -10px rgba(14, 116, 144, 0.22), 0 8px 16px -6px rgba(0, 0, 0, 0.1);
+}
+
+@keyframes mascot-3d-float {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(1.5deg);
+  }
+}
+
+.animate-mascot-3d-float {
+  animation: mascot-3d-float 3.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes modal-3d-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.88) translateY(16px);
+  }
+  70% {
+    transform: scale(1.01) translateY(-2px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-modal-3d-pop {
+  animation: modal-3d-pop 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}

@@ -14,6 +14,7 @@ import {
 } from '../../shared/noticeFacts.mjs';
 import { canonicalState, stateVariants } from '../../shared/states.mjs';
 import { resolveNoticeLinks, isDirectPdfUrl as isDirectPdfLink } from '../../shared/noticeLinks.mjs';
+import { isBlockedNotice } from '../../shared/blockedNotices.mjs';
 
 export const GOVERNMENT_NOTICE_CATEGORIES = ['job', 'result', 'admit-card', 'exam', 'admission', 'scholarship'] as const;
 export type GovernmentNoticeCategory = typeof GOVERNMENT_NOTICE_CATEGORIES[number];
@@ -1081,7 +1082,9 @@ export async function listGovernmentNotices(options: {
       $or: [{ lastDate: { $exists: false } }, { lastDate: null }, { lastDate: { $gt: now } }]
     })
   ]);
-  let notices = results.map(publicNotice);
+  let notices = results
+    .map(publicNotice)
+    .filter(notice => !isBlockedNotice(notice));
   // Derived tag, so older records and newly synced records behave the same.
   if (options.samvida) notices = notices.filter(notice => notice.samvida);
   const states = Array.from(new Set(stateRows.map(value => canonicalState(String(value)))));
@@ -1098,6 +1101,7 @@ export async function getGovernmentNoticeBySlug(slug: string): Promise<{
   if (!isMongoConnected()) throw new Error('Government notices require a connected MongoDB database.');
   const record = await GovernmentNoticeModel.findOne({ slug }).lean();
   if (!record) return { expired: false };
+  if (isBlockedNotice(record)) return { expired: true };
   const isExpired = record.status === 'expired' ||
     Boolean(record.lastDate && new Date(record.lastDate).getTime() <= Date.now());
   return isExpired ? { expired: true } : { notice: publicNotice(record), expired: false };

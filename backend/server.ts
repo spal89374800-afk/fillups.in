@@ -33,6 +33,26 @@ async function startServer() {
   } catch (e) {
     console.warn('[startup] hydrate failed', e);
   }
+
+  // Hydrate the fillupo.in jobs & yojana catalog from its bundled data store so
+  // vacancy / sarkari / result pages have data on the first request. Timeouts
+  // keep a slow Mongo connection from blocking the whole app from listening.
+  try {
+    const { initCatalogStore } = await import('./jobsPortal/catalogStore.ts');
+    const { hydrateSyncedItemsFromStore } = await import('./jobsPortal/verificationEngine.ts');
+    await Promise.race([
+      initCatalogStore(),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('catalog store init timeout')), 8000))
+    ]);
+    const jobsHydrated = await Promise.race([
+      hydrateSyncedItemsFromStore(),
+      new Promise<number>((_, reject) => setTimeout(() => reject(new Error('jobs hydrate timeout')), 8000))
+    ]);
+    console.log(`[startup] fillupo.in jobs portal hydrated ${jobsHydrated} items`);
+  } catch (e) {
+    console.warn('[startup] jobs portal hydrate failed', e);
+  }
+
   const app = createExpressApp();
 
   // The build is written to the repository root `dist/` and mirrored to

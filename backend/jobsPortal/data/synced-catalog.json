@@ -1,0 +1,82 @@
+[
+  {
+    "id": "auto-2026-advertisement-05-o",
+    "category": "yojna",
+    "sectorTheme": "welfare",
+    "title": {
+      "en": "Advertisement 05 of 2026",
+      "hi": "Advertisement 05 of 2026 (लाइव सत्यापित अपडेट)"
+    },
+    "organization": {
+      "en": "Goa Directorate of Health Services (DHS) & Goa PSC",
+      "hi": "गोवा स्वास्थ्य निदेशालय (DHS) व GPSC पोर्टल"
+    },
+    "state": "Goa",
+    "stateSlug": "goa",
+    "sector": "Official Verified Update",
+    "qualification": "Eligible Indian Citizens (See Official Notification)",
+    "deadlineType": "ongoing",
+    "startDate": "2026-12-14",
+    "examOrInterviewDate": "Check Official Notification for Exact Closing Date Schedule",
+    "noticeYear": 2026,
+    "description": {
+      "en": "Advertisement 05 of 2026. Official verified notification — review eligibility, required documents, and direct application links below.",
+      "hi": "Advertisement 05 of 2026। आधिकारिक अधिसूचना — पात्रता, आवश्यक दस्तावेज और सीधा आवेदन लिंक नीचे देखें।"
+    },
+    "benefits": {
+      "en": "Direct official registration portal access with verified schedule and fee details.",
+      "hi": "सीधे आधिकारिक पोर्टल पर आवेदन लिंक एवं शुल्क व तिथि विवरण।"
+    },
+    "eligibility": {
+      "en": [
+        "Verify complete scheme/recruitment eligibility rules directly in the official notification PDF."
+      ],
+      "hi": [
+        "योजना/भर्ती की पूर्ण पात्रता शर्तें आधिकारिक अधिसूचना पीडीएफ में देखें।"
+      ]
+    },
+    "documentsRequired": {
+      "en": [
+        "Aadhaar Card & Govt Photo ID Proof",
+        "Relevant Educational Marksheets & Certificates (as per notification)",
+        "Domicile, Caste / Income Certificate & Aadhaar-Seeded Bank Passbook"
+      ],
+      "hi": [
+        "आधार कार्ड एवं सरकारी फोटो पहचान पत्र",
+        "अधिसूचना अनुसार शैक्षिक अंकतालिका व प्रमाणपत्र",
+        "निवास, जाति/आय प्रमाणपत्र एवं डीबीटी बैंक पासबुक"
+      ]
+    },
+    "feeBreakdown": {
+      "general": "₹0 (Free Official Portal)",
+      "obc": "₹0 (Free Official Portal)",
+      "ews": "₹0 (Free Official Portal)",
+      "scSt": "₹0 (Free Official Portal)",
+      "femalePwbd": "₹0 (Free Official Portal)",
+      "paymentMode": "100% Free Official Govt Portal"
+    },
+    "applyUrl": "https://gpsc.goa.gov.in",
+    "otrUrl": "https://gpsc.goa.gov.in",
+    "officialUrl": "https://cbes.goa.gov.in",
+    "notificationPdfUrl": "https://cbes.goa.gov.in",
+    "slug": "live-advertisement-05-of-2026",
+    "fee": "Free (₹0)",
+    "imageUrl": "/src/assets/images/yojana_citizen_welfare_1797534301472.jpg",
+    "verification": {
+      "level1SourceDomain": "cbes.goa.gov.in",
+      "level2DateSanity": "passed",
+      "level3PortalReachable": "verified_live",
+      "level4YearSanityPass": true,
+      "verifiedAt": "20 Dec 2026, 8:36 pm IST",
+      "note": "Official government portal.",
+      "verifiedSources": [
+        "Government Of Goa | Official Portal",
+        "Live Govt Portal Verified (HTTP 200)"
+      ],
+      "corroborationCount": 2,
+      "autoDiscovered": true,
+      "securityTrack": "govt_4_level",
+      "zeroMiddlemanFeeCheck": "passed"
+    }
+  }
+]
