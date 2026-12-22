@@ -642,6 +642,12 @@ try {
 write(path.join(PUBLIC_DIR, 'robots.txt'), [
   'User-agent: *',
   'Allow: /',
+  // Public read-only catalog APIs are needed so Googlebot and agentic browsers
+  // can render the jobs/yojana portal and its service/review data.
+  'Allow: /api/items',
+  'Allow: /api/urgent',
+  'Allow: /api/public/',
+  'Allow: /api/tool-reviews',
   'Disallow: /api/',
   'Disallow: /login',
   'Disallow: /order/',

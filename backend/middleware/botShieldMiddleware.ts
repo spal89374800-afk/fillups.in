@@ -108,8 +108,12 @@ const CRAWLER_USER_AGENTS: RegExp[] = [
 // Google/Bing hit as SUSPICIOUS and the per-IP auto-block hides the site.
 const SEARCH_ENGINE_CRAWLERS: RegExp[] = [
   /googlebot/i, /google-inspectiontool/i, /adsbot-google/i,
+  /googleother/i, /google-extended/i,
   /bingbot/i, /bingpreview/i, /duckduckbot/i, /slurp/i,
-  /baiduspider/i, /yandex(?:bot|images)/i, /applebot/i, /petalbot/i
+  /baiduspider/i, /yandex(?:bot|images)/i, /applebot/i, /petalbot/i,
+  // AI / agentic browser fetchers that read public pages for search & answers.
+  /oai-searchbot/i, /chatgpt-user/i, /perplexity(?:bot|-user)/i,
+  /claude(?:bot|-user|-searchbot)/i, /applebot-extended/i, /meta-externalagent/i
 ];
 
 // App ke andar khula hua link (WhatsApp/Telegram etc.) legit hai — inhe mat roko.
@@ -418,15 +422,18 @@ export function botShieldMiddleware(req: Request, res: Response, next: NextFunct
   }
 
   // Search engines may read public pages (HTML, sitemap, robots) without being
-  // scored. API and everything else still goes through the normal shield.
+  // scored. Public read-only catalog APIs are also exempt: Googlebot and
+  // agentic browsers need /api/items, /api/urgent etc. to render portal content.
+  // Everything else (auth/orders/admin/mutations) still goes through the shield.
   const requestPath = req.path || req.url || '';
   const isPublicPage = !requestPath.startsWith('/api/') && requestPath !== '/api';
+  const isPublicCatalogApi = /^\/api\/(?:items(?:\/|$)|urgent(?:\/|$)|public\/|tool-reviews(?:\/|$))/.test(requestPath);
   const isReadOnly = req.method === 'GET' || req.method === 'HEAD';
   const userAgentHeader = readHeader(req, 'user-agent').trim();
   if (
-    isPublicPage &&
     isReadOnly &&
-    SEARCH_ENGINE_CRAWLERS.some(pattern => pattern.test(userAgentHeader))
+    ((isPublicPage && SEARCH_ENGINE_CRAWLERS.some(pattern => pattern.test(userAgentHeader))) ||
+      isPublicCatalogApi)
   ) {
     res.setHeader('X-Bot-Protection', 'allowed');
     res.setHeader('X-Bot-Score', '0');

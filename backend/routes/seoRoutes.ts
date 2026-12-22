@@ -103,11 +103,19 @@ export function createSeoRouter(options: { distPath: string; isProduction: boole
     res.type('text/plain').send([
       'User-agent: *',
       'Allow: /',
+      // Public read-only catalog APIs must be crawlable so Googlebot and
+      // agentic browsers can render the jobs/yojana portal content.
+      'Allow: /api/items',
+      'Allow: /api/urgent',
+      'Allow: /api/public/',
+      'Allow: /api/tool-reviews',
       'Disallow: /api/',
       'Disallow: /login',
       'Disallow: /order/',
       'Disallow: /admin',
       'Disallow: /dashboard',
+      'Disallow: /updates',
+      'Disallow: /jobs',
       '',
       `Sitemap: ${siteUrl}/sitemap.xml`,
       ''
