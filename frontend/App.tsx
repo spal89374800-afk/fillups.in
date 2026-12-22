@@ -21,6 +21,7 @@ import { fetchPublicServices } from './services/publicCatalogApi';
 import type { BlinkEngine } from './services/blinkLiveness';
 import { PORTAL_VIDEOS } from './portalVideos';
 import { getViewerKey, rotateSlice } from './services/operatorRotation';
+import { MascotWindSwirlsBack, MascotWindSwirlsFront } from './jobsPortal/src/components/MascotWindSwirls';
 // The downloaded fillupo.in jobs & yojana inner site has been removed.
 // Vacancy, sarkari, result and latest-update routes stay in this portal.
 
@@ -7057,6 +7058,114 @@ function AppShell() {
           </div>
 
           <div className="my-8">
+            {/* Prominent Red CSC Trust Banner (same as portal) */}
+            <div className="mb-4 rounded-2xl bg-gradient-to-r from-red-800 via-rose-700 to-red-900 border border-amber-400/60 ring-1 ring-inset ring-white/10 p-3.5 sm:p-5 text-white shadow-[0_12px_32px_rgba(127,29,29,0.35)] relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-3 sm:gap-4">
+              <div className="absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-amber-300/80 to-transparent pointer-events-none" />
+
+              <div className="flex items-center gap-3 shrink-0 z-10">
+                <div className="relative shrink-0">
+                  <div className="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-amber-200 via-yellow-400 to-amber-600 p-[2.5px] shadow-[0_6px_20px_rgba(251,191,36,0.45)] animate-mascot-3d-float">
+                    <div className="relative w-full h-full rounded-[13px] bg-gradient-to-b from-[#10203f] to-[#071022] flex items-center justify-center overflow-hidden">
+                      <MascotWindSwirlsBack />
+                      <img
+                        src="/assets/fillupo-3d-mascot.png"
+                        alt="Fillupo Verified Mascot"
+                        className="w-10 h-10 sm:w-11 sm:h-11 object-contain select-none relative z-10 drop-shadow-[0_3px_8px_rgba(0,0,0,0.5)]"
+                        draggable={false}
+                      />
+                      <MascotWindSwirlsFront />
+                    </div>
+                  </div>
+                  <span
+                    className="absolute -bottom-1.5 -right-1.5 w-6 h-6 flex items-center justify-center drop-shadow-[0_2px_6px_rgba(0,0,0,0.5)]"
+                    aria-label="Golden Verified Badge"
+                    title="Verified"
+                  >
+                    <svg viewBox="0 0 24 24" className="w-6 h-6" aria-hidden="true">
+                      <defs>
+                        <linearGradient id="fillupo-gold-seal-home" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stopColor="#fef08a" />
+                          <stop offset="45%" stopColor="#facc15" />
+                          <stop offset="100%" stopColor="#b45309" />
+                        </linearGradient>
+                      </defs>
+                      <path
+                        d="M12 1.6l2.42 1.78 3-.1 1.02 2.83 2.5 1.67-.84 2.88.84 2.88-2.5 1.67-1.02 2.83-3-.1L12 22.4l-2.42-1.78-3 .1-1.02-2.83-2.5-1.67.84-2.88-.84-2.88 2.5-1.67 1.02-2.83 3 .1L12 1.6z"
+                        fill="url(#fillupo-gold-seal-home)"
+                        stroke="#78350f"
+                        strokeWidth="0.9"
+                      />
+                      <path
+                        d="M8.5 12.3l2.35 2.35 4.7-4.8"
+                        fill="none"
+                        stroke="#451a03"
+                        strokeWidth="2.3"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </span>
+                </div>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="font-extrabold text-sm sm:text-base tracking-wide text-white">FILLUPO.IN</span>
+                    <span className="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-amber-400 text-slate-950 uppercase tracking-wide">
+                      100% Safe
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-rose-100/95 font-medium">
+                    {t('Authorized CSC & Jan Seva Network', 'सत्यापित CSC और जन सेवा नेटवर्क')}
+                  </p>
+                </div>
+              </div>
+
+              <div className="text-center md:text-left space-y-1 z-10 flex-1 px-1 sm:px-2">
+                <h4 className="text-[11px] sm:text-xs font-bold text-amber-200 uppercase tracking-wider">
+                  {t('Verified Jan Seva Help — Error-Free Form Filling', 'सत्यापित जन सेवा सहायता — बिना त्रुटि फॉर्म भरवाएं')}
+                </h4>
+                <p className="text-sm sm:text-base font-extrabold text-white leading-snug">
+                  {t('Need help with any form? Message us directly on Telegram!', 'किसी भी फॉर्म में मदद चाहिए? सीधे Telegram पर मैसेज करें!')}
+                </p>
+                <div className="flex flex-wrap items-center justify-center md:justify-start gap-x-3.5 gap-y-1 text-[11px] font-medium text-rose-100 pt-0.5">
+                  <span className="inline-flex items-center gap-1">
+                    <svg viewBox="0 0 16 16" className="w-3.5 h-3.5 text-amber-300 shrink-0" fill="none" aria-hidden="true">
+                      <path d="M3.5 8.3l2.8 2.8 6.2-6.2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                    {t('Live Preview', 'लाइव प्रीव्यू')}
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <svg viewBox="0 0 16 16" className="w-3.5 h-3.5 text-amber-300 shrink-0" fill="none" aria-hidden="true">
+                      <path d="M3.5 8.3l2.8 2.8 6.2-6.2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                    {t('100% Safe Documents', '100% सुरक्षित दस्तावेज़')}
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <svg viewBox="0 0 16 16" className="w-3.5 h-3.5 text-amber-300 shrink-0" fill="none" aria-hidden="true">
+                      <path d="M3.5 8.3l2.8 2.8 6.2-6.2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                    {t('Official PDF Receipt', 'आधिकारिक PDF रसीद')}
+                  </span>
+                </div>
+              </div>
+
+              <div className="shrink-0 z-10 w-full md:w-auto">
+                <a
+                  href="https://t.me/fillupo_india_bot"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full md:w-auto justify-center px-5 py-2.5 rounded-xl bg-gradient-to-b from-amber-300 to-amber-400 hover:from-amber-200 hover:to-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm shadow-[0_6px_18px_rgba(251,191,36,0.35)] border border-amber-200/70 transition-all hover:scale-[1.03] active:scale-[0.98] inline-flex items-center gap-2 whitespace-nowrap"
+                >
+                  <svg viewBox="0 0 24 24" className="w-4 h-4 shrink-0 fill-current" aria-hidden="true">
+                    <path d="M21.94 4.66a1.5 1.5 0 0 0-2.06-1.35L3.1 10.02a1.25 1.25 0 0 0 .08 2.35l4.23 1.4 1.62 5.05a1 1 0 0 0 1.64.44l2.46-2.25 4.38 3.22a1.4 1.4 0 0 0 2.2-.84l2.22-14.2a1.5 1.5 0 0 0 .01-.53ZM9.36 13.68l8.18-5.05-6.43 6.2-.25 2.55-1.5-3.7Z" />
+                  </svg>
+                  <span>{t('Message on Telegram', 'Telegram पर मैसेज करें')}</span>
+                </a>
+              </div>
+
+              <div className="absolute -left-10 -top-10 w-36 h-36 bg-amber-300/15 rounded-full blur-2xl pointer-events-none" />
+              <div className="absolute -right-12 -bottom-12 w-44 h-44 bg-black/25 rounded-full blur-2xl pointer-events-none" />
+            </div>
+
             <div className="rounded-3xl border border-cyan-400/20 bg-slate-900/40 p-4 sm:p-6">
               <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
                 <div>
