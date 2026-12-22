@@ -7056,6 +7056,86 @@ function AppShell() {
             </div>
           </div>
 
+          <div className="my-8">
+            <div className="rounded-3xl border border-cyan-400/20 bg-slate-900/40 p-4 sm:p-6">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                  <p className="text-[11px] font-black uppercase tracking-[0.18em] text-cyan-300">
+                    {t('Government Updates', 'सरकारी अपडेट')}
+                  </p>
+                  <h2 className="mt-1 text-xl font-black text-white sm:text-2xl">
+                    {t('Government Jobs, Result & Admit Card', 'सरकारी नौकरी, रिजल्ट और एडमिट कार्ड')}
+                  </h2>
+                  <p className="mt-2 text-sm text-slate-400">
+                    {t(
+                      'Vacancy, result, admit card, exam, admission and scholarship — click a card to open details.',
+                      'वैकेंसी, रिजल्ट, एडमिट कार्ड, परीक्षा, प्रवेश और छात्रवृत्ति — विवरण खोलने के लिए कार्ड पर क्लिक करें।'
+                    )}
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                {[
+                  {
+                    title: t('Vacancy / Sarkari Naukri', 'वैकेंसी / सरकारी नौकरी'),
+                    blurb: t('Latest government job openings', 'सरकारी नौकरी की नई भर्तियाँ'),
+                    href: '/permanent-jobs',
+                    badge: t('Vacancy', 'वैकेंसी'),
+                  },
+                  {
+                    title: t('Sarkari Result', 'सरकारी रिजल्ट'),
+                    blurb: t('Latest government exam results', 'सरकारी परीक्षाओं के नए रिजल्ट'),
+                    href: '/results',
+                    badge: t('Result', 'रिजल्ट'),
+                  },
+                  {
+                    title: t('Admit Card', 'एडमिट कार्ड'),
+                    blurb: t('Download exam admit cards', 'परीक्षा के एडमिट कार्ड डाउनलोड करें'),
+                    href: '/admit-card',
+                    badge: t('Admit Card', 'एडमिट कार्ड'),
+                  },
+                  {
+                    title: t('Exam / Syllabus', 'परीक्षा / सिलेबस'),
+                    blurb: t('Exam notifications and syllabus', 'परीक्षा की सूचनाएँ और सिलेबस'),
+                    href: '/syllabus',
+                    badge: t('Exam', 'परीक्षा'),
+                  },
+                  {
+                    title: t('Admission', 'एडमिशन'),
+                    blurb: t('Admission notifications', 'एडमिशन की सूचनाएँ'),
+                    href: '/admission',
+                    badge: t('Admission', 'एडमिशन'),
+                  },
+                  {
+                    title: t('Scholarship', 'स्कॉलरशिप'),
+                    blurb: t('Scholarship and fellowship updates', 'स्कॉलरशिप और फेलोशिप की नई जानकारी'),
+                    href: '/scholarships',
+                    badge: t('Scholarship', 'स्कॉलरशिप'),
+                  },
+                ].map((card) => (
+                  <a
+                    key={card.href}
+                    href={card.href}
+                    className="group rounded-2xl border border-white/10 bg-slate-950/50 p-4 text-left transition hover:border-cyan-400/40 hover:bg-slate-900/80"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <span className="inline-flex rounded-full border border-cyan-400/20 bg-cyan-500/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-cyan-200">
+                        {card.badge}
+                      </span>
+                      <span className="text-slate-500 transition group-hover:text-cyan-300">→</span>
+                    </div>
+                    <h3 className="mt-3 text-base font-bold text-white">{card.title}</h3>
+                    <p className="mt-1 text-sm text-slate-400">{card.blurb}</p>
+                    <p className="mt-4 text-xs font-semibold text-cyan-300">
+                      {t('Open updates', 'अपडेट खोलें')}
+                    </p>
+                  </a>
+                ))}
+              </div>
+            </div>
+          </div>
+
           <div className="landing-section-heading">
             <h2>{t('Why Join', 'क्यों जुड़ें')}</h2>
           </div>

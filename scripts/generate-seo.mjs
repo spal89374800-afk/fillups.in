@@ -590,7 +590,7 @@ function indexPage(services, lang) {
   });
 }
 
-function sitemap(services, noticeEntries = []) {
+function sitemap(services) {
   const urls = [
     `${SITE}/`,
     `${SITE}/services`,
@@ -602,8 +602,7 @@ function sitemap(services, noticeEntries = []) {
     ...services.flatMap(s => [
       `${SITE}/services/${s.slug}`,
       `${SITE}/hi/services/${s.slug}`
-    ]),
-    ...noticeEntries.map(entry => entry.url)
+    ])
   ];
   const seen = new Set();
   const uniqueUrls = urls.filter(url => {
@@ -652,8 +651,7 @@ write(path.join(PUBLIC_DIR, 'robots.txt'), [
   `Sitemap: ${SITE}/sitemap.xml`,
   ''
 ].join('\n'));
-const noticeResult = { sitemapEntries: [] };
-write(path.join(PUBLIC_DIR, 'sitemap.xml'), sitemap(services, noticeResult.sitemapEntries));
+write(path.join(PUBLIC_DIR, 'sitemap.xml'), sitemap(services));
 write(path.join(PUBLIC_DIR, 'services', 'index.html'), indexPage(services, 'en'));
 write(path.join(PUBLIC_DIR, 'hi', 'services', 'index.html'), indexPage(services, 'hi'));
 for (const service of services) {
