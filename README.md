@@ -45,9 +45,7 @@ The homepage shows six cards — Vacancy / Sarkari Naukri, Sarkari Result, Admit
 
 Portal content is served by the backend (`/api/items`, `/api/urgent`, etc.) from the jobs portal catalog store (`backend/jobsPortal/data/synced-catalog.json`, or MongoDB when `MONGODB_URI` is configured). `scripts/generate-app-routes.mts` (during build) creates static route shells and adds those routes to `dist/sitemap.xml` so direct links/refresh work on a static host.
 
-`scripts/generate-seo.mjs` generates crawlable service pages and the base sitemap. `.github/workflows/seo-sync.yml` runs every 30 minutes: it refreshes the catalog snapshot from the live API (when available), regenerates SEO files, and commits only when something changed. Legacy `/jobs` and `/updates` notice pages are not generated or sitemapped; those paths boot the new portal.
-
-The canonical site uses a Cloudflare Worker for `/updates` pages and the sitemap. The `Deploy Cloudflare Worker` GitHub Actions workflow publishes Worker changes after pushes to `main`; repository Actions secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` must be configured for deployment.
+`scripts/generate-seo.mjs` generates crawlable service pages and the base sitemap; `scripts/generate-app-routes.mts` appends the portal's category/state/detail URLs and strips any legacy `/updates` or `/jobs` URLs from the sitemap. `.github/workflows/seo-sync.yml` runs every 30 minutes: it refreshes the catalog snapshot from the live API (when available), regenerates SEO files, and commits only when something changed. Old `/jobs` and `/updates` notice SEO is completely removed: no static pages, no sitemap entries, and `Disallow: /updates` + `Disallow: /jobs` in `robots.txt`. Those paths are not used for SEO.
 
 ## Tool Reviews
 
