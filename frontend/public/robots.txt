@@ -1,9 +1,15 @@
 User-agent: *
 Allow: /
+Allow: /api/items
+Allow: /api/urgent
+Allow: /api/public/
+Allow: /api/tool-reviews
 Disallow: /api/
 Disallow: /login
 Disallow: /order/
 Disallow: /admin
 Disallow: /dashboard
+Disallow: /updates
+Disallow: /jobs
 
 Sitemap: https://fillupo.in/sitemap.xml
