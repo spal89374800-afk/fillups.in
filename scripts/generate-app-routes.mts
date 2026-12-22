@@ -31,12 +31,7 @@ const routes = new Set<string>([
   '/samvida-admit-card',
   '/results',
   '/answer-keys',
-  '/syllabus',
-  // Legacy links now boot the new portal at /results (see frontend/main.tsx).
-  '/updates',
-  '/en/updates',
-  '/jobs',
-  '/en/jobs'
+  '/syllabus'
 ]);
 
 for (const state of INDIA_STATES_AND_UTS) {
@@ -72,18 +67,25 @@ fs.copyFileSync(indexHtml, path.join(distDir, '404.html'));
 
 const sitemapPath = path.join(distDir, 'sitemap.xml');
 if (fs.existsSync(sitemapPath)) {
-  const sitemap = fs.readFileSync(sitemapPath, 'utf8');
+  const isLegacySeoPath = (route: string) => /^\/(?:en\/)?(?:updates|jobs)(?:\/|$)/.test(route);
+  let sitemap = fs.readFileSync(sitemapPath, 'utf8');
+  // Drop any legacy /updates or /jobs URLs inherited from an older sitemap.
+  sitemap = sitemap.replace(
+    /\s*<url>\s*<loc>https:\/\/fillupo\.in\/(?:en\/)?(?:updates|jobs)(?:\/[^<]*)?<\/loc>[\s\S]*?<\/url>/g,
+    ''
+  );
   const additions: string[] = [];
   for (const route of routes) {
-    if (route === '/' || route === '/portal' || route.startsWith('/updates') || route.startsWith('/jobs')) continue;
+    if (route === '/' || route === '/portal' || isLegacySeoPath(route)) continue;
     const loc = `https://fillupo.in${route}`;
     if (!sitemap.includes(`<loc>${loc}</loc>`) && !sitemap.includes(`<loc>${loc}/</loc>`)) {
       additions.push(`  <url><loc>${loc}</loc><changefreq>daily</changefreq><priority>0.8</priority></url>`);
     }
   }
-  if (additions.length > 0 && sitemap.includes('</urlset>')) {
-    fs.writeFileSync(sitemapPath, sitemap.replace('</urlset>', `${additions.join('\n')}\n</urlset>`));
-  }
+  const finalSitemap = additions.length > 0 && sitemap.includes('</urlset>')
+    ? sitemap.replace('</urlset>', `${additions.join('\n')}\n</urlset>`)
+    : sitemap;
+  fs.writeFileSync(sitemapPath, finalSitemap);
 }
 
 console.log(`[app-routes] wrote ${written} static route shells for the fillupo.in jobs portal.`);

@@ -647,6 +647,9 @@ write(path.join(PUBLIC_DIR, 'robots.txt'), [
   'Disallow: /order/',
   'Disallow: /admin',
   'Disallow: /dashboard',
+  // Old embedded jobs/notices site is gone — never crawl legacy URLs.
+  'Disallow: /updates',
+  'Disallow: /jobs',
   '',
   `Sitemap: ${SITE}/sitemap.xml`,
   ''
