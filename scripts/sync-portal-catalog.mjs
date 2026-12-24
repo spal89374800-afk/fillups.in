@@ -8,7 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const API = process.env.CATALOG_API_URL || 'https://fillups-in.onrender.com/api/items';
+const API = process.env.CATALOG_API_URL || 'https://fillups-in-hta5.onrender.com/api/items';
 const OUT = path.resolve(process.cwd(), 'backend/jobsPortal/data/synced-catalog.json');
 const PAGE_SIZE = 100;
 const MAX_PAGES = 20;

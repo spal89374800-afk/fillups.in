@@ -1,0 +1,2 @@
+# Over Cloudflare Workers' 25 MiB per-asset limit; served via jsDelivr in worker/index.ts
+assets/ort-wasm-simd-threaded.*.wasm

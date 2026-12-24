@@ -3,10 +3,18 @@
 // canonical domain, even when the origin app is asleep or not in production mode.
 
 const SITE_URL = 'https://fillupo.in';
-const ORIGIN = 'https://fillups-in.onrender.com';
+const ORIGIN = 'https://fillups-in-hta5.onrender.com';
 const CATALOG_TTL_MS = 60_000;
 const EDGE_TTL_SECONDS = 300;
 const SITEMAP_TTL_SECONDS = 60;
+const NOT_FOUND_HTML = `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>404 Not Found | fillupo.in</title></head>
+<body style="font-family:system-ui,sans-serif;background:#07090E;color:#e2e8f0;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;text-align:center">
+<div><h1 style="font-size:2rem;margin:0 0 8px">404 — Page Not Found</h1>
+<p style="color:#94a3b8;margin:0 0 20px">This old jobs/updates page no longer exists.</p>
+<a href="/" style="color:#fbbf24;font-weight:700;text-decoration:none">Go to home →</a></div>
+</body></html>`;
 
 let catalogCache: { at: number; services: any[] } | null = null;
 
@@ -151,96 +159,54 @@ async function sitemap(): Promise<Response> {
   });
 }
 
+async function proxyToOrigin(request: Request, url: URL): Promise<Response> {
+  // Backend API + Socket.IO live on Render; the frontend is served by Cloudflare Assets.
+  const originUrl = new URL(url.pathname + url.search, ORIGIN);
+  const headers = new Headers(request.headers);
+  headers.delete('host');
+  const init: RequestInit = { method: request.method, headers, redirect: 'manual' };
+  if (!['GET', 'HEAD'].includes(request.method)) init.body = request.body;
+  const originResponse = await fetch(originUrl, init);
+  const response = new Response(originResponse.body, originResponse);
+  response.headers.set('x-worker', 'PASS');
+  return response;
+}
+
 export default {
-  async fetch(request: Request, _env: unknown, ctx: ExecutionContext): Promise<Response> {
+  async fetch(request: Request, _env: unknown, _ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, '') || '/';
-    const isHi = path === '/hi/services' || path.startsWith('/hi/services/');
 
     if (path === '/robots.txt') return robots();
     if (path === '/sitemap.xml') return await sitemap();
 
-    const isIndex = path === '/services' || path === '/en/services' || path === '/hi/services';
-    const detailMatch = path.match(/^\/(?:en\/|hi\/)?services\/([a-z0-9-]+)$/);
-    if (!isIndex && !detailMatch) {
-      // Pass everything else through to the app origin, but tag the response so
-      // it is always obvious whether the Worker route is actually active.
-      const originUrl = new URL(path + url.search, ORIGIN);
-      const headers = new Headers(request.headers);
-      headers.delete('host');
-      const init: RequestInit = { method: request.method, headers, redirect: 'manual' };
-      if (!['GET', 'HEAD'].includes(request.method)) init.body = request.body;
-      const originResponse = await fetch(originUrl, init);
-      const response = new Response(originResponse.body, originResponse);
-      response.headers.set('x-worker', 'PASS');
-      return response;
-    }
-
-    const lang: 'en' | 'hi' = isHi ? 'hi' : 'en';
-    const services = await getServices();
-    const slug = detailMatch?.[1] || '';
-    const service = slug ? services.find(s => String(s.slug).toLowerCase() === slug.toLowerCase()) : undefined;
-
-    if (slug && !service) {
-      const body = seoHtml({
-        lang,
-        title: 'Service not found | fillupo.in',
-        description: 'The requested service was not found.',
-        enUrl: `${SITE_URL}/services/${slug}`,
-        hiUrl: `${SITE_URL}/hi/services/${slug}`,
-        body: '<h1>Service not found</h1><p><a href="/services">Browse all services</a></p>',
-        jsonLd: { '@context': 'https://schema.org', '@type': 'WebPage', name: 'Service not found' }
-      });
-      return new Response(body, {
+    // Purane embedded jobs/notice SEO URLs hata diye gaye hain — 404, redirect nahi.
+    if (/^\/(?:en\/)?(?:updates|jobs)(?:\/|$)/.test(path)) {
+      return new Response(NOT_FOUND_HTML, {
         status: 404,
-        headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-worker': 'HIT' }
+        headers: {
+          'content-type': 'text/html; charset=utf-8',
+          'cache-control': 'no-store',
+          'x-worker': '404'
+        }
       });
     }
 
-    const enUrl = service ? `${SITE_URL}/services/${service.slug}` : `${SITE_URL}/services`;
-    const hiUrl = service ? `${SITE_URL}/hi/services/${service.slug}` : `${SITE_URL}/hi/services`;
-    const title = service
-      ? `${service.name} — online form & fees | fillupo.in`
-      : (lang === 'hi' ? 'सरकारी सेवाएँ और ऑनलाइन फ़ॉर्म | fillupo.in' : 'Government services & online forms | fillupo.in');
-    const description = service
-      ? `${service.description || service.name}. Required documents and verified Jan Seva operators on fillupo.in.`
-      : 'Find government services, online forms, required documents and verified Jan Seva operators on fillupo.in.';
+    if (path === '/api' || path.startsWith('/api/') || path.startsWith('/socket.io/')) {
+      return proxyToOrigin(request, url);
+    }
 
-    const body = seoHtml({
-      lang,
-      title,
-      description,
-      enUrl,
-      hiUrl,
-      body: service ? serviceBody(service, lang) : indexBody(services, lang),
-      jsonLd: service
-        ? {
-            '@context': 'https://schema.org',
-            '@type': 'Service',
-            name: service.name,
-            description: service.description || service.name,
-            url: enUrl,
-            provider: { '@type': 'Organization', name: 'fillupo.in', url: SITE_URL },
-            areaServed: service.states?.length ? service.states : 'India'
-          }
-        : {
-            '@context': 'https://schema.org',
-            '@type': 'CollectionPage',
-            name: title,
-            url: enUrl,
-            provider: { '@type': 'Organization', name: 'fillupo.in', url: SITE_URL }
-          }
-    });
+    // onnxruntime WASM is 25.6 MiB (over Cloudflare Assets' 25 MiB cap).
+    // Serve the exact same file from jsDelivr with CORS enabled.
+    if (/^\/assets\/ort-wasm-simd-threaded.*\.wasm$/.test(path)) {
+      return Response.redirect(
+        'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.0-dev.20260914-8d85527a0/dist/ort-wasm-simd-threaded.asyncify.wasm',
+        302
+      );
+    }
 
-    const response = new Response(request.method === 'HEAD' ? null : body, {
-      status: 200,
-      headers: {
-        'content-type': 'text/html; charset=utf-8',
-        'cache-control': `public, max-age=0, s-maxage=${EDGE_TTL_SECONDS}`,
-        'x-worker': 'HIT'
-      }
-    });
-    if (request.method === 'GET') ctx.waitUntil(caches.default.put(request, response.clone()));
-    return response;
+    // Everything else is served by Cloudflare Assets (static files, generated
+    // SEO shells, and SPA index.html fallback via not_found_handling).
+    return proxyToOrigin(request, url);
   }
 };

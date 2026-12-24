@@ -33,7 +33,7 @@ jobs:
 
       - name: Refresh jobs/yojana catalog snapshot
         env:
-          CATALOG_API_URL: https://fillups-in.onrender.com/api/items
+          CATALOG_API_URL: https://fillups-in-hta5.onrender.com/api/items
         run: node scripts/sync-portal-catalog.mjs
 
       - name: Generate SEO files from catalog

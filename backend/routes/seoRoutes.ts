@@ -159,11 +159,13 @@ ${urls.map(item => `  <url>
     res.send(body);
   });
 
-  // The old embedded GovernmentNotices inner site was deleted. These URLs now
-  // fall through to the SPA shell, which boots the downloaded fillupo.in jobs
-  // & yojana portal instead of rendering legacy notice HTML.
-  router.get(['/updates', '/en/updates', '/updates/:slug', '/en/updates/:slug'], (_req, _res, next) => next());
-  router.get(['/jobs/:category/:state/:slug', '/en/jobs/:category/:state/:slug'], (_req, _res, next) => next());
+  // Purane embedded jobs/notice SEO pages hata diye gaye hain — 404, redirect nahi.
+  router.get(/^\/(?:en\/)?(?:updates|jobs)(?:\/|$)/, (_req, res) => {
+    res.status(404).type('html').setHeader('cache-control', 'no-store').send(
+      '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>404 Not Found | fillupo.in</title></head>' +
+      '<body><h1>404 — Page Not Found</h1><p>This old jobs/updates page no longer exists.</p><p><a href="/">Go to home</a></p></body></html>'
+    );
+  });
 
   const handleHtml = (
     req: Request,

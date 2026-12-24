@@ -24,14 +24,19 @@ export default defineConfig(() => {
         output: {
           manualChunks(id) {
             if (!id.includes('node_modules')) return;
-            if (id.includes('react-dom') || id.includes('/react/')) return 'vendor-react';
+            if (id.includes('react-dom') || id.includes('/react/') || id.includes('/scheduler/')) return 'vendor-react';
             if (id.includes('lucide-react')) return 'vendor-icons';
-            if (id.includes('socket.io')) return 'vendor-socket';
+            if (id.includes('socket.io') || id.includes('engine.io') || id.includes('@socket.io/')) return 'vendor-socket';
             if (id.includes('framer-motion') || id.includes('motion-dom')) return 'vendor-motion';
             if (id.includes('pdfjs-dist')) return 'vendor-pdf';
-            if (id.includes('onnxruntime') || id.includes('@xenova/transformers')) return 'vendor-ml';
+            if (id.includes('pdf-lib') || id.includes('@pdf-lib/') || id.includes('/pako/')) return 'vendor-pdf-lib';
+            if (id.includes('onnxruntime') || id.includes('@huggingface/transformers') || id.includes('@xenova/transformers')) return 'vendor-ml';
             if (id.includes('@google/genai')) return 'vendor-genai';
-            return 'vendor';
+            if (id.includes('qrcode')) return 'vendor-qr';
+            // Do not put the remaining packages into one catch-all chunk:
+            // that would force every page to download/parse heavy lazy tool
+            // dependencies (PDF, ML, etc.) and spike Total Blocking Time.
+            return undefined;
           },
         },
       },

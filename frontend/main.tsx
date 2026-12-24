@@ -41,20 +41,25 @@ if (isToolPage && toolSlug) {
     );
   });
 } else if (pathname === '/' || pathname === '/portal') {
-  // The Jan Seva / cyber cafe portal stays on the home page.
-  void import('./App.tsx').then(({ default: App }) => root.render(<App />));
+  // Lightweight home screen first; the full cyber-cafe app loads on interaction.
+  void import('./components/HomeLandingRoot.tsx').then(({ default: HomeLandingRoot }) =>
+    root.render(<HomeLandingRoot />)
+  );
+} else if (/^\/(?:en\/)?(?:updates|jobs)(?:\/|$)/.test(pathname)) {
+  // Old embedded jobs/notice SEO URLs are gone — 404, no redirect.
+  root.render(
+    <main style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: 24 }}>
+      <div>
+        <h1>404 — Page Not Found</h1>
+        <p>This old jobs/updates page no longer exists.</p>
+        <a href="/">Go to home</a>
+      </div>
+    </main>
+  );
 } else {
   // The downloaded fillupo.in Sarkari Jobs & Yojana portal now serves all
   // vacancy / sarkari / result / latest-update routes. The old embedded jobs
   // site has been removed.
-  if (
-    pathname === '/updates' ||
-    pathname === '/en/updates' ||
-    pathname === '/jobs' ||
-    pathname === '/en/jobs'
-  ) {
-    window.history.replaceState({}, '', '/results');
-  }
   void Promise.all([
     import('./jobsPortal/jobsPortal.css'),
     import('./jobsPortal/src/App.tsx')

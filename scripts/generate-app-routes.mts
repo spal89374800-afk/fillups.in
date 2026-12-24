@@ -63,7 +63,14 @@ for (const route of routes) {
   written += 1;
 }
 
-fs.copyFileSync(indexHtml, path.join(distDir, '404.html'));
+// Real 404 page (not the SPA shell) so removed legacy /updates and /jobs URLs
+// never boot the portal even if a static host serves 404.html for them.
+fs.writeFileSync(
+  path.join(distDir, '404.html'),
+  '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>404 Not Found | fillupo.in</title></head>' +
+  '<body style="font-family:system-ui,sans-serif;background:#07090E;color:#e2e8f0;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;text-align:center">' +
+  '<div><h1>404 — Page Not Found</h1><p>This page no longer exists.</p><a href="/" style="color:#fbbf24">Go to home</a></div></body></html>\n'
+);
 
 const sitemapPath = path.join(distDir, 'sitemap.xml');
 if (fs.existsSync(sitemapPath)) {

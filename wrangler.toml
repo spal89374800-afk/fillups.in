@@ -1,7 +1,14 @@
-name = "fillupo-seo-v2"
+name = "fillups-in"
 main = "worker/index.ts"
 compatibility_date = "2026-05-03"
 workers_dev = false
+
+[assets]
+directory = "dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+# >25 MiB WASM is excluded via dist/.assetsignore and served by the Worker from jsDelivr.
+run_worker_first = ["/api/*", "/socket.io/*", "/robots.txt", "/sitemap.xml", "/assets/ort-wasm-simd-threaded.*.wasm"]
 
 [[routes]]
 pattern = "fillupo.in/*"
