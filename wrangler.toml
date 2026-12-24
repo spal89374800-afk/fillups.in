@@ -6,9 +6,15 @@ workers_dev = false
 [assets]
 directory = "dist"
 binding = "ASSETS"
-not_found_handling = "single-page-application"
+not_found_handling = "404-page"
 # >25 MiB WASM is excluded via dist/.assetsignore and served by the Worker from jsDelivr.
-run_worker_first = ["/api/*", "/socket.io/*", "/robots.txt", "/sitemap.xml", "/assets/ort-wasm-simd-threaded.*.wasm"]
+# Removed /updates and /jobs URLs must hit the Worker's explicit 404, not the SPA fallback.
+run_worker_first = [
+  "/api/*", "/socket.io/*", "/robots.txt", "/sitemap.xml",
+  "/assets/ort-wasm-simd-threaded.*.wasm",
+  "/updates", "/updates/*", "/en/updates", "/en/updates/*",
+  "/jobs", "/jobs/*", "/en/jobs", "/en/jobs/*"
+]
 
 [[routes]]
 pattern = "fillupo.in/*"
