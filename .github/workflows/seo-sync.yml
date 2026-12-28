@@ -1,8 +1,9 @@
 name: SEO catalog sync
 
-# Keeps crawlable service pages and the jobs/yojana catalog in sync.
-# A new service or a new synced job/yojana entry appears on the static site
-# after the next scheduled run — no manual file edits.
+# Keeps jobs/yojana catalog, generated route pages, sitemap and live site in sync.
+# When a new vacancy/yojana is added to the backend API, this workflow refreshes
+# the catalog snapshot, rebuilds static route shells + sitemap, commits snapshot
+# changes, and deploys the updated site to Cloudflare.
 on:
   schedule:
     - cron: '*/30 * * * *'
@@ -36,17 +37,30 @@ jobs:
           CATALOG_API_URL: https://fillups-in-hta5.onrender.com/api/items
         run: node scripts/sync-portal-catalog.mjs
 
-      - name: Generate SEO files from catalog
-        run: node scripts/generate-seo.mjs
+      - name: Build site (SEO pages + sitemap + route shells)
+        env:
+          SEO_CATALOG_URL: https://fillups-in-hta5.onrender.com/api/public/services
+        run: npm run build
 
-      - name: Commit changes (only if any)
+      - name: Commit catalog/public changes (if any)
+        id: commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add frontend/public backend/jobsPortal/data/synced-catalog.json
           if git diff --cached --quiet; then
-            echo "No catalog changes — nothing to commit."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No catalog/public changes to commit."
             exit 0
           fi
-          git commit -m "chore(seo): sync generated service pages [skip ci]"
+          git commit -m "chore(seo): sync catalog and generated pages [skip ci]"
           git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy updated site to Cloudflare
+        if: steps.commit.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy --config wrangler.toml
