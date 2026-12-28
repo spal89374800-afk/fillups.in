@@ -43,24 +43,13 @@ jobs:
         run: npm run build
 
       - name: Commit catalog/public changes (if any)
-        id: commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add frontend/public backend/jobsPortal/data/synced-catalog.json
           if git diff --cached --quiet; then
-            echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "No catalog/public changes to commit."
             exit 0
           fi
           git commit -m "chore(seo): sync catalog and generated pages [skip ci]"
           git push
-          echo "changed=true" >> "$GITHUB_OUTPUT"
-
-      - name: Deploy updated site to Cloudflare
-        if: steps.commit.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: deploy --config wrangler.toml

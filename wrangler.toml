@@ -11,9 +11,23 @@ not_found_handling = "404-page"
 # Removed /updates and /jobs URLs must hit the Worker's explicit 404, not the SPA fallback.
 run_worker_first = [
   "/api/*", "/socket.io/*",
+  "/robots.txt", "/sitemap.xml",
   "/assets/ort-wasm-simd-threaded.*.wasm",
   "/updates", "/updates/*", "/en/updates", "/en/updates/*",
-  "/jobs", "/jobs/*", "/en/jobs", "/en/jobs/*"
+  "/jobs", "/jobs/*", "/en/jobs", "/en/jobs/*",
+  "/portal", "/portal/*",
+  "/sarkari-yojana", "/sarkari-yojana/*",
+  "/yojna/*",
+  "/samvida-jobs", "/samvida-jobs/*", "/samvida/*",
+  "/permanent-jobs", "/permanent-jobs/*", "/permanent/*",
+  "/private-jobs", "/private-jobs/*",
+  "/admission", "/admission/*",
+  "/scholarships", "/scholarships/*", "/scholarship/*",
+  "/admit-card", "/admit-card/*",
+  "/samvida-admit-card", "/samvida-admit-card/*",
+  "/results", "/results/*", "/result/*",
+  "/answer-keys", "/answer-keys/*", "/answer-key/*",
+  "/syllabus", "/syllabus/*"
 ]
 
 [[routes]]
