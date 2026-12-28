@@ -13,3 +13,27 @@ export function apiUrl(path: string): string {
   if (SAME_ORIGIN_HOSTS.has(host)) return path;
   return `${BACKEND_ORIGIN}${path.startsWith('/') ? path : `/${path}`}`;
 }
+
+/**
+ * Retry transient Render cold-start / gateway failures before the UI shows
+ * "Site is not loading right now". 4xx (except 429) and successful responses
+ * are returned immediately.
+ */
+export async function fetchPortalWithRetry(url: string, retries = 2): Promise<Response> {
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15000);
+    try {
+      const res = await fetch(url, { signal: controller.signal });
+      if (res.ok || attempt === retries || (res.status < 500 && res.status !== 429)) {
+        return res;
+      }
+    } catch (error) {
+      if (attempt === retries) throw error;
+    } finally {
+      clearTimeout(timer);
+    }
+    await new Promise(resolve => setTimeout(resolve, 800 * (attempt + 1)));
+  }
+  throw new Error('Portal request failed after retries');
+}

@@ -35,7 +35,7 @@ import { MascotWindSwirlsBack, MascotWindSwirlsFront } from './components/Mascot
 import { PhotoResizerModal } from './components/PhotoResizerModal';
 import { INDIA_STATES_AND_UTS } from './data/states';
 import { CategoryType, LanguageType, PortalItem } from './types';
-import { apiUrl } from './utils/apiBase';
+import { apiUrl, fetchPortalWithRetry } from './utils/apiBase';
 import { getCategoryActionCopy } from './utils/categoryActions';
 import { getOrgMonogram, getSectorChipLabel, getSmartCardImage } from './utils/cardVisuals';
 import { canAddCalendarReminder, downloadCalendarReminder } from './utils/calendarReminder';
@@ -355,7 +355,7 @@ export default function App() {
 
   useEffect(() => {
     let cancelled = false;
-    fetch(apiUrl('/api/urgent'))
+    fetchPortalWithRetry(apiUrl('/api/urgent'))
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (cancelled || !data) return;
@@ -383,7 +383,7 @@ export default function App() {
       return;
     }
     let cancelled = false;
-    fetch(apiUrl(`/api/portal-watchlist?category=${encodeURIComponent(activeCategory)}`))
+    fetchPortalWithRetry(apiUrl(`/api/portal-watchlist?category=${encodeURIComponent(activeCategory)}`))
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (cancelled || !data) return;
@@ -450,7 +450,7 @@ export default function App() {
         setLoadError(false);
       }
       try {
-        const res = await fetch(apiUrl(`/api/items?${buildQueryParams(offsetValue)}`));
+        const res = await fetchPortalWithRetry(apiUrl(`/api/items?${buildQueryParams(offsetValue)}`));
         if (!res.ok) {
           if (!append && seq === requestSeqRef.current) {
             setLoadError(true);
@@ -533,7 +533,7 @@ export default function App() {
     }
     let cancelled = false;
     setIsLoadingDetail(true);
-    fetch(apiUrl(`/api/items/${encodeURIComponent(selectedSlug)}`))
+    fetchPortalWithRetry(apiUrl(`/api/items/${encodeURIComponent(selectedSlug)}`))
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (cancelled || !data?.item) return;
@@ -2141,13 +2141,24 @@ export default function App() {
                       key={portal.id}
                       className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0d1526] px-4 py-3"
                     >
-                      <div className="min-w-0">
-                        <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">
-                          {lang === 'en' ? portal.organization.en : portal.organization.hi}
-                        </p>
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
-                          {portal.state} · {lang === 'en' ? 'Monitoring for new release' : 'नए रिलीज की निगरानी'}
-                        </p>
+                      <div className="flex items-center gap-3 min-w-0">
+                        <img
+                          src="/favicon-32.png"
+                          alt=""
+                          aria-hidden="true"
+                          width={28}
+                          height={28}
+                          loading="lazy"
+                          className="w-7 h-7 rounded-lg shrink-0"
+                        />
+                        <div className="min-w-0">
+                          <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">
+                            {lang === 'en' ? portal.organization.en : portal.organization.hi}
+                          </p>
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                            {portal.state} · {lang === 'en' ? 'Monitoring for new release' : 'नए रिलीज की निगरानी'}
+                          </p>
+                        </div>
                       </div>
                       <a
                         href={portal.applyUrl || portal.officialUrl}

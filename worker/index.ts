@@ -162,12 +162,25 @@ async function sitemap(): Promise<Response> {
 async function proxyToOrigin(request: Request, url: URL): Promise<Response> {
   // Backend API + Socket.IO live on Render; the frontend is served by Cloudflare Assets.
   const originUrl = new URL(url.pathname + url.search, ORIGIN);
-  const headers = new Headers(request.headers);
-  headers.delete('host');
-  const init: RequestInit = { method: request.method, headers, redirect: 'manual' };
-  if (!['GET', 'HEAD'].includes(request.method)) init.body = request.body;
-  const originResponse = await fetch(originUrl, init);
-  const response = new Response(originResponse.body, originResponse);
+  const retryable = request.method === 'GET' || request.method === 'HEAD';
+  let originResponse: Response | null = null;
+
+  for (let attempt = 0; attempt < (retryable ? 2 : 1); attempt++) {
+    try {
+      const headers = new Headers(request.headers);
+      headers.delete('host');
+      const init: RequestInit = { method: request.method, headers, redirect: 'manual' };
+      if (!retryable) init.body = request.body;
+      originResponse = await fetch(originUrl, init);
+      if (originResponse.status < 500 || originResponse.status > 504) break;
+    } catch (error) {
+      if (!retryable || attempt === 1) throw error;
+    }
+    // Render cold start / 502-504: wait briefly and try once more at the edge.
+    await new Promise(resolve => setTimeout(resolve, 1200));
+  }
+
+  const response = new Response(originResponse!.body, originResponse!);
   response.headers.set('x-worker', 'PASS');
   return response;
 }
