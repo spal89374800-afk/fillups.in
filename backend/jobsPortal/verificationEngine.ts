@@ -1152,8 +1152,26 @@ export function verifyPortalItem(item: PortalItem, todayIST: string): PortalItem
   };
 }
 
+// Short-lived memoization: prevents rebuilding ~600+ verified item objects on
+// every paginated /api/items request (GC pressure + CPU spikes on 512 MB hosts).
+let verifiedCatalogCache: {
+  at: number;
+  todayIST: string;
+  source: PortalItem[];
+  items: PortalItem[];
+} | null = null;
+
 export function getVerifiedCatalog(): PortalItem[] {
   const todayIST = getTodayIST();
+  const now = Date.now();
+  if (
+    verifiedCatalogCache &&
+    verifiedCatalogCache.todayIST === todayIST &&
+    verifiedCatalogCache.source === liveSyncedExtras &&
+    now - verifiedCatalogCache.at < 10_000
+  ) {
+    return verifiedCatalogCache.items;
+  }
   const combined = [...liveSyncedExtras, ...RAW_PORTAL_CATALOG];
   const deduped = new Map<string, PortalItem>();
   for (const item of combined) {
@@ -1161,7 +1179,9 @@ export function getVerifiedCatalog(): PortalItem[] {
       deduped.set(item.slug, verifyPortalItem(applyResolvedNoticeToItem(item), todayIST));
     }
   }
-  return Array.from(deduped.values());
+  const items = Array.from(deduped.values());
+  verifiedCatalogCache = { at: now, todayIST, source: liveSyncedExtras, items };
+  return items;
 }
 
 function parseRssItems(xml: string, source: LiveSourceConfig): ParsedRssEntry[] {

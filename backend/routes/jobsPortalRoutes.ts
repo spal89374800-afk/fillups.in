@@ -223,6 +223,21 @@ jobsPortalRouter.get('/urgent', (_req: Request, res: Response) => {
   });
 });
 
+// Lightweight minimal catalog for edge sitemap / list rendering — 1 tiny payload
+// instead of paginating multi-megabyte full card payloads 7 times.
+jobsPortalRouter.get('/items-sitemap-index', (_req: Request, res: Response) => {
+  const items = getVerifiedCatalog()
+    .filter((item) => item.slug && item.category)
+    .map((item) => ({
+      slug: item.slug,
+      category: item.category,
+      stateSlug: item.stateSlug || '',
+      title: { en: typeof item.title?.en === 'string' ? item.title.en : '' }
+    }));
+  res.setHeader('cache-control', 'public, max-age=30, s-maxage=60');
+  res.json({ items, total: items.length });
+});
+
 jobsPortalRouter.get('/items/:slug', (req: Request, res: Response) => {
   const slug = typeof req.params.slug === 'string' ? req.params.slug : '';
   const allVerified = getVerifiedCatalog();

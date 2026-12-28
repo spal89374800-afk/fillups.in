@@ -1,24 +1,49 @@
-// Uses the pdfjs-dist dependency already installed in this project, so no
-// extra `unpdf` package is required for the jobs portal.
-async function extractPdfText(data: Uint8Array): Promise<{ totalPages: number; text: string }> {
-  const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
-  const doc = await pdfjs.getDocument({ data }).promise;
-  let text = '';
-  for (let pageNo = 1; pageNo <= doc.numPages; pageNo += 1) {
-    const page = await doc.getPage(pageNo);
-    const content = await page.getTextContent();
-    const parts = content.items
-      .map((item: any) => (typeof item.str === 'string' ? item.str : ''))
-      .filter(Boolean);
-    text += `${parts.join(' ')}\n`;
-    page.cleanup();
-  }
-  return { totalPages: doc.numPages, text };
-}
-
 const MAX_PDF_BYTES = 6 * 1024 * 1024; // 6 MB hard safety limit
 const MAX_HTML_BYTES = 1024 * 1024; // 1 MB hard limit for discovering PDF links on HTML notice pages
 const FETCH_TIMEOUT_MS = 10_000;
+// Hard page cap prevents multi-hundred-page PDFs from blowing up heap on small servers.
+const MAX_PDF_PAGES_TO_READ = 80;
+
+// Uses the pdfjs-dist dependency already installed in this project, so no
+// extra `unpdf` package is required for the jobs portal.
+// IMPORTANT: loadingTask.destroy() is mandatory — without it pdf.js retains the
+// fake worker, message handlers, parsed object/font caches and the full PDF byte
+// buffer for every document read, leaking RAM until Render OOM-restarts.
+async function extractPdfText(data: Uint8Array): Promise<{ totalPages: number; text: string }> {
+  const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+  const loadingTask = pdfjs.getDocument({
+    data,
+    isEvalSupported: false,
+    disableFontFace: true,
+    verbosity: 0
+  });
+  try {
+    const doc = await loadingTask.promise;
+    const totalPages = doc.numPages;
+    const pagesToRead = Math.min(totalPages, MAX_PDF_PAGES_TO_READ);
+    const lines: string[] = [];
+    for (let pageNo = 1; pageNo <= pagesToRead; pageNo += 1) {
+      const page = await doc.getPage(pageNo);
+      try {
+        const content = await page.getTextContent();
+        const parts: string[] = [];
+        for (const item of content.items as Array<{ str?: unknown }>) {
+          if (typeof item?.str === 'string' && item.str) parts.push(item.str);
+        }
+        lines.push(parts.join(' '));
+      } finally {
+        page.cleanup();
+      }
+    }
+    return { totalPages, text: lines.join('\n') };
+  } finally {
+    try {
+      await loadingTask.destroy();
+    } catch {
+      // Cleanup must never make a readable PDF fail.
+    }
+  }
+}
 
 export interface ExtractedPdfFields {
   lastDate?: string; // YYYY-MM-DD

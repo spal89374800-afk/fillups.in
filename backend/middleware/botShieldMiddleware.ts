@@ -136,7 +136,32 @@ const blockedIps = new Set<string>();
 const suspiciousCountByIp = new Map<string, number>();
 const lastSuspiciousTimeByIp = new Map<string, number>();
 const AUTO_BLOCK_SUSPICIOUS_THRESHOLD = 5; // same IP se 5 baar suspicious hone par auto-block
+// Count resets automatically after 10 minutes idle, so entries older than 15 min
+// carry zero behavior and can be pruned. Keeps rotating bot IPs from leaking RAM.
+const SUSPICIOUS_IP_TTL_MS = 15 * 60 * 1000;
+const MAX_TRACKED_SUSPICIOUS_IPS = 20_000;
 let eventCounter = 0;
+
+function pruneSuspiciousIpMaps(now = Date.now()): void {
+  for (const [ip, last] of lastSuspiciousTimeByIp) {
+    if (now - last > SUSPICIOUS_IP_TTL_MS) {
+      lastSuspiciousTimeByIp.delete(ip);
+      suspiciousCountByIp.delete(ip);
+    }
+  }
+  for (const ip of suspiciousCountByIp.keys()) {
+    if (!lastSuspiciousTimeByIp.has(ip)) suspiciousCountByIp.delete(ip);
+  }
+  if (lastSuspiciousTimeByIp.size > MAX_TRACKED_SUSPICIOUS_IPS) {
+    const oldestFirst = Array.from(lastSuspiciousTimeByIp.entries()).sort((a, b) => a[1] - b[1]);
+    const excess = lastSuspiciousTimeByIp.size - MAX_TRACKED_SUSPICIOUS_IPS;
+    for (let i = 0; i < excess; i += 1) {
+      const ip = oldestFirst[i][0];
+      lastSuspiciousTimeByIp.delete(ip);
+      suspiciousCountByIp.delete(ip);
+    }
+  }
+}
 let diskWriteCount = 0;
 let diskBytes = 0;
 
@@ -501,6 +526,9 @@ export function botShieldMiddleware(req: Request, res: Response, next: NextFunct
         }
       }
       lastSuspiciousTimeByIp.set(network.ip, now);
+      if (lastSuspiciousTimeByIp.size >= MAX_TRACKED_SUSPICIOUS_IPS) {
+        pruneSuspiciousIpMaps(now);
+      }
     }
 
     const event: SecurityEvent = {
@@ -531,3 +559,5 @@ export function botShieldMiddleware(req: Request, res: Response, next: NextFunct
 }
 
 loadBlocklist();
+const suspiciousIpCleanupTimer = setInterval(() => pruneSuspiciousIpMaps(), 5 * 60 * 1000);
+if (typeof suspiciousIpCleanupTimer.unref === 'function') suspiciousIpCleanupTimer.unref();

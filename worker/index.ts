@@ -8,11 +8,11 @@
 
 const SITE_URL = 'https://fillupo.in';
 const ORIGIN = 'https://fillups-in-hta5.onrender.com';
-const CATALOG_TTL_MS = 60_000;
+const CATALOG_TTL_MS = 120_000;
 const ITEM_TTL_MS = 60_000;
-const PAGE_CACHE_TTL_SECONDS = 60;
+const PAGE_CACHE_TTL_SECONDS = 120;
 const EDGE_TTL_SECONDS = 120;
-const SITEMAP_TTL_SECONDS = 60;
+const SITEMAP_TTL_SECONDS = 120;
 
 const NOT_FOUND_HTML = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -158,6 +158,23 @@ async function getServices(): Promise<any[]> {
 async function getCatalog(): Promise<any[]> {
   const now = Date.now();
   if (catalogCache && now - catalogCache.at < CATALOG_TTL_MS) return catalogCache.items;
+
+  // Preferred: single lightweight endpoint (minimal fields, tiny JSON payload).
+  const lightRes = await fetchJsonWithRetry(`${ORIGIN}/api/items-sitemap-index`, 12000);
+  if (lightRes && lightRes.ok) {
+    try {
+      const data = await lightRes.json();
+      const items = Array.isArray(data?.items) ? data.items : [];
+      if (items.length > 0) {
+        catalogCache = { at: now, items };
+        return items;
+      }
+    } catch {
+      // fall through to paginated fallback below
+    }
+  }
+
+  // Fallback for older backend deploys without the lightweight endpoint.
   const collected: any[] = [];
   const PAGE_SIZE = 100;
   for (let page = 0; page < 20; page++) {
@@ -304,7 +321,7 @@ function htmlResponse(html: string, status = 200, extraHeaders: Record<string, s
     status,
     headers: {
       'content-type': 'text/html; charset=utf-8',
-      'cache-control': status === 200 ? `public, max-age=0, s-maxage=${PAGE_CACHE_TTL_SECONDS}` : 'no-store',
+      'cache-control': status === 200 ? `public, max-age=${PAGE_CACHE_TTL_SECONDS}` : 'no-store',
       ...extraHeaders
     }
   });
@@ -388,6 +405,11 @@ async function handlePortalRoute(
   const catPage = CATEGORY_PAGES.find(c => c.path === cleanPath);
   const stateMatch = cleanPath.match(/^\/sarkari-yojana\/state\/([a-z0-9-]+)$/);
   if (catPage || stateMatch) {
+    const cache = caches.default;
+    const cacheKey = new Request(`${SITE_URL}${cleanPath}/`, { method: 'GET' });
+    const hit = await cache.match(cacheKey);
+    if (hit) return hit;
+
     const catalog = await getCatalog();
     const stateName = stateMatch
       ? stateMatch[1].replace(/-/g, ' ').replace(/\b\w/g, ch => ch.toUpperCase())
@@ -425,7 +447,7 @@ async function handlePortalRoute(
       jsonLd
     });
     const response = htmlResponse(html, 200, { 'x-worker': 'portal-list' });
-    caches.default && ctx?.waitUntil?.(caches.default.put(new Request(`${SITE_URL}${cleanPath}/`), response.clone()));
+    ctx?.waitUntil?.(cache.put(cacheKey, response.clone()));
     return response;
   }
 
@@ -497,7 +519,7 @@ async function sitemap(): Promise<Response> {
   return new Response(body, {
     headers: {
       'content-type': 'application/xml; charset=utf-8',
-      'cache-control': `public, max-age=0, s-maxage=${SITEMAP_TTL_SECONDS}`
+      'cache-control': `public, max-age=${SITEMAP_TTL_SECONDS}`
     }
   });
 }
@@ -534,7 +556,15 @@ export default {
     const path = url.pathname.replace(/\/+$/, '') || '/';
 
     if (path === '/robots.txt') return robots();
-    if (path === '/sitemap.xml') return await sitemap();
+    if (path === '/sitemap.xml') {
+      const cache = caches.default;
+      const cacheKey = new Request(`${SITE_URL}/sitemap.xml`, { method: 'GET' });
+      const hit = await cache.match(cacheKey);
+      if (hit) return hit;
+      const res = await sitemap();
+      if (res.ok && ctx?.waitUntil) ctx.waitUntil(cache.put(cacheKey, res.clone()));
+      return res;
+    }
 
     // Purane embedded jobs/notice SEO URLs hata diye gaye hain — 404, redirect nahi.
     if (/^\/(?:en\/)?(?:updates|jobs)(?:\/|$)/.test(path)) {

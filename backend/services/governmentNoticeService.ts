@@ -202,11 +202,12 @@ const EXPIRY_INTERVAL_MS = 60 * 60 * 1000;
 // batch, a short time budget, and no re-download once a PDF has been read.
 const PDF_FACTS_INTERVAL_MS = 20 * 60 * 1000;
 const PDF_FACTS_BATCH_SIZE = 20;
-const PDF_FACTS_CONCURRENCY = 3;
+const PDF_FACTS_CONCURRENCY = 1; // one PDF parsed in RAM at a time (512 MB safety)
 const PDF_FACTS_TIME_BUDGET_MS = 3 * 60 * 1000;
 const ALLOWED_OFFICIAL_SUFFIXES = ['.gov.in', '.nic.in', '.gov', '.ac.in'];
 let schedulerStarted = false;
 let syncInFlight: Promise<{ sources: number; notices: number; errors: string[] }> | null = null;
+let pdfFactsInFlight: Promise<{ attempted: number; updated: number }> | null = null;
 
 // Groups an official notice into the right home-screen card from words the
 // notice itself uses. Never changes facts — only the display category.
@@ -1268,6 +1269,20 @@ export async function syncGovernmentNoticeSources(): Promise<{
  * read; failures are retried in a later batch.
  */
 export async function enrichGovernmentNoticesWithPdfFacts(): Promise<{
+  attempted: number;
+  updated: number;
+}> {
+  if (pdfFactsInFlight) return pdfFactsInFlight;
+  if (!isMongoConnected()) return { attempted: 0, updated: 0 };
+  pdfFactsInFlight = enrichGovernmentNoticesWithPdfFactsInner();
+  try {
+    return await pdfFactsInFlight;
+  } finally {
+    pdfFactsInFlight = null;
+  }
+}
+
+async function enrichGovernmentNoticesWithPdfFactsInner(): Promise<{
   attempted: number;
   updated: number;
 }> {
