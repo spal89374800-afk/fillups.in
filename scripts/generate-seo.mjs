@@ -355,9 +355,9 @@ ${body}
 function servicePage(service, lang, allServices = []) {
   const hi = lang === 'hi';
   const name = titleCase(service.name || service.slug);
-  const canonical = hi ? `${SITE}/hi/services/${service.slug}` : `${SITE}/services/${service.slug}`;
-  const enUrl = `${SITE}/services/${service.slug}`;
-  const hiUrl = `${SITE}/hi/services/${service.slug}`;
+  const canonical = hi ? `${SITE}/hi/services/${service.slug}/` : `${SITE}/services/${service.slug}/`;
+  const enUrl = `${SITE}/services/${service.slug}/`;
+  const hiUrl = `${SITE}/hi/services/${service.slug}/`;
   const description = String(service.description || `${name} online application on fillupo.in.`).slice(0, 155);
   const requirements = Array.isArray(service.requirements) ? service.requirements.filter(Boolean) : [];
   const total = totalFee(service);
@@ -503,9 +503,9 @@ function servicePage(service, lang, allServices = []) {
 
 function indexPage(services, lang) {
   const hi = lang === 'hi';
-  const canonical = hi ? `${SITE}/hi/services` : `${SITE}/services`;
-  const enUrl = `${SITE}/services`;
-  const hiUrl = `${SITE}/hi/services`;
+  const canonical = hi ? `${SITE}/hi/services/` : `${SITE}/services/`;
+  const enUrl = `${SITE}/services/`;
+  const hiUrl = `${SITE}/hi/services/`;
   const heading = hi ? 'सभी सरकारी सेवाएँ और ऑनलाइन फ़ॉर्म' : 'All government services & online forms';
   const description = hi
     ? 'fillupo.in पर विश्वसनीय जन सेवा ऑपरेटरों के साथ ऑनलाइन फ़ॉर्म और सरकारी सेवाएँ।'
@@ -593,15 +593,15 @@ function indexPage(services, lang) {
 function sitemap(services) {
   const urls = [
     `${SITE}/`,
-    `${SITE}/services`,
-    `${SITE}/hi/services`,
+    `${SITE}/services/`,
+    `${SITE}/hi/services/`,
     ...TOOL_SLUGS.flatMap(slug => [
-      `${SITE}/tools/${slug}`,
-      `${SITE}/hi/tools/${slug}`
+      `${SITE}/tools/${slug}/`,
+      `${SITE}/hi/tools/${slug}/`
     ]),
     ...services.flatMap(s => [
-      `${SITE}/services/${s.slug}`,
-      `${SITE}/hi/services/${s.slug}`
+      `${SITE}/services/${s.slug}/`,
+      `${SITE}/hi/services/${s.slug}/`
     ])
   ];
   const seen = new Set();

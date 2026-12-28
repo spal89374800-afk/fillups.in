@@ -154,7 +154,7 @@ function routeSeo(route: string): {
   items: CatalogItem[];
 } {
   const clean = route.replace(/^\/+|\/+$/g, '');
-  const canonical = `${SITE}${route}`;
+  const canonical = route === '/' ? `${SITE}/` : `${SITE}/${clean}/`;
 
   if (ROUTE_META[route]) {
     const meta = ROUTE_META[route];
@@ -282,14 +282,28 @@ if (fs.existsSync(sitemapPath)) {
   const additions: string[] = [];
   for (const route of routes) {
     if (route === '/' || route === '/portal' || isLegacySeoPath(route)) continue;
-    const loc = `${SITE}${route}`;
-    if (!sitemap.includes(`<loc>${loc}</loc>`) && !sitemap.includes(`<loc>${loc}/</loc>`)) {
+    const cleanRoute = route.replace(/^\/+|\/+$/g, '');
+    const loc = `${SITE}/${cleanRoute}/`;
+    const altLoc = `${SITE}/${cleanRoute}`;
+    if (!sitemap.includes(`<loc>${loc}</loc>`) && !sitemap.includes(`<loc>${altLoc}</loc>`)) {
       additions.push(`  <url><loc>${loc}</loc><changefreq>daily</changefreq><priority>0.8</priority></url>`);
     }
   }
-  const finalSitemap = additions.length > 0 && sitemap.includes('</urlset>')
+  let finalSitemap = additions.length > 0 && sitemap.includes('</urlset>')
     ? sitemap.replace('</urlset>', `${additions.join('\n')}\n</urlset>`)
     : sitemap;
+  // Canonicalize to trailing-slash URLs (matches Cloudflare/static-host 307 behavior).
+  finalSitemap = finalSitemap.replace(/<loc>(https:\/\/fillupo\.in(?:\/[a-z0-9][^<]*?)?)<\/loc>/g, (_m, url) => {
+    const normalized = url === `${SITE}/` || url.endsWith('/') ? url : `${url}/`;
+    return `<loc>${normalized}</loc>`;
+  });
+  // Deduplicate <url> entries by <loc>.
+  const seenLoc = new Set<string>();
+  finalSitemap = finalSitemap.replace(/\s*<url>\s*<loc>([^<]+)<\/loc>[\s\S]*?<\/url>/g, (block, loc) => {
+    if (seenLoc.has(loc)) return '';
+    seenLoc.add(loc);
+    return block;
+  });
   fs.writeFileSync(sitemapPath, finalSitemap);
 }
 

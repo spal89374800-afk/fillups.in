@@ -55,7 +55,7 @@ function toolHead(tool, hi) {
   const name = hi ? tool.nameHi : tool.name;
   const title = hi ? `${tool.h1Hi} | fillupo.in` : tool.metaTitle;
   const description = hi ? tool.introHi : tool.metaDescription;
-  const canonical = `${SITE}${hi ? '/hi' : ''}/tools/${tool.slug}`;
+  const canonical = `${SITE}${hi ? '/hi' : ''}/tools/${tool.slug}/`;
   const enUrl = `${SITE}/tools/${tool.slug}`;
   const hiUrl = `${SITE}/hi/tools/${tool.slug}`;
   const steps = tool.steps.map(step => (hi ? step.hi : step.en));
