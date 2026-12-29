@@ -139,7 +139,7 @@ function toolHead(tool, hi) {
     <link rel="alternate" hreflang="hi-IN" href="${esc(hiUrl)}" />
     <link rel="alternate" hreflang="x-default" href="${esc(enUrl)}" />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="fillupo.in" />
+    <meta property="og:site_name" content="fillupo" />
     <meta property="og:title" content="${esc(title)}" />
     <meta property="og:description" content="${esc(description)}" />
     <meta property="og:url" content="${esc(canonical)}" />

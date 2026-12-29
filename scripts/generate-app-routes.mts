@@ -59,9 +59,9 @@ if (fs.existsSync(catalogPath)) {
     for (const item of catalog) {
       if (!item.slug || !item.category) continue;
       const prefix = item.category === 'yojna' ? '/sarkari-yojana' : `/${item.category}`;
+      // Only canonical detail URLs — never emit /results/<slug> or /answer-keys/<slug>
+      // duplicates of /result/<slug> and /answer-key/<slug>.
       routes.add(`${prefix}/${item.slug}`);
-      if (item.category === 'result') routes.add(`/results/${item.slug}`);
-      if (item.category === 'answer-key') routes.add(`/answer-keys/${item.slug}`);
     }
   } catch (error) {
     console.warn('[app-routes] could not read jobs catalog:', error);
@@ -229,7 +229,7 @@ function buildRouteHtml(base: string, seo: ReturnType<typeof routeSeo>): string 
               '@type': 'ListItem',
               position: index + 1,
               name: item.title?.en || item.slug,
-              url: `${SITE}${item.category === 'yojna' ? '/sarkari-yojana' : `/${item.category}`}/${item.slug}`
+              url: `${SITE}${item.category === 'yojna' ? '/sarkari-yojana' : `/${item.category}`}/${item.slug}/`
             }))
           }
         }
@@ -243,12 +243,15 @@ function buildRouteHtml(base: string, seo: ReturnType<typeof routeSeo>): string 
   // Crawlable static content in #root; React replaces it on hydration.
   const listItems = seo.items
     .map(item => {
-      const href = `${item.category === 'yojna' ? '/sarkari-yojana' : `/${item.category}`}/${item.slug}`;
+      const href = `${item.category === 'yojna' ? '/sarkari-yojana' : `/${item.category}`}/${item.slug}/`;
       return `<li><a href="${escapeHtml(href)}">${escapeHtml(item.title?.en || item.slug)}</a>${item.organization?.en ? ` — ${escapeHtml(item.organization.en)}` : ''}${item.lastDate ? ` (Last date: ${escapeHtml(item.lastDate)})` : ''}</li>`;
     })
     .join('\n');
   const body = `<main style="min-height:100vh;padding:32px 20px;max-width:960px;margin:0 auto;font-family:system-ui,sans-serif;background:#07090E;color:#e2e8f0"><h1>${escapeHtml(seo.h1)}</h1><p>${escapeHtml(seo.description)}</p><ul>${listItems}</ul><p><a href="${SITE}/" style="color:#22d3ee">Go to home</a></p></main>`;
-  html = html.replace('<div id="root"></div>', `<div id="root">${body}</div>`);
+  html = html.replace(
+    /<div id="root">[\s\S]*?<\/div>(?=\s*(?:<script[^>]*>\s*<\/script>\s*)*<\/body>)/,
+    () => `<div id="root">${body}</div>`
+  );
   return html;
 }
 

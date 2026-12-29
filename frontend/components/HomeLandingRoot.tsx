@@ -47,7 +47,7 @@ export default function HomeLandingRoot() {
 
   useEffect(() => {
     applyDocumentLanguage(lang);
-    document.title = 'fillupo.in';
+    document.title = 'fillupo – Jan Seva Portal, Sarkari Jobs, Results & Admit Card 2026';
   }, [lang]);
 
   useEffect(() => {

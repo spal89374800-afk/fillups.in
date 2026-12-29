@@ -330,7 +330,7 @@ function pageShell({ lang, title, description, canonical, enUrl, hiUrl, jsonLd, 
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 <meta property="og:type" content="website" />
-<meta property="og:site_name" content="fillupo.in" />
+<meta property="og:site_name" content="fillupo" />
 <meta property="og:title" content="${esc(title)}" />
 <meta property="og:description" content="${esc(description)}" />
 <meta property="og:url" content="${esc(canonical)}" />
@@ -653,9 +653,8 @@ write(path.join(PUBLIC_DIR, 'robots.txt'), [
   'Disallow: /order/',
   'Disallow: /admin',
   'Disallow: /dashboard',
-  // Old embedded jobs/notices site is gone — never crawl legacy URLs.
-  'Disallow: /updates',
-  'Disallow: /jobs',
+  // Removed /updates and /jobs URLs return real HTTP 404. Do NOT disallow them in
+  // robots.txt — Googlebot must crawl the 404 to purge old URLs from its index.
   '',
   `Sitemap: ${SITE}/sitemap.xml`,
   ''

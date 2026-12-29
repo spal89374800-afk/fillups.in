@@ -119,6 +119,11 @@ export default function LandingHome({
         </div>
       </div>
 
+      {/* Primary H1 with consistent brand name + real page topic */}
+      <h1 className="relative z-10 text-center text-xl font-black tracking-tight text-white sm:text-3xl">
+        {t('fillupo – Online Jan Seva & Sarkari Updates', 'fillupo – ऑनलाइन जन सेवा और सरकारी अपडेट')}
+      </h1>
+
       {/* Main headline */}
       <h2 className="landing-hero-title relative z-10 inline-flex max-w-full items-center justify-center rounded-full bg-[#f58220] px-4 py-1.5 text-xs font-black uppercase tracking-wide text-white shadow-lg shadow-orange-950/30 sm:text-sm">
         Bharat&apos;s Digital Legacy

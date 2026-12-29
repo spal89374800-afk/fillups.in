@@ -243,7 +243,7 @@ async function getAppShell(env: any, url: URL): Promise<string> {
     const res = await env.ASSETS.fetch(new Request(new URL('/index.html', url.origin), { method: 'GET' }));
     if (res.ok) {
       const html = await res.text();
-      if (html.includes('<div id="root">')) {
+      if (html.includes('id="root"')) {
         shellCache = html;
         return html;
       }
@@ -277,12 +277,28 @@ function injectMetaIntoShell(
     .replace(/<link\s+rel="canonical"[^>]*>\s*/gi, '')
     .replace(/<meta\s+name="description"[^>]*>\s*/gi, '');
 
+  html = html
+    .replace(/(<meta\s+property="og:site_name"\s+content=")[^"]*(")/i, '$1fillupo$2')
+    .replace(
+      '</head>',
+      () =>
+        `<link rel="canonical" href="${escapeHtml(canonical)}" />\n<meta name="description" content="${escapeHtml(description)}" />\n<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>\n</head>`
+    );
   html = html.replace(
-    '</head>',
-    `<link rel="canonical" href="${escapeHtml(canonical)}" />\n<meta name="description" content="${escapeHtml(description)}" />\n<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>\n</head>`
+    /<div id="root">[\s\S]*?<\/div>(?=\s*(?:<script[^>]*>\s*<\/script>\s*)*<\/body>)/,
+    () => `<div id="root">${body}</div>`
   );
-  html = html.replace('<div id="root"></div>', `<div id="root">${body}</div>`);
   return html;
+}
+
+function permanentRedirect(location: string): Response {
+  return new Response(null, {
+    status: 301,
+    headers: {
+      location,
+      'cache-control': 'public, max-age=3600'
+    }
+  });
 }
 
 function itemUrl(item: any): string {
@@ -339,14 +355,34 @@ async function handlePortalRoute(
     return env.ASSETS.fetch(request);
   }
 
+  // Canonical list-page aliases -> single 301 to the canonical list URL.
+  const aliasListTargets: Record<string, string> = {
+    '/yojna': '/sarkari-yojana',
+    '/samvida': '/samvida-jobs',
+    '/permanent': '/permanent-jobs',
+    '/scholarship': '/scholarships',
+    '/result': '/results',
+    '/answer-key': '/answer-keys'
+  };
+  if (aliasListTargets[cleanPath]) {
+    return permanentRedirect(`${SITE_URL}${aliasListTargets[cleanPath]}/`);
+  }
+
   // 1) Detail pages like /permanent/<slug>, /sarkari-yojana/<slug>, /results/<slug>
   const detailMatch = cleanPath.match(/^\/([a-z-]+)\/([a-z0-9-]+)$/);
   if (detailMatch) {
     const prefix = `/${detailMatch[1]}`;
     const slug = detailMatch[2];
     if (slug !== 'state' && Object.prototype.hasOwnProperty.call(PORTAL_PREFIX_TO_CATEGORY, prefix)) {
+      // Non-canonical prefix (/results/<slug>, /yojna/<slug>, etc.) or missing
+      // trailing slash -> single 301 hop straight to the canonical detail URL.
+      const expectedPath = `${canonicalPrefixForCategory(PORTAL_PREFIX_TO_CATEGORY[prefix])}/${slug}/`;
+      if (url.pathname !== expectedPath) {
+        return permanentRedirect(`${SITE_URL}${expectedPath}`);
+      }
+
       const cache = caches.default;
-      const cacheKey = new Request(`${SITE_URL}${cleanPath}/`, { method: 'GET' });
+      const cacheKey = new Request(`${SITE_URL}${expectedPath}`, { method: 'GET' });
       const hit = await cache.match(cacheKey);
       if (hit) return hit;
 
@@ -363,6 +399,9 @@ async function handlePortalRoute(
           `${item.title?.en || slug} — official notification, eligibility, last date and apply link on fillupo.in.`;
         // Canonical always points to the item's canonical category URL.
         const canonical = itemUrl(item);
+        if (canonical !== `${SITE_URL}${expectedPath}`) {
+          return permanentRedirect(canonical);
+        }
         const jsonLd = {
           '@context': 'https://schema.org',
           '@type': item.category === 'yojna' ? 'Article' : 'WebPage',
@@ -405,6 +444,9 @@ async function handlePortalRoute(
   const catPage = CATEGORY_PAGES.find(c => c.path === cleanPath);
   const stateMatch = cleanPath.match(/^\/sarkari-yojana\/state\/([a-z0-9-]+)$/);
   if (catPage || stateMatch) {
+    if (url.pathname !== `${cleanPath}/`) {
+      return permanentRedirect(`${SITE_URL}${cleanPath}/`);
+    }
     const cache = caches.default;
     const cacheKey = new Request(`${SITE_URL}${cleanPath}/`, { method: 'GET' });
     const hit = await cache.match(cacheKey);
@@ -468,8 +510,8 @@ function robots(): Response {
     'Disallow: /order/',
     'Disallow: /admin',
     'Disallow: /dashboard',
-    'Disallow: /updates',
-    'Disallow: /jobs',
+    // Never disallow removed /updates or /jobs URLs here: Googlebot must be able
+    // to crawl them and receive the real HTTP 404 so it drops them from the index.
     '',
     `Sitemap: ${SITE_URL}/sitemap.xml`,
     ''
@@ -553,6 +595,15 @@ async function proxyToOrigin(request: Request, url: URL): Promise<Response> {
 export default {
   async fetch(request: Request, env: any, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
+
+    // Consolidate HTTP -> HTTPS and www -> apex in a single permanent hop.
+    if (url.hostname === 'www.fillupo.in' || (url.hostname === 'fillupo.in' && url.protocol === 'http:')) {
+      url.protocol = 'https:';
+      url.hostname = 'fillupo.in';
+      url.port = '';
+      return permanentRedirect(url.toString());
+    }
+
     const path = url.pathname.replace(/\/+$/, '') || '/';
 
     if (path === '/robots.txt') return robots();
