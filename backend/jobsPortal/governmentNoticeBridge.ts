@@ -95,36 +95,29 @@ function isOfficialPortalUrl(raw: string): boolean {
 }
 
 function mapNoticeCategory(n: GovernmentNoticePublic): CategoryType {
-  const text = `${n.title} ${n.description}`;
+  const title = String(n.title || '');
   if (n.category === 'scholarship') return 'scholarship';
-  if (n.category === 'admission') return 'admission';
-  if (n.category === 'result') {
-    if (/\b(answer\s*key|provisional\s+key|response\s*sheet|objection)\b|उत्तर\s*कुंजी/i.test(text)) {
-      return 'answer-key';
-    }
+  // Title-first classification so notices posted on 'job' or 'exam' boards still
+  // land in the right portal section (admit cards, results, answer keys etc.).
+  // Note: SSC calls admit cards "Admission Certificate" — check before admission.
+  if (/\b(answer\s*key|answer\s*keys|provisional\s+key|final\s+key|response\s*sheet|objection\s+to)\b|उत्तर\s*कुंजी/i.test(title)) {
+    return 'answer-key';
+  }
+  if (/\b(admit\s*cards?|hall\s*tickets?|intimation\s*slips?|city\s*intimation|exam\s*city|admission\s*certificates?|call\s*letters?)\b|प्रवेश\s*पत्र/i.test(title)) {
+    return n.samvida ? 'samvida-admit-card' : 'admit-card';
+  }
+  if (n.category === 'result' || /\b(result|results|merit\s*lists?|score\s*cards?|scorecards?|cut\s*off|uploading\s+of\s+marks)\b|परिणाम/i.test(title)) {
     return 'result';
   }
   if (n.category === 'admit-card') {
     return n.samvida ? 'samvida-admit-card' : 'admit-card';
   }
-  if (n.category === 'exam') {
-    if (/\b(answer\s*key|provisional\s+key|response\s*sheet)\b|उत्तर\s*कुंजी/i.test(text)) {
-      return 'answer-key';
-    }
-    if (/\b(admit\s*card|hall\s*ticket|exam\s*city|city\s*intimation|call\s*letter)\b|प्रवेश\s*पत्र/i.test(text)) {
-      return n.samvida ? 'samvida-admit-card' : 'admit-card';
-    }
-    if (/\b(result|merit\s*list|scorecard|score\s*card|cut\s*off)\b|परिणाम/i.test(text)) {
-      return 'result';
-    }
-    if (/\b(syllabus|exam\s*pattern)\b|पाठ्यक्रम/i.test(text)) {
-      return 'syllabus';
-    }
-    if (/\b(admission|counselling|counseling|seat\s*allotment)\b/i.test(text)) {
-      return 'admission';
-    }
+  if (/\b(syllabus|exam\s*pattern)\b|पाठ्यक्रम/i.test(title)) {
+    return 'syllabus';
   }
-  // job and remaining exam notices from official recruitment boards:
+  if (n.category === 'admission' || /\b(admission|counselling|counseling|seat\s*allotment)\b/i.test(title)) {
+    return 'admission';
+  }
   return n.samvida ? 'samvida' : 'permanent';
 }
 
