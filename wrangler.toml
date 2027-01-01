@@ -28,7 +28,13 @@ run_worker_first = [
   "/samvida-admit-card", "/samvida-admit-card/*",
   "/results", "/results/*", "/result", "/result/*",
   "/answer-keys", "/answer-keys/*", "/answer-key", "/answer-key/*",
-  "/syllabus", "/syllabus/*"
+  "/syllabus", "/syllabus/*",
+  # Static HTML tool/service pages also go through the Worker first so missing
+  # trailing slashes get a permanent 301 instead of Assets' temporary 307.
+  "/services", "/services/*",
+  "/tools", "/tools/*",
+  "/hi/services", "/hi/services/*",
+  "/hi/tools", "/hi/tools/*"
 ]
 
 [[routes]]

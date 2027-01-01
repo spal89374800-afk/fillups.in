@@ -772,6 +772,19 @@ export default {
       }
     }
 
+    // Non-file HTML documents served from static Assets (e.g. /tools/merge-pdf,
+    // /services) canonicalize missing trailing slash with a permanent 301 instead
+    // of Cloudflare Assets' temporary 307 redirect.
+    if (
+      (request.method === 'GET' || request.method === 'HEAD') &&
+      !url.pathname.endsWith('/') &&
+      !/\.[a-zA-Z0-9]{1,10}$/.test(path)
+    ) {
+      const canonicalUrl = new URL(url.toString());
+      canonicalUrl.pathname = `${path}/`;
+      return permanentRedirect(canonicalUrl.toString());
+    }
+
     // Everything else is served by Cloudflare Assets (static files, service/tool
     // SEO pages, SPA shells, 404.html).
     if (env?.ASSETS) {
