@@ -639,22 +639,12 @@ try {
   process.exit(0);
 }
 
+// Never Disallow URLs we want Google to drop from its index (/jobs, /updates,
+// /portal, /login, /admin, etc.) — those return real HTTP 404 on the canonical
+// domain, and Googlebot must be allowed to crawl them to see that 404.
 write(path.join(PUBLIC_DIR, 'robots.txt'), [
   'User-agent: *',
   'Allow: /',
-  // Public read-only catalog APIs are needed so Googlebot and agentic browsers
-  // can render the jobs/yojana portal and its service/review data.
-  'Allow: /api/items',
-  'Allow: /api/urgent',
-  'Allow: /api/public/',
-  'Allow: /api/tool-reviews',
-  'Disallow: /api/',
-  'Disallow: /login',
-  'Disallow: /order/',
-  'Disallow: /admin',
-  'Disallow: /dashboard',
-  // Removed /updates and /jobs URLs return real HTTP 404. Do NOT disallow them in
-  // robots.txt — Googlebot must crawl the 404 to purge old URLs from its index.
   '',
   `Sitemap: ${SITE}/sitemap.xml`,
   ''

@@ -40,12 +40,12 @@ if (isToolPage && toolSlug) {
       />
     );
   });
-} else if (pathname === '/' || pathname === '/portal') {
+} else if (pathname === '/') {
   // Lightweight home screen first; the full cyber-cafe app loads on interaction.
   void import('./components/HomeLandingRoot.tsx').then(({ default: HomeLandingRoot }) =>
     root.render(<HomeLandingRoot />)
   );
-} else if (/^\/(?:en\/)?(?:updates|jobs)(?:\/|$)/.test(pathname)) {
+} else if (/^\/(?:(?:en\/)?(?:updates|jobs)|portal)(?:\/|$)/.test(pathname)) {
   // Old embedded jobs/notice SEO URLs are gone — 404, no redirect.
   root.render(
     <main style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: 24 }}>

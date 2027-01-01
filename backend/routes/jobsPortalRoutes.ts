@@ -232,6 +232,8 @@ jobsPortalRouter.get('/items-sitemap-index', (_req: Request, res: Response) => {
       slug: item.slug,
       category: item.category,
       stateSlug: item.stateSlug || '',
+      startDate: item.startDate || '',
+      lifecycleStatus: item.lifecycleStatus || 'active',
       title: { en: typeof item.title?.en === 'string' ? item.title.en : '' }
     }));
   res.setHeader('cache-control', 'public, max-age=30, s-maxage=60');

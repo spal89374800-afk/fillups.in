@@ -3,8 +3,10 @@ import { Router } from 'express';
 import { getAdminToken } from '../env.ts';
 import { isMongoConnected } from '../config/db.ts';
 import {
+  GovernmentNoticeModel,
   GovernmentNoticeSourceModel
 } from '../models/index.ts';
+import { getGovernmentNoticeBridgeItems } from '../jobsPortal/governmentNoticeBridge.ts';
 import {
   GOVERNMENT_NOTICE_CATEGORIES,
   isOfficialGovernmentUrl,
@@ -53,6 +55,45 @@ governmentNoticeRouter.get('/public/notices', async (req, res) => {
       success: false,
       error: isMongoConnected() ? 'Could not load government notices.' : 'Government notices are temporarily unavailable.'
     });
+  }
+});
+
+// Public, read-only sync health: real per-source lastSyncedAt timestamps and the
+// number of live official notices currently bridged into /api/items + sitemap.
+governmentNoticeRouter.get('/public/notices-sync-status', async (_req, res) => {
+  try {
+    if (!isMongoConnected()) {
+      return res.status(503).json({ success: false, error: 'MongoDB not connected.' });
+    }
+    const now = new Date();
+    const [sources, publishedActive] = await Promise.all([
+      GovernmentNoticeSourceModel.find()
+        .sort({ lastSyncedAt: -1 })
+        .select('id name lastSyncedAt lastItemCount lastSyncError enabled')
+        .lean(),
+      GovernmentNoticeModel.countDocuments({
+        status: 'published',
+        $or: [{ lastDate: { $exists: false } }, { lastDate: null }, { lastDate: { $gt: now } }]
+      })
+    ]);
+    res.setHeader('cache-control', 'no-store');
+    res.json({
+      success: true,
+      serverTime: now.toISOString(),
+      mongoConnected: true,
+      publishedActiveInMongo: publishedActive,
+      bridgedIntoPortalCatalog: getGovernmentNoticeBridgeItems().length,
+      sources: sources.map((s: any) => ({
+        id: s.id,
+        name: s.name,
+        lastSyncedAt: s.lastSyncedAt ? new Date(s.lastSyncedAt).toISOString() : null,
+        lastItemCount: s.lastItemCount ?? null,
+        hasError: Boolean(s.lastSyncError),
+        enabled: s.enabled !== false
+      }))
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error instanceof Error ? error.message : 'Status query failed' });
   }
 });
 

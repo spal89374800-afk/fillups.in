@@ -13,6 +13,7 @@ import {
   saveSyncedItems,
   saveSyncSummary
 } from './catalogStore';
+import { getGovernmentNoticeBridgeItems } from './governmentNoticeBridge.ts';
 import { extractOfficialPdfDetails, PdfExtractionResult, PdfMatchContext } from './officialPdfExtractor';
 import {
   applyResolvedNoticeToItem,
@@ -1004,6 +1005,12 @@ export function verifyPortalItem(item: PortalItem, todayIST: string): PortalItem
     }
   }
 
+  // Items bridged from official GovernmentNoticeModel feeds (NTA/SSC/BSSC/UPPBPB/SHS/NHM)
+  // already come from verified official domains and carry real release/close dates.
+  // They must not be rejected by headline-year heuristics (e.g. a Dec 2026 notice titled
+  // "...Examination, 2026" or a past-year paper rule still active in Jan 2027).
+  const isOfficialFeedItem = Boolean(item.verification?.officialFeedSource);
+
   const pastYears = Array.from({ length: 6 }, (_, i) => String(currentYear - 1 - i)); // e.g. 2025..2020
   const titleText = `${item.title.en} ${item.title.hi}`;
   const mentionsPastYear = pastYears.some((yr) => titleText.includes(yr));
@@ -1030,11 +1037,12 @@ export function verifyPortalItem(item: PortalItem, todayIST: string): PortalItem
     level2DateSanity = 'year_mismatch_blocked';
     lifecycleStatus = 'closed';
     verificationNote = 'Blocked (Track B L2 Anti-Scam Gate): Private/trust hospital cannot demand candidate HR fee.';
-  } else if (item.noticeYear < currentYear && (item.deadlineType === 'fixed' || Boolean(item.verification?.autoDiscovered))) {
+  } else if (!isOfficialFeedItem && item.noticeYear < currentYear && (item.deadlineType === 'fixed' || Boolean(item.verification?.autoDiscovered))) {
     level2DateSanity = 'year_mismatch_blocked';
     lifecycleStatus = 'closed';
     verificationNote = `Blocked from Active: Official notice year (${item.noticeYear}) is older than ${currentYear}. Moved to Closed Archive.`;
   } else if (
+    !isOfficialFeedItem &&
     mentionsPastYear &&
     !mentionsCurrentOrNextYear &&
     (item.deadlineType === 'fixed' || (Boolean(item.verification?.autoDiscovered) && item.category !== 'yojna'))
@@ -1043,6 +1051,7 @@ export function verifyPortalItem(item: PortalItem, todayIST: string): PortalItem
     lifecycleStatus = 'closed';
     verificationNote = `Year Sanity Guard triggered: Past-year notice cannot be listed as active ${currentYear}.`;
   } else if (
+    !isOfficialFeedItem &&
     (item.category === 'admit-card' || item.category === 'samvida-admit-card') &&
     !item.verification?.autoDiscovered
   ) {
@@ -1091,6 +1100,7 @@ export function verifyPortalItem(item: PortalItem, todayIST: string): PortalItem
   } else if (item.deadlineType === 'ongoing') {
     const isUndatedAutoRelease =
       Boolean(item.verification?.autoDiscovered) &&
+      !isOfficialFeedItem &&
       (item.category === 'admit-card' ||
         item.category === 'samvida-admit-card' ||
         item.category === 'answer-key' ||
@@ -1158,21 +1168,26 @@ let verifiedCatalogCache: {
   at: number;
   todayIST: string;
   source: PortalItem[];
+  bridgeSource: PortalItem[];
   items: PortalItem[];
 } | null = null;
 
 export function getVerifiedCatalog(): PortalItem[] {
   const todayIST = getTodayIST();
   const now = Date.now();
+  const bridgeItems = getGovernmentNoticeBridgeItems();
   if (
     verifiedCatalogCache &&
     verifiedCatalogCache.todayIST === todayIST &&
     verifiedCatalogCache.source === liveSyncedExtras &&
+    verifiedCatalogCache.bridgeSource === bridgeItems &&
     now - verifiedCatalogCache.at < 10_000
   ) {
     return verifiedCatalogCache.items;
   }
-  const combined = [...liveSyncedExtras, ...RAW_PORTAL_CATALOG];
+  // Live official-feed notices (persisted in MongoDB) come first so they surface
+  // at the top of list pages and inside the first crawlable batch of HTML links.
+  const combined = [...bridgeItems, ...liveSyncedExtras, ...RAW_PORTAL_CATALOG];
   const deduped = new Map<string, PortalItem>();
   for (const item of combined) {
     if (!deduped.has(item.slug)) {
@@ -1180,7 +1195,7 @@ export function getVerifiedCatalog(): PortalItem[] {
     }
   }
   const items = Array.from(deduped.values());
-  verifiedCatalogCache = { at: now, todayIST, source: liveSyncedExtras, items };
+  verifiedCatalogCache = { at: now, todayIST, source: liveSyncedExtras, bridgeSource: bridgeItems, items };
   return items;
 }
 

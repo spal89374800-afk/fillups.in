@@ -222,12 +222,14 @@ export const DetailPage: React.FC<DetailPageProps> = ({
   const isClosingSoon = status === 'closing_soon';
 
   const seoPrefix = item.category === 'yojna' ? '/sarkari-yojana' : `/${item.category}`;
-  const fullSeoUrl = `https://fillupo.in${seoPrefix}/${item.slug}`;
+  // Canonical must always match the trailing-slash URL that returns HTTP 200.
+  // Using a non-slash URL here rewrites the canonical on hydration to a 301 target.
+  const fullSeoUrl = `https://fillupo.in${seoPrefix}/${item.slug}/`;
 
   // Inject JSON-LD Schema.org structured data & page title
   useEffect(() => {
     const titleText = lang === 'en' ? item.title.en : item.title.hi;
-    const pageTitle = `${titleText} | fillupo.in`;
+    const pageTitle = `${titleText} | fillupo`;
     const pageDesc = `${titleText} - ${item.state}. ${lang === 'en' ? item.description.en : item.description.hi}`.slice(0, 160);
     document.title = pageTitle;
 
@@ -243,7 +245,10 @@ export const DetailPage: React.FC<DetailPageProps> = ({
     setMeta('meta[name="twitter:title"]', 'content', pageTitle);
     setMeta('meta[name="twitter:description"]', 'content', pageDesc);
 
-    const scriptId = 'fillupo-jsonld-schema';
+    // Reuse the server-rendered JSON-LD node so there is a single consistent
+    // schema block (never emit JobPosting on results, admit cards or notices —
+    // Google penalizes non-job JobPosting markup and invalid validThrough).
+    const scriptId = 'page-jsonld';
     let scriptEl = document.getElementById(scriptId) as HTMLScriptElement | null;
     if (!scriptEl) {
       scriptEl = document.createElement('script');
@@ -252,48 +257,20 @@ export const DetailPage: React.FC<DetailPageProps> = ({
       document.head.appendChild(scriptEl);
     }
 
-    const schemaPayload =
-      item.category === 'yojna'
-        ? {
-            '@context': 'https://schema.org',
-            '@type': 'GovernmentService',
-            name: item.title.en,
-            serviceType: item.sector,
-            provider: {
-              '@type': 'GovernmentOrganization',
-              name: item.organization.en
-            },
-            areaServed: item.state,
-            url: fullSeoUrl
-          }
-        : {
-            '@context': 'https://schema.org',
-            '@type': 'JobPosting',
-            title: item.title.en,
-            description: item.description.en,
-            datePosted: item.startDate,
-            validThrough: item.lastDate || undefined,
-            hiringOrganization: {
-              '@type': 'Organization',
-              name: item.organization.en,
-              sameAs: item.officialUrl
-            },
-            jobLocation: {
-              '@type': 'Place',
-              address: {
-                '@type': 'PostalAddress',
-                addressRegion: item.state,
-                addressCountry: 'IN'
-              }
-            }
-          };
-
-    scriptEl.textContent = JSON.stringify(schemaPayload);
-
-    return () => {
-      const existing = document.getElementById(scriptId);
-      if (existing) existing.remove();
+    const descriptionText = lang === 'en' ? item.description.en : item.description.hi;
+    const schemaPayload = {
+      '@context': 'https://schema.org',
+      '@type': item.category === 'yojna' ? 'Article' : 'WebPage',
+      '@id': `${fullSeoUrl}#webpage`,
+      url: fullSeoUrl,
+      name: titleText,
+      headline: titleText,
+      description: descriptionText,
+      inLanguage: lang === 'hi' ? 'hi-IN' : 'en-IN',
+      isPartOf: { '@id': 'https://fillupo.in/#website' }
     };
+
+    scriptEl.textContent = JSON.stringify(schemaPayload).replace(/</g, '\\u003c');
   }, [item, lang, fullSeoUrl]);
 
   const handleShare = async () => {

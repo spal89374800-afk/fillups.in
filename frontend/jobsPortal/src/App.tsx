@@ -725,19 +725,20 @@ export default function App() {
     if (selectedSlug) return; // DetailPage handles its own metadata
     const baseUrl = window.location.origin || 'https://fillupo.in';
     const currentPath = window.location.pathname || '/';
-    const canonicalUrl = `${baseUrl}${currentPath}`;
-    let pageTitle = 'fillupo.in — All-India Sarkari Jobs, Samvida & Yojana Portal';
+    const normalizedPath = currentPath === '/' || currentPath.endsWith('/') ? currentPath : `${currentPath}/`;
+    const canonicalUrl = `${baseUrl}${normalizedPath}`;
+    let pageTitle = 'fillupo — All-India Sarkari Jobs, Samvida & Yojana Portal';
     let pageDesc =
       'Check live auto-synced All-State Sarkari Yojana, Samvida Jobs, Permanent Sarkari Naukri, Admit Cards, Results & Scholarships with direct .gov.in apply links.';
 
     if (activeCategory === 'yojna' && currentStateObj) {
-      pageTitle = `${currentStateObj.name} Sarkari Yojana — Active Schemes | fillupo.in`;
-      pageDesc = `Latest verified ${currentStateObj.name} Sarkari Yojana and government welfare schemes with eligibility, documents, and direct .gov.in apply links on fillupo.in.`;
+      pageTitle = `${currentStateObj.name} Sarkari Yojana — Active Schemes | fillupo`;
+      pageDesc = `Latest verified ${currentStateObj.name} Sarkari Yojana and government welfare schemes with eligibility, documents, and direct .gov.in apply links on fillupo.`;
     } else if (currentStateObj) {
-      pageTitle = `${currentStateObj.name} ${currentCategoryConfig.labelEn} | fillupo.in`;
-      pageDesc = `Latest verified ${currentStateObj.name} ${currentCategoryConfig.labelEn} with closing-date checks and direct official links on fillupo.in.`;
+      pageTitle = `${currentStateObj.name} ${currentCategoryConfig.labelEn} | fillupo`;
+      pageDesc = `Latest verified ${currentStateObj.name} ${currentCategoryConfig.labelEn} with closing-date checks and direct official links on fillupo.`;
     } else {
-      pageTitle = `${currentCategoryConfig.labelEn} — All-India Live Updates | fillupo.in`;
+      pageTitle = `${currentCategoryConfig.labelEn} — All-India Live Updates | fillupo`;
       pageDesc = `Live auto-synced ${currentCategoryConfig.labelEn} across all 28 States & 8 UTs with verified dates and direct official .gov.in links on fillupo.in.`;
     }
 

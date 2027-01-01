@@ -163,6 +163,7 @@ export interface GovernmentNoticePublic {
   publishedAt?: string;
   lastDate?: string;
   updatedAt?: string;
+  createdAt?: string;
 }
 
 interface FeedItem {
@@ -1044,8 +1045,26 @@ function publicNotice(notice: any): GovernmentNoticePublic {
     samvida: Boolean(notice.samvida) || isSamvidaNotice(`${notice.title || ''} ${notice.description || ''}`),
     publishedAt: notice.publishedAt ? new Date(notice.publishedAt).toISOString() : undefined,
     lastDate: notice.lastDate ? new Date(notice.lastDate).toISOString() : undefined,
-    updatedAt: notice.updatedAt ? new Date(notice.updatedAt).toISOString() : undefined
+    updatedAt: notice.updatedAt ? new Date(notice.updatedAt).toISOString() : undefined,
+    createdAt: notice.createdAt ? new Date(notice.createdAt).toISOString() : undefined
   };
+}
+
+// Optional hook (registered by the portal catalog bridge) so freshly imported or
+// PDF-enriched notices reach /api/items and sitemap.xml immediately after sync.
+let catalogRefreshHook: (() => Promise<unknown>) | null = null;
+
+export function setGovernmentNoticeCatalogRefreshHook(fn: (() => Promise<unknown>) | null): void {
+  catalogRefreshHook = fn;
+}
+
+async function runCatalogRefreshHook(): Promise<void> {
+  if (!catalogRefreshHook) return;
+  try {
+    await catalogRefreshHook();
+  } catch (error) {
+    console.warn('[government-notices] Catalog refresh hook failed:', error instanceof Error ? error.message : error);
+  }
 }
 
 export async function listGovernmentNotices(options: {
@@ -1249,6 +1268,7 @@ export async function syncGovernmentNoticeSources(): Promise<{
       }
     }
     await expireGovernmentNotices();
+    await runCatalogRefreshHook();
     return { sources: sources.length, notices: imported, errors };
   })();
   try {
@@ -1338,6 +1358,7 @@ async function enrichGovernmentNoticesWithPdfFactsInner(): Promise<{
   };
 
   await Promise.all(Array.from({ length: PDF_FACTS_CONCURRENCY }, () => worker()));
+  if (updated > 0) await runCatalogRefreshHook();
   return { attempted, updated };
 }
 

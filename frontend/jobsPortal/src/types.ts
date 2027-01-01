@@ -47,6 +47,7 @@ export interface VerificationReport {
   verifiedSources?: string[];
   corroborationCount?: number;
   autoDiscovered?: boolean;
+  officialFeedSource?: boolean;
   securityTrack?: 'govt_4_level' | 'institutional_4_level';
   zeroMiddlemanFeeCheck?: 'passed' | 'blocked';
   pdfExtractedFields?: string[];

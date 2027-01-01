@@ -33,7 +33,6 @@ if (!fs.existsSync(indexHtml)) {
 const shell = fs.readFileSync(indexHtml, 'utf8');
 const routes = new Set<string>([
   '/',
-  '/portal',
   '/sarkari-yojana',
   '/samvida-jobs',
   '/permanent-jobs',
@@ -260,7 +259,7 @@ for (const route of routes) {
   const clean = route.replace(/^\/+|\/+$/g, '');
   const dir = clean ? path.join(distDir, ...clean.split('/')) : distDir;
   fs.mkdirSync(dir, { recursive: true });
-  const html = route === '/' || route === '/portal' ? shell : buildRouteHtml(shell, routeSeo(route));
+  const html = route === '/' ? shell : buildRouteHtml(shell, routeSeo(route));
   fs.writeFileSync(path.join(dir, 'index.html'), html);
   written += 1;
 }
@@ -276,15 +275,15 @@ fs.writeFileSync(
 
 const sitemapPath = path.join(distDir, 'sitemap.xml');
 if (fs.existsSync(sitemapPath)) {
-  const isLegacySeoPath = (route: string) => /^\/(?:en\/)?(?:updates|jobs)(?:\/|$)/.test(route);
+  const isLegacySeoPath = (route: string) => /^\/(?:(?:en\/)?(?:updates|jobs)|portal)(?:\/|$)/.test(route);
   let sitemap = fs.readFileSync(sitemapPath, 'utf8');
   sitemap = sitemap.replace(
-    /\s*<url>\s*<loc>https:\/\/fillupo\.in\/(?:en\/)?(?:updates|jobs)(?:\/[^<]*)?<\/loc>[\s\S]*?<\/url>/g,
+    /\s*<url>\s*<loc>https:\/\/fillupo\.in\/(?:(?:en\/)?(?:updates|jobs)|portal)(?:\/[^<]*)?<\/loc>[\s\S]*?<\/url>/g,
     ''
   );
   const additions: string[] = [];
   for (const route of routes) {
-    if (route === '/' || route === '/portal' || isLegacySeoPath(route)) continue;
+    if (route === '/' || isLegacySeoPath(route)) continue;
     const cleanRoute = route.replace(/^\/+|\/+$/g, '');
     const loc = `${SITE}/${cleanRoute}/`;
     const altLoc = `${SITE}/${cleanRoute}`;

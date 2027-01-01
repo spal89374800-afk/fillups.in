@@ -100,22 +100,12 @@ export function createSeoRouter(options: { distPath: string; isProduction: boole
   };
 
   router.get('/robots.txt', (_req, res) => {
+    // Never Disallow URLs we want removed from Google's index (/jobs, /updates,
+    // /portal, /login, etc.) — Googlebot must be allowed to crawl them so it sees
+    // HTTP 404 / noindex instead of "Indexed, though blocked by robots.txt".
     res.type('text/plain').send([
       'User-agent: *',
       'Allow: /',
-      // Public read-only catalog APIs must be crawlable so Googlebot and
-      // agentic browsers can render the jobs/yojana portal content.
-      'Allow: /api/items',
-      'Allow: /api/urgent',
-      'Allow: /api/public/',
-      'Allow: /api/tool-reviews',
-      'Disallow: /api/',
-      'Disallow: /login',
-      'Disallow: /order/',
-      'Disallow: /admin',
-      'Disallow: /dashboard',
-      'Disallow: /updates',
-      'Disallow: /jobs',
       '',
       `Sitemap: ${siteUrl}/sitemap.xml`,
       ''
@@ -124,43 +114,38 @@ export function createSeoRouter(options: { distPath: string; isProduction: boole
 
   router.get('/sitemap.xml', async (_req, res) => {
     const services = listPublicServices();
-    const now = new Date().toISOString();
     const staticUrls = [
       `${siteUrl}/`,
-      `${siteUrl}/services`,
-      `${siteUrl}/hi/services`,
+      `${siteUrl}/services/`,
+      `${siteUrl}/hi/services/`,
       ...[...TOOL_SLUGS].flatMap(slug => [
-        `${siteUrl}/tools/${slug}`,
-        `${siteUrl}/hi/tools/${slug}`
+        `${siteUrl}/tools/${slug}/`,
+        `${siteUrl}/hi/tools/${slug}/`
       ])
     ];
     const serviceUrls = services.flatMap(service => {
-      const lastmod = service.updatedAt || now;
+      const lastmod = service.updatedAt ? String(service.updatedAt) : '';
       return [
-        `${siteUrl}/services/${service.slug}`,
-        `${siteUrl}/hi/services/${service.slug}`
+        `${siteUrl}/services/${service.slug}/`,
+        `${siteUrl}/hi/services/${service.slug}/`
       ].map(url => ({ url, lastmod }));
     });
-    // Legacy /updates notice pages are gone, so they are no longer sitemapped.
     const urls = [
-      ...staticUrls.map(url => ({ url, lastmod: now })),
+      ...staticUrls.map(url => ({ url, lastmod: '' })),
       ...serviceUrls
     ];
     const body = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(item => `  <url>
-    <loc>${escapeXml(item.url)}</loc>
-    <lastmod>${escapeXml(item.lastmod)}</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>${item.url.endsWith('/services') || item.url.endsWith('/hi/services') ? '0.9' : '0.8'}</priority>
+    <loc>${escapeXml(item.url)}</loc>${item.lastmod ? `\n    <lastmod>${escapeXml(item.lastmod)}</lastmod>` : ''}
   </url>`).join('\n')}
 </urlset>`;
     res.type('application/xml').setHeader('cache-control', 'public, max-age=300, s-maxage=600');
     res.send(body);
   });
 
-  // Purane embedded jobs/notice SEO pages hata diye gaye hain — 404, redirect nahi.
-  router.get(/^\/(?:en\/)?(?:updates|jobs)(?:\/|$)/, (_req, res) => {
+  // Purane embedded jobs/notice/portal SEO pages hata diye gaye hain — 404, redirect nahi.
+  router.get(/^\/(?:(?:en\/)?(?:updates|jobs)|portal)(?:\/|$)/, (_req, res) => {
     res.status(404).type('html').setHeader('cache-control', 'no-store').send(
       '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>404 Not Found | fillupo.in</title></head>' +
       '<body><h1>404 — Page Not Found</h1><p>This old jobs/updates page no longer exists.</p><p><a href="/">Go to home</a></p></body></html>'

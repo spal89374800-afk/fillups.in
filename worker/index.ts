@@ -262,9 +262,10 @@ function injectMetaIntoShell(
     canonical: string;
     body: string;
     jsonLd: unknown;
+    extraJsonLd?: unknown;
   }
 ): string {
-  const { title, description, canonical, body, jsonLd } = opts;
+  const { title, description, canonical, body, jsonLd, extraJsonLd } = opts;
   let html = shell
     .replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(title)}</title>`)
     .replace(/(<meta\s+name="description"\s+content=")[^"]*(")/i, `$1${escapeHtml(description)}$2`)
@@ -282,7 +283,7 @@ function injectMetaIntoShell(
     .replace(
       '</head>',
       () =>
-        `<link rel="canonical" href="${escapeHtml(canonical)}" />\n<meta name="description" content="${escapeHtml(description)}" />\n<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>\n</head>`
+        `<link rel="canonical" href="${escapeHtml(canonical)}" />\n<meta name="description" content="${escapeHtml(description)}" />\n<script type="application/ld+json" id="page-jsonld">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>\n${extraJsonLd ? `<script type="application/ld+json">${JSON.stringify(extraJsonLd).replace(/</g, '\\u003c')}</script>\n` : ''}</head>`
     );
   html = html.replace(
     /<div id="root">[\s\S]*?<\/div>(?=\s*(?:<script[^>]*>\s*<\/script>\s*)*<\/body>)/,
@@ -306,30 +307,78 @@ function itemUrl(item: any): string {
   return `${SITE_URL}${prefix}/${item.slug}/`;
 }
 
-function buildDetailBody(item: any): string {
+const CATEGORY_LIST_INFO: Record<string, { path: string; label: string }> = {
+  yojna: { path: '/sarkari-yojana/', label: 'Sarkari Yojana' },
+  samvida: { path: '/samvida-jobs/', label: 'Samvida Jobs' },
+  permanent: { path: '/permanent-jobs/', label: 'Permanent Government Jobs' },
+  'private-jobs': { path: '/private-jobs/', label: 'Private Jobs' },
+  admission: { path: '/admission/', label: 'Admission' },
+  scholarship: { path: '/scholarships/', label: 'Scholarships' },
+  'admit-card': { path: '/admit-card/', label: 'Admit Card' },
+  'samvida-admit-card': { path: '/samvida-admit-card/', label: 'Samvida Admit Card' },
+  result: { path: '/results/', label: 'Sarkari Results' },
+  'answer-key': { path: '/answer-keys/', label: 'Answer Keys' },
+  syllabus: { path: '/syllabus/', label: 'Syllabus' }
+};
+
+function buildDetailBody(
+  item: any,
+  relatedItems: any[] = [],
+  listInfo: { path: string; label: string } = { path: '/', label: 'Home' }
+): string {
   const title = item.title?.en || item.title || item.slug;
   const org = item.organization?.en || item.organization || '';
-  const desc = item.description?.en || item.description || title;
+  const desc = String(item.description?.en || item.description || title).slice(0, 600);
   const facts: string[] = [];
   if (org) facts.push(`Organization: ${org}`);
+  if (item.state) facts.push(`State / Region: ${item.state}`);
+  if (item.totalPosts) facts.push(`Total Posts: ${item.totalPosts}`);
   if (item.qualification) facts.push(`Qualification: ${item.qualification}`);
+  if (item.ageLimit) facts.push(`Age Limit: ${item.ageLimit}`);
+  if (item.fee) facts.push(`Application Fee: ${item.fee}`);
+  if (item.startDate) facts.push(`Start / Release Date: ${item.startDate}`);
   if (item.lastDate) facts.push(`Last date: ${item.lastDate}`);
   if (item.advertisementNo) facts.push(`Advt No: ${item.advertisementNo}`);
   const factsHtml = facts.length
     ? `<ul>${facts.map(f => `<li>${escapeHtml(f)}</li>`).join('')}</ul>`
     : '';
-  return `<main style="min-height:100vh;padding:32px 20px;max-width:960px;margin:0 auto;font-family:system-ui,sans-serif;background:#07090E;color:#e2e8f0"><h1>${escapeHtml(title)}</h1><p>${escapeHtml(desc)}</p>${factsHtml}<p><a href="${SITE_URL}/" style="color:#22d3ee">Go to home</a></p></main>`;
+
+  const eligibility = Array.isArray(item.eligibility?.en) ? item.eligibility.en.filter(Boolean).slice(0, 5) : [];
+  const eligibilityHtml = eligibility.length
+    ? `<section><h2>Eligibility</h2><ul>${eligibility.map((e: string) => `<li>${escapeHtml(e)}</li>`).join('')}</ul></section>`
+    : '';
+  const howTo = Array.isArray(item.howToApply?.en) ? item.howToApply.en.filter(Boolean).slice(0, 5) : [];
+  const howToHtml = howTo.length
+    ? `<section><h2>How to Apply / Check</h2><ol>${howTo.map((s: string) => `<li>${escapeHtml(s)}</li>`).join('')}</ol></section>`
+    : '';
+
+  const officialTarget = String(item.applyUrl || item.officialUrl || '');
+  const officialLinkHtml = officialTarget.startsWith('https://')
+    ? `<p><a href="${escapeHtml(officialTarget)}" rel="noopener" style="color:#22d3ee;font-weight:700">Official Notification / Apply Link →</a></p>`
+    : '';
+
+  const relatedHtml = relatedItems.length
+    ? `<section><h2>Latest ${escapeHtml(listInfo.label)} Updates</h2><ul>${relatedItems
+        .map(other => {
+          const href = itemUrl(other).replace(SITE_URL, '');
+          const otherTitle = other.title?.en || other.title || other.slug;
+          return `<li><a href="${escapeHtml(href)}">${escapeHtml(otherTitle)}</a></li>`;
+        })
+        .join('')}</ul></section>`
+    : '';
+
+  return `<main style="min-height:100vh;padding:32px 20px;max-width:960px;margin:0 auto;font-family:system-ui,sans-serif;background:#07090E;color:#e2e8f0"><nav aria-label="Breadcrumb" style="margin-bottom:16px;color:#94a3b8"><a href="/" style="color:#22d3ee">Home</a> › <a href="${listInfo.path}" style="color:#22d3ee">${escapeHtml(listInfo.label)}</a> › <span>${escapeHtml(String(title).slice(0, 80))}</span></nav><article><h1>${escapeHtml(title)}</h1><p>${escapeHtml(desc)}</p>${factsHtml}${eligibilityHtml}${howToHtml}${officialLinkHtml}</article>${relatedHtml}</main>`;
 }
 
 function buildListBody(heading: string, description: string, items: any[]): string {
   const listItems = items
-    .slice(0, 40)
+    .slice(0, 120)
     .map(item => {
       const href = itemUrl(item).replace(SITE_URL, '');
       return `<li><a href="${escapeHtml(href)}">${escapeHtml(item.title?.en || item.title || item.slug)}</a></li>`;
     })
     .join('');
-  return `<main style="min-height:100vh;padding:32px 20px;max-width:960px;margin:0 auto;font-family:system-ui,sans-serif;background:#07090E;color:#e2e8f0"><h1>${escapeHtml(heading)}</h1><p>${escapeHtml(description)}</p><ul>${listItems}</ul><p><a href="${SITE_URL}/" style="color:#22d3ee">Go to home</a></p></main>`;
+  return `<main style="min-height:100vh;padding:32px 20px;max-width:960px;margin:0 auto;font-family:system-ui,sans-serif;background:#07090E;color:#e2e8f0"><nav aria-label="Breadcrumb" style="margin-bottom:16px"><a href="/" style="color:#22d3ee">Home</a></nav><h1>${escapeHtml(heading)}</h1><p>${escapeHtml(description)}</p><ul>${listItems}</ul><p><a href="${SITE_URL}/" style="color:#22d3ee">Go to home</a></p></main>`;
 }
 
 function htmlResponse(html: string, status = 200, extraHeaders: Record<string, string> = {}): Response {
@@ -360,10 +409,11 @@ async function handlePortalRoute(
     '/yojna': '/sarkari-yojana',
     '/samvida': '/samvida-jobs',
     '/permanent': '/permanent-jobs',
-    '/scholarship': '/scholarships',
     '/result': '/results',
+    '/scholarship': '/scholarships',
     '/answer-key': '/answer-keys'
   };
+  const istYear = new Date(Date.now() + 5.5 * 3600 * 1000).getUTCFullYear();
   if (aliasListTargets[cleanPath]) {
     return permanentRedirect(`${SITE_URL}${aliasListTargets[cleanPath]}/`);
   }
@@ -393,49 +443,70 @@ async function handlePortalRoute(
       }
       if (result.status === 'found') {
         const item = result.item;
-        const title = `${item.title?.en || item.title || slug} | fillupo.in`;
+        const titleText = String(item.title?.en || item.title || slug);
+        const title = `${titleText} | fillupo`;
         const rawDesc = item.description?.en || item.description || '';
         const description = String(rawDesc).slice(0, 155) ||
-          `${item.title?.en || slug} — official notification, eligibility, last date and apply link on fillupo.in.`;
+          `${titleText} — official notification, eligibility, last date and apply link on fillupo.`;
         // Canonical always points to the item's canonical category URL.
         const canonical = itemUrl(item);
         if (canonical !== `${SITE_URL}${expectedPath}`) {
           return permanentRedirect(canonical);
         }
+        const listInfo = CATEGORY_LIST_INFO[item.category] || { path: '/', label: 'Latest Updates' };
+        const catalog = await getCatalog();
+        const related = catalog
+          .filter(other =>
+            other &&
+            other.slug !== item.slug &&
+            (other.category === item.category ||
+              (item.stateSlug && item.stateSlug !== 'all-india' && other.stateSlug === item.stateSlug))
+          )
+          .sort((a, b) => String(b.startDate || '').localeCompare(String(a.startDate || '')))
+          .slice(0, 8);
         const jsonLd = {
           '@context': 'https://schema.org',
           '@type': item.category === 'yojna' ? 'Article' : 'WebPage',
           '@id': `${canonical}#webpage`,
           url: canonical,
-          name: item.title?.en || title,
-          headline: item.title?.en || slug,
+          name: titleText,
+          headline: titleText,
           description,
           inLanguage: 'en-IN',
           isPartOf: { '@id': `${SITE_URL}/#website` }
         };
+        const breadcrumbLd = {
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+            { '@type': 'ListItem', position: 2, name: listInfo.label, item: `${SITE_URL}${listInfo.path}` },
+            { '@type': 'ListItem', position: 3, name: titleText, item: canonical }
+          ]
+        };
         const shell = await getAppShell(env, url);
         const html = injectMetaIntoShell(shell, {
-          title: title.slice(0, 120),
+          title,
           description,
           canonical,
-          body: buildDetailBody(item),
-          jsonLd
+          body: buildDetailBody(item, related, listInfo),
+          jsonLd,
+          extraJsonLd: breadcrumbLd
         });
         const response = htmlResponse(html, 200, { 'x-worker': 'portal-detail' });
         ctx?.waitUntil?.(cache.put(cacheKey, response.clone()));
         return response;
       }
 
-      // API temporarily unreachable (cold start): serve SPA shell so client retry works.
-      const shell = await getAppShell(env, url);
-      const fallback = injectMetaIntoShell(shell, {
-        title: `${slug.replace(/-/g, ' ')} | fillupo.in`,
-        description: 'Official notification details, eligibility, dates and apply link on fillupo.in.',
-        canonical: `${SITE_URL}${cleanPath}/`,
-        body: `<main><h1>${escapeHtml(slug.replace(/-/g, ' '))}</h1><p>Loading details...</p></main>`,
-        jsonLd: { '@context': 'https://schema.org', '@type': 'WebPage', url: `${SITE_URL}${cleanPath}/` }
+      // API temporarily unreachable (cold start): return 503 + Retry-After so Google
+      // retries later instead of indexing a thin "Loading details..." soft-404 page.
+      const listInfo = CATEGORY_LIST_INFO[PORTAL_PREFIX_TO_CATEGORY[prefix]] || { path: '/', label: 'Home' };
+      const unavailableHtml = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Temporarily Unavailable | fillupo</title></head><body style="font-family:system-ui,sans-serif;background:#07090E;color:#e2e8f0;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;text-align:center"><div><h1>Details temporarily unavailable</h1><p>Please retry in a moment or browse the latest listings.</p><p><a href="${listInfo.path}" style="color:#22d3ee">Browse ${escapeHtml(listInfo.label)} →</a> &nbsp; <a href="/" style="color:#fbbf24">Home →</a></p></div></body></html>`;
+      return htmlResponse(unavailableHtml, 503, {
+        'retry-after': '30',
+        'x-robots-tag': 'noindex',
+        'x-worker': 'portal-503'
       });
-      return htmlResponse(fallback, 200, { 'x-worker': 'portal-fallback' });
     }
   }
 
@@ -456,20 +527,22 @@ async function handlePortalRoute(
     const stateName = stateMatch
       ? stateMatch[1].replace(/-/g, ' ').replace(/\b\w/g, ch => ch.toUpperCase())
       : '';
-    const heading = stateMatch ? `Sarkari Yojana — ${stateName}` : `${catPage!.label} — fillupo.in`;
+    const heading = stateMatch ? `Sarkari Yojana — ${stateName}` : `${catPage!.label} ${istYear}`;
     const description = stateMatch
-      ? `Latest Sarkari Yojana and government scheme updates for ${stateName} on fillupo.in.`
-      : `Latest verified ${catPage!.label} notifications, dates and official links on fillupo.in.`;
+      ? `Latest Sarkari Yojana and government scheme updates for ${stateName} on fillupo.`
+      : `Latest verified ${catPage!.label} notifications, dates and official links on fillupo.`;
     const canonical = `${SITE_URL}${cleanPath}/`;
     const targetCategory = catPage ? catPathCategory(catPage.path) : null;
-    const items = catalog.filter(item => {
-      if (stateMatch) return item.stateSlug === stateMatch[1];
-      return targetCategory ? item.category === targetCategory : true;
-    });
+    const items = catalog
+      .filter(item => {
+        if (stateMatch) return item.stateSlug === stateMatch[1];
+        return targetCategory ? item.category === targetCategory : true;
+      })
+      .sort((a, b) => String(b.startDate || '').localeCompare(String(a.startDate || '')));
 
     const canonicalMeta = catPage
-      ? CATEGORY_PAGES.find(c => c.path === cleanPath)?.title || heading
-      : `${heading} | fillupo.in`;
+      ? (catPage.title || heading).replace(/2026/g, String(istYear)).replace(/\|\s*fillupo\.in/g, '| fillupo')
+      : `${heading} | fillupo`;
     const jsonLd = {
       '@context': 'https://schema.org',
       '@type': 'CollectionPage',
@@ -493,8 +566,37 @@ async function handlePortalRoute(
     return response;
   }
 
-  // 3) Any other portal path (e.g. /portal): pass to static assets.
-  return env.ASSETS.fetch(request);
+  // 3) Any unmatched nested path under a portal prefix: real 404 (never SPA soft-200).
+  return htmlResponse(NOT_FOUND_HTML, 404, { 'x-worker': 'portal-404', 'x-robots-tag': 'noindex' });
+}
+
+// Injects fresh official links into raw homepage HTML so Googlebot discovers new
+// notices directly from https://fillupo.in/ without waiting for a site rebuild.
+async function buildHomepageHtml(env: any, url: URL): Promise<Response> {
+  const assetRes = await env.ASSETS.fetch(new Request(new URL('/index.html', url.origin), { method: 'GET' }));
+  let html = await assetRes.text();
+  const istYear = new Date(Date.now() + 5.5 * 3600 * 1000).getUTCFullYear();
+  html = html.replace(/2026/g, String(istYear));
+
+  const catalog = await getCatalog();
+  const latest = catalog
+    .filter(item => item && item.slug && item.category && item.lifecycleStatus !== 'closed')
+    .sort((a, b) => String(b.startDate || '').localeCompare(String(a.startDate || '')))
+    .slice(0, 30);
+  if (latest.length > 0) {
+    const lis = latest
+      .map(item => {
+        const href = itemUrl(item).replace(SITE_URL, '');
+        const t = escapeHtml(item.title?.en || item.slug);
+        return `<li><a href="${escapeHtml(href)}">${t}</a></li>`;
+      })
+      .join('');
+    const section = `<section aria-label="Latest official notifications"><h2>Latest Official Notifications &amp; Vacancies</h2><ul>${lis}</ul></section>`;
+    if (html.includes('</main>')) {
+      html = html.replace('</main>', `${section}</main>`);
+    }
+  }
+  return htmlResponse(html, 200, { 'x-worker': 'home-live' });
 }
 
 function catPathCategory(path: string): string | null {
@@ -502,16 +604,13 @@ function catPathCategory(path: string): string | null {
 }
 
 function robots(): Response {
+  // Deliberately NO Disallow rules: every old/removed URL (/jobs, /updates,
+  // /portal, /login, /admin, etc.) returns real 404 and /api/* responses carry
+  // X-Robots-Tag: noindex. Disallowing them traps URLs in Google's index as
+  // "Indexed, though blocked by robots.txt" because Googlebot cannot fetch 404.
   const body = [
     'User-agent: *',
     'Allow: /',
-    'Disallow: /api/',
-    'Disallow: /login',
-    'Disallow: /order/',
-    'Disallow: /admin',
-    'Disallow: /dashboard',
-    // Never disallow removed /updates or /jobs URLs here: Googlebot must be able
-    // to crawl them and receive the real HTTP 404 so it drops them from the index.
     '',
     `Sitemap: ${SITE_URL}/sitemap.xml`,
     ''
@@ -526,7 +625,9 @@ function robots(): Response {
 
 async function sitemap(): Promise<Response> {
   const [services, catalog] = await Promise.all([getServices(), getCatalog()]);
+  // Map loc -> real lastmod (YYYY-MM-DD) or '' when unknown. Never emit fake timestamps.
   const urls = new Map<string, string>();
+  const todayYmd = new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10);
 
   const add = (path: string) => {
     const full = path === '/' ? `${SITE_URL}/` : `${SITE_URL}${path.endsWith('/') ? path : `${path}/`}`;
@@ -551,11 +652,14 @@ async function sitemap(): Promise<Response> {
   for (const item of catalog) {
     if (!item.slug || !item.category) continue;
     const prefix = canonicalPrefixForCategory(String(item.category));
-    urls.set(`${SITE_URL}${prefix}/${item.slug}/`, '');
+    const rawDate = typeof item.startDate === 'string' ? item.startDate.slice(0, 10) : '';
+    const lastmod =
+      /^\d{4}-\d{2}-\d{2}$/.test(rawDate) && rawDate <= todayYmd ? rawDate : '';
+    urls.set(`${SITE_URL}${prefix}/${item.slug}/`, lastmod);
   }
 
-  const entries = [...urls.keys()].map(loc =>
-    `  <url><loc>${escapeXml(loc)}</loc><changefreq>daily</changefreq></url>`
+  const entries = [...urls.entries()].map(([loc, lastmod]) =>
+    `  <url><loc>${escapeXml(loc)}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}</url>`
   );
   const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.join('\n')}\n</urlset>\n`;
   return new Response(body, {
@@ -589,6 +693,8 @@ async function proxyToOrigin(request: Request, url: URL): Promise<Response> {
 
   const response = new Response(originResponse!.body, originResponse!);
   response.headers.set('x-worker', 'PASS');
+  // API responses are crawlable (no robots.txt block) but explicitly non-indexable.
+  response.headers.set('x-robots-tag', 'noindex, follow');
   return response;
 }
 
@@ -617,13 +723,14 @@ export default {
       return res;
     }
 
-    // Purane embedded jobs/notice SEO URLs hata diye gaye hain — 404, redirect nahi.
-    if (/^\/(?:en\/)?(?:updates|jobs)(?:\/|$)/.test(path)) {
+    // Purane embedded jobs/notice/portal SEO URLs hata diye gaye hain — 404, redirect nahi.
+    if (/^\/(?:(?:en\/)?(?:updates|jobs)|portal)(?:\/|$)/.test(path)) {
       return new Response(NOT_FOUND_HTML, {
         status: 404,
         headers: {
           'content-type': 'text/html; charset=utf-8',
           'cache-control': 'no-store',
+          'x-robots-tag': 'noindex',
           'x-worker': '404'
         }
       });
@@ -645,8 +752,17 @@ export default {
     // Portal routes (detail + category/state pages) handled dynamically from live
     // catalog so newly added vacancies are live within ~1 minute without a redeploy.
     if (request.method === 'GET' || request.method === 'HEAD') {
+      if (path === '/' && env?.ASSETS) {
+        const cache = caches.default;
+        const cacheKey = new Request(`${SITE_URL}/`, { method: 'GET' });
+        const hit = await cache.match(cacheKey);
+        if (hit) return hit;
+        const res = await buildHomepageHtml(env, url);
+        if (res.ok && ctx?.waitUntil) ctx.waitUntil(cache.put(cacheKey, res.clone()));
+        return res;
+      }
+
       const isPortalPath =
-        path === '/portal' ||
         Object.prototype.hasOwnProperty.call(PORTAL_PREFIX_TO_CATEGORY, path) ||
         path.startsWith('/sarkari-yojana/') ||
         Object.keys(PORTAL_PREFIX_TO_CATEGORY).some(p => path.startsWith(`${p}/`));

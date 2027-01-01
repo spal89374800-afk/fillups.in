@@ -6,7 +6,7 @@ import { PortalItem, SyncRunSummary } from '../../frontend/jobsPortal/src/types'
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const DATA_DIR = path.resolve(__dirname, '../data');
+const DATA_DIR = path.resolve(__dirname, 'data');
 const ITEMS_FILE = path.join(DATA_DIR, 'synced-catalog.json');
 const SUMMARY_FILE = path.join(DATA_DIR, 'sync-state.json');
 
