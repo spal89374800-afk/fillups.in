@@ -387,9 +387,65 @@ function htmlResponse(html: string, status = 200, extraHeaders: Record<string, s
     headers: {
       'content-type': 'text/html; charset=utf-8',
       'cache-control': status === 200 ? `public, max-age=${PAGE_CACHE_TTL_SECONDS}` : 'no-store',
+      ...(status === 200
+        ? {
+            'cdn-cache-control': `max-age=${PAGE_CACHE_TTL_SECONDS}`,
+            'cloudflare-cdn-cache-control': `max-age=${PAGE_CACHE_TTL_SECONDS}`
+          }
+        : {}),
       ...extraHeaders
     }
   });
+}
+
+// Cloudflare's Cache API on a zone with long Browser/Edge TTL settings can retain
+// responses longer than their `max-age`, and entries survive Worker deployments
+// (still referencing old hashed JS bundles). Key entries by the current build's
+// entry-script filename and enforce TTL ourselves via an `x-cached-at` timestamp.
+function buildCacheKeyRequest(keyPath: string, buildTag: string): Request {
+  return new Request(`https://ssr-cache.internal${keyPath}?b=${encodeURIComponent(buildTag)}`, { method: 'GET' });
+}
+
+async function currentBuildTag(env: any, url: URL): Promise<string> {
+  const shell = await getAppShell(env, url);
+  const m = shell.match(/\/assets\/index-([A-Za-z0-9_-]+)\.js/);
+  return m ? m[1] : 'default';
+}
+
+async function readFreshCache(keyPath: string, buildTag: string, ttlSeconds: number): Promise<Response | null> {
+  try {
+    const hit = await caches.default.match(buildCacheKeyRequest(keyPath, buildTag));
+    if (!hit || !hit.ok) return null;
+    const cachedAt = Number(hit.headers.get('x-cached-at') || 0);
+    if (!cachedAt || Date.now() - cachedAt > ttlSeconds * 1000) return null;
+    const out = new Response(hit.body, hit);
+    out.headers.set('cache-control', `public, max-age=${ttlSeconds}`);
+    return out;
+  } catch {
+    return null;
+  }
+}
+
+async function storeFreshCache(
+  keyPath: string,
+  buildTag: string,
+  response: Response,
+  ttlSeconds: number,
+  ctx: any
+): Promise<void> {
+  if (!response.ok) return;
+  try {
+    const toStore = new Response(response.clone().body, response);
+    // Long storage TTL on cache.put: real expiry is enforced by readFreshCache
+    // via x-cached-at so zone TTL overrides cannot serve stale HTML.
+    toStore.headers.set('cache-control', `public, max-age=${Math.max(ttlSeconds, 3600)}`);
+    toStore.headers.set('x-cached-at', String(Date.now()));
+    const put = caches.default.put(buildCacheKeyRequest(keyPath, buildTag), toStore);
+    if (ctx?.waitUntil) ctx.waitUntil(put);
+    else await put;
+  } catch {
+    // Cache write failures must never break page responses.
+  }
 }
 
 async function handlePortalRoute(
@@ -431,10 +487,9 @@ async function handlePortalRoute(
         return permanentRedirect(`${SITE_URL}${expectedPath}`);
       }
 
-      const cache = caches.default;
-      const cacheKey = new Request(`${SITE_URL}${expectedPath}`, { method: 'GET' });
-      const hit = await cache.match(cacheKey);
-      if (hit) return hit;
+      const buildTag = await currentBuildTag(env, url);
+      const cachedDetail = await readFreshCache(expectedPath, buildTag, PAGE_CACHE_TTL_SECONDS);
+      if (cachedDetail) return cachedDetail;
 
       const result = await getItemBySlug(slug);
       if (result.status === 'missing') {
@@ -494,7 +549,7 @@ async function handlePortalRoute(
           extraJsonLd: breadcrumbLd
         });
         const response = htmlResponse(html, 200, { 'x-worker': 'portal-detail' });
-        ctx?.waitUntil?.(cache.put(cacheKey, response.clone()));
+        await storeFreshCache(expectedPath, buildTag, response, PAGE_CACHE_TTL_SECONDS, ctx);
         return response;
       }
 
@@ -518,10 +573,10 @@ async function handlePortalRoute(
     if (url.pathname !== `${cleanPath}/`) {
       return permanentRedirect(`${SITE_URL}${cleanPath}/`);
     }
-    const cache = caches.default;
-    const cacheKey = new Request(`${SITE_URL}${cleanPath}/`, { method: 'GET' });
-    const hit = await cache.match(cacheKey);
-    if (hit) return hit;
+    const buildTag = await currentBuildTag(env, url);
+    const listKey = `${cleanPath}/`;
+    const cachedList = await readFreshCache(listKey, buildTag, PAGE_CACHE_TTL_SECONDS);
+    if (cachedList) return cachedList;
 
     const catalog = await getCatalog();
     const stateName = stateMatch
@@ -562,7 +617,7 @@ async function handlePortalRoute(
       jsonLd
     });
     const response = htmlResponse(html, 200, { 'x-worker': 'portal-list' });
-    ctx?.waitUntil?.(cache.put(cacheKey, response.clone()));
+    await storeFreshCache(listKey, buildTag, response, PAGE_CACHE_TTL_SECONDS, ctx);
     return response;
   }
 
@@ -665,7 +720,9 @@ async function sitemap(): Promise<Response> {
   return new Response(body, {
     headers: {
       'content-type': 'application/xml; charset=utf-8',
-      'cache-control': `public, max-age=${SITEMAP_TTL_SECONDS}`
+      'cache-control': `public, max-age=${SITEMAP_TTL_SECONDS}`,
+      'cdn-cache-control': `max-age=${SITEMAP_TTL_SECONDS}`,
+      'cloudflare-cdn-cache-control': `max-age=${SITEMAP_TTL_SECONDS}`
     }
   });
 }
@@ -714,12 +771,10 @@ export default {
 
     if (path === '/robots.txt') return robots();
     if (path === '/sitemap.xml') {
-      const cache = caches.default;
-      const cacheKey = new Request(`${SITE_URL}/sitemap.xml`, { method: 'GET' });
-      const hit = await cache.match(cacheKey);
-      if (hit) return hit;
+      const cachedXml = await readFreshCache('/sitemap.xml', 'xml', SITEMAP_TTL_SECONDS);
+      if (cachedXml) return cachedXml;
       const res = await sitemap();
-      if (res.ok && ctx?.waitUntil) ctx.waitUntil(cache.put(cacheKey, res.clone()));
+      if (res.ok) await storeFreshCache('/sitemap.xml', 'xml', res, SITEMAP_TTL_SECONDS, ctx);
       return res;
     }
 
@@ -740,6 +795,31 @@ export default {
       return proxyToOrigin(request, url);
     }
 
+    // Safety net for CDN-cached HTML pages from older deployments (zone cache rules
+    // can hold HTML for hours): if an old main entry script hash no longer exists in
+    // the current asset manifest, serve the current entry bundle instead of 404.
+    if (/^\/assets\/index-[A-Za-z0-9_-]+\.js$/.test(path) && env?.ASSETS) {
+      const direct = await env.ASSETS.fetch(request);
+      if (direct.ok) return direct;
+      const shell = await getAppShell(env, url);
+      const m = shell.match(/src="(\/assets\/index-[^"]+\.js)"/);
+      if (m) {
+        const cur = await env.ASSETS.fetch(new Request(new URL(m[1], url.origin), { method: 'GET' }));
+        if (cur.ok) {
+          return new Response(cur.body, {
+            status: 200,
+            headers: {
+              'content-type': 'text/javascript; charset=utf-8',
+              'cache-control': 'public, max-age=120',
+              'cdn-cache-control': 'max-age=120',
+              'x-asset-fallback': 'current-entry'
+            }
+          });
+        }
+      }
+      return direct;
+    }
+
     // onnxruntime WASM is 25.6 MiB (over Cloudflare Assets' 25 MiB cap).
     // Serve the exact same file from jsDelivr with CORS enabled.
     if (/^\/assets\/ort-wasm-simd-threaded.*\.wasm$/.test(path)) {
@@ -753,12 +833,11 @@ export default {
     // catalog so newly added vacancies are live within ~1 minute without a redeploy.
     if (request.method === 'GET' || request.method === 'HEAD') {
       if (path === '/' && env?.ASSETS) {
-        const cache = caches.default;
-        const cacheKey = new Request(`${SITE_URL}/`, { method: 'GET' });
-        const hit = await cache.match(cacheKey);
-        if (hit) return hit;
+        const buildTag = await currentBuildTag(env, url);
+        const cachedHome = await readFreshCache('/index-home', buildTag, PAGE_CACHE_TTL_SECONDS);
+        if (cachedHome) return cachedHome;
         const res = await buildHomepageHtml(env, url);
-        if (res.ok && ctx?.waitUntil) ctx.waitUntil(cache.put(cacheKey, res.clone()));
+        if (res.ok) await storeFreshCache('/index-home', buildTag, res, PAGE_CACHE_TTL_SECONDS, ctx);
         return res;
       }
 
