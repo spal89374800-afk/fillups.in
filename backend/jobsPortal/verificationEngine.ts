@@ -2033,11 +2033,13 @@ export function startUrlHealthScheduler(): void {
 
 export function getLastSyncSummary(): SyncRunSummary {
   if (lastSyncSummary) return lastSyncSummary;
+  // Honest fallback: do NOT report "just synced now" when runLiveAutoSync has not
+  // run in this process. Live official-board sync timestamps are exposed via
+  // /api/public/notices-sync-status (governmentNoticeService scheduler).
   const items = getVerifiedCatalog();
-  const now = Date.now();
   return {
-    lastSyncedAt: new Date(now).toISOString(),
-    nextSyncAt: new Date(now + AUTO_SYNC_INTERVAL_MS).toISOString(),
+    lastSyncedAt: '',
+    nextSyncAt: '',
     autoSyncIntervalMinutes: AUTO_SYNC_INTERVAL_MINUTES,
     istTime: getISTTimestamp(),
     totalScanned: items.length,
@@ -2046,7 +2048,7 @@ export function getLastSyncSummary(): SyncRunSummary {
     closedBlockedCount: items.filter((i) => i.lifecycleStatus === 'closed').length,
     liveFeedItemsFetched: 0,
     newlyDiscoveredCount: liveSyncedExtras.length,
-    sourcesChecked: LIVE_VERIFICATION_SOURCES.map((s) => s.label)
+    sourcesChecked: []
   };
 }
 

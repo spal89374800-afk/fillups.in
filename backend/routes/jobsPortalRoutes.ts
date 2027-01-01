@@ -15,6 +15,7 @@ import {
   verifyItemPortalUrl
 } from '../jobsPortal/verificationEngine';
 import { getResolvedNoticeStats } from '../jobsPortal/noticeResolver';
+import { getGovernmentNoticeBridgeItems } from '../jobsPortal/governmentNoticeBridge.ts';
 import {
   INSTITUTIONAL_HOSPITAL_WATCHLIST,
   OFFICIAL_PORTAL_WATCHLIST
@@ -264,6 +265,9 @@ jobsPortalRouter.get('/sync-status', (_req: Request, res: Response) => {
   res.json({
     storageMode: getStoreMode(),
     mongoConfigured: Boolean(process.env.MONGODB_URI?.trim()),
+    officialNoticeBridgeItems: getGovernmentNoticeBridgeItems().length,
+    totalVerifiedCatalogItems: getVerifiedCatalog().length,
+    officialNoticeSyncStatusUrl: '/api/public/notices-sync-status',
     summary: getLastSyncSummary()
   });
 });
