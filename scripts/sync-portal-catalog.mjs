@@ -48,9 +48,40 @@ async function main() {
     return true;
   });
 
+  // Compare without volatile per-request verification timestamps. If nothing real
+  // changed, leave the file untouched so CI does not commit and force a Render
+  // backend restart every 30 minutes (which wiped in-memory sync state).
+  const stripVolatile = (items) =>
+    items.map((item) => {
+      if (!item || typeof item !== 'object') return item;
+      const clone = { ...item };
+      if (clone.verification && typeof clone.verification === 'object') {
+        const v = { ...clone.verification };
+        delete v.verifiedAt;
+        clone.verification = v;
+      }
+      return clone;
+    });
+
+  const existingRaw = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8') : '';
+  if (existingRaw.trim()) {
+    try {
+      const existing = JSON.parse(existingRaw);
+      if (
+        Array.isArray(existing) &&
+        JSON.stringify(stripVolatile(existing)) === JSON.stringify(stripVolatile(cleaned))
+      ) {
+        console.log(`[seo-sync] catalog unchanged (${cleaned.length} items) — skipping write to avoid restart loop`);
+        return;
+      }
+    } catch {
+      // fall through to overwrite malformed snapshot
+    }
+  }
+
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
   fs.writeFileSync(OUT, `${JSON.stringify(cleaned, null, 2)}\n`, 'utf8');
-  console.log(`[seo-sync] wrote ${cleaned.length} catalog items`);
+  console.log(`[seo-sync] wrote ${cleaned.length} changed catalog items`);
 }
 
 main().catch((err) => {

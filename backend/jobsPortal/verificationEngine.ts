@@ -1151,7 +1151,10 @@ export function verifyPortalItem(item: PortalItem, todayIST: string): PortalItem
       level2DateSanity,
       level3PortalReachable: cachedReach ? cachedReach.status : item.verification?.level3PortalReachable || 'unchecked',
       level4YearSanityPass: level2DateSanity === 'passed',
-      verifiedAt: cachedReach ? cachedReach.checkedAt : getISTTimestamp(),
+      // Keep existing timestamp unless a fresh URL reachability check ran —
+      // otherwise /api/items changes every minute and causes 30-min redeploy loops.
+      verifiedAt: cachedReach ? cachedReach.checkedAt : (item.verification?.verifiedAt || getISTTimestamp()),
+      ...(item.verification?.officialFeedSource ? { officialFeedSource: true } : {}),
       note: verificationNote,
       verifiedSources: liveSources && liveSources.length > 0 ? liveSources : [isInstitutionalTrack ? 'Verified Institutional Career Portal' : 'Official Govt Portal'],
       corroborationCount: liveSources && liveSources.length > 0 ? liveSources.length : 1,

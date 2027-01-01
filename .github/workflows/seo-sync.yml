@@ -52,4 +52,4 @@ jobs:
             exit 0
           fi
           git commit -m "chore(seo): sync catalog and generated pages [skip ci]"
-          git push
+          git pull --rebase origin main && git push
